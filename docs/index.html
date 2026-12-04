@@ -19,10 +19,15 @@
 <link rel="preload" href="fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
 <title>Usrati: Yaasin, Tahlil & Doa</title>
-<link rel="stylesheet" href="app/poket.css?v=2026-11-03f">
+<link rel="stylesheet" href="app/poket.css?v=2026-12-04a">
 <script>
-/* Tema dipasang sebelum CSS dilukis supaya tiada kelipan putih pada mod malam. */
-try{var t=JSON.parse(localStorage.getItem('poket-tetapan')||'{}');if(t.tema==='malam'||t.tema==='cerah')document.documentElement.dataset.tema=t.tema;if(t.skala)document.documentElement.style.setProperty('--skala',t.skala)}catch(e){}
+/* Tema dipasang sebelum CSS dilukis supaya tiada kelipan putih pada mod malam atau warna tema yang salah.
+   data-tema = pilihan Cerah/Malam; data-gelap = mod gelap sebenar (termasuk "Ikut telefon"); data-gaya = warna tema. */
+(function(){var r=document.documentElement,t={};try{t=JSON.parse(localStorage.getItem('poket-tetapan')||'{}')||{}}catch(e){}
+if(t.tema==='malam'||t.tema==='cerah')r.dataset.tema=t.tema;
+try{if(t.tema==='malam'||(t.tema!=='cerah'&&matchMedia('(prefers-color-scheme: dark)').matches))r.dataset.gelap=''}catch(e){}
+r.dataset.gaya=/^[a-z][a-z-]{1,19}$/.test(t.gaya||'')?t.gaya:'asal';
+if(t.skala)r.style.setProperty('--skala',t.skala)})();
 </script>
 </head>
 <body>
@@ -32,8 +37,8 @@ try{var t=JSON.parse(localStorage.getItem('poket-tetapan')||'{}');if(t.tema==='m
   <nav class="tab" id="tab" aria-label="Navigasi utama"></nav>
 </div>
 <noscript><p style="padding:20px">App ini memerlukan JavaScript.</p></noscript>
-<script src="data/kandungan.js?v=2026-11-03f"></script>
-<script src="js/vendor/qrcode.js?v=2026-11-03f" defer></script>
-<script src="app/poket.js?v=2026-11-03f"></script>
+<script src="data/kandungan.js?v=2026-12-04a"></script>
+<script src="js/vendor/qrcode.js?v=2026-12-04a" defer></script>
+<script src="app/poket.js?v=2026-12-04a"></script>
 </body>
 </html>

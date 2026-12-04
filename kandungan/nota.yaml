@@ -608,7 +608,7 @@
     - **Audio ayat**: EveryAyah.com (Mishary Rashid Alafasy, Mahmoud Khalil al-Husary, Abdul Basit Abdul Samad, Muhammad Siddiq al-Minshawi). Laman itu tidak menerbitkan lesen menyeluruh bagi rakamannya; hak cipta rakaman kekal milik qari atau penerbitnya, dan audio ini bukan terbitan yang diperakui KDN. **Audio perkataan**: quran.com.
     - **Hadis**: teks, nombor dan gred daripada sunnah.com.
     - **Susunan tahlil dan doa majlis**: buku *Surah Yaasiin, Tahlil & Doa* (ISBN 983-046-278-1).
-    - **Fon**: Amiri dan Amiri Quran (Khaled Hosny), Aref Ruqaa (khat Riq'ah pada kad selawat dan zikir harian, Projek Aref Ruqaa) serta Atkinson Hyperlegible Next (Braille Institute), semuanya di bawah SIL Open Font License 1.1. Ayat al-Quran sentiasa dipaparkan dengan Amiri Quran (Rasm Uthmani), tidak dengan fon khat.
+    - **Fon**: Amiri dan Amiri Quran (Khaled Hosny), Aref Ruqaa (khat Riq'ah pada kad selawat dan zikir harian, Projek Aref Ruqaa) serta Atkinson Hyperlegible Next (Braille Institute), dan Fraunces (Fraunces Project Authors; jam besar tema Sinematik sahaja), semuanya di bawah SIL Open Font License 1.1. Ayat al-Quran sentiasa dipaparkan dengan Amiri Quran (Rasm Uthmani) dalam semua tema warna, tidak dengan fon khat.
     - **Kod QR**: qrcode-generator oleh Kazuhiko Arase (lesen MIT).
     - **Sempadan juz dan muka surat Mushaf Madinah** (untuk Diari mengaji): pakej quran-meta oleh Huseyn Guliyev (lesen MIT). Metadata sahaja, tiada teks.
     - **Waktu solat**: data e-Solat JAKIM melalui waktusolat.app (projek komuniti mptwaktusolat).
@@ -624,6 +624,7 @@
     - {t: "Amiri", p: "Khaled Hosny", u: "https://github.com/aliftype/amiri"}
     - {t: "Atkinson Hyperlegible", p: "Braille Institute", u: "https://www.brailleinstitute.org/freefont/"}
     - {t: "Aref Ruqaa", p: "Aref Ruqaa Project Authors", u: "https://github.com/aliftype/aref-ruqaa"}
+    - {t: "Fraunces", p: "Fraunces Project Authors", u: "https://github.com/undercasetype/Fraunces"}
     - {t: "quran-meta", p: "Huseyn Guliyev (MIT)", u: "https://github.com/quran-center/quran-meta"}
 
 - id: penafian

@@ -605,6 +605,73 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
     semak(ralat.length === 0, 'Tiada ralat JavaScript' + (ralat.length ? ': ' + ralat.join(' | ') : ''));
     await ctx.close();
   }
+  // tema warna (kandungan/tema.yaml -> poket.css / poket.js melalui tools/tema.py)
+  console.log('\n== Tema warna, cerah dan gelap');
+  for (const skema of ['light', 'dark']) {
+    const ctx = await b.newContext({viewport: {width: 390, height: 844}, colorScheme: skema, locale: 'ms-MY', timezoneId: 'Asia/Kuala_Lumpur', serviceWorkers: 'block'});
+    await apiTiruan(ctx); await ctx.addInitScript(() => { if (!localStorage.getItem('poket-penafian')) localStorage.setItem('poket-penafian', '"ujian"'); });
+    const pg = await ctx.newPage(); const ralat = [];
+    pg.on('pageerror', e => ralat.push(String(e))); pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) ralat.push(m.text()); });
+    const mod = skema === 'light' ? 'cerah' : 'gelap';
+    await pg.goto(URL + '#/tetapan'); await pg.waitForSelector('.pilih-gaya');
+    const ids = await pg.evaluate(() => TEMA.map(x => x.id));
+    semak(await pg.evaluate(g => document.documentElement.hasAttribute('data-gelap') === g, skema === 'dark'), `Tema (${mod}): atribut data-gelap ikut mod telefon`);
+    if (skema === 'light') {
+      semak(ids.length >= 7 && ids[0] === 'asal' && await pg.locator('.gaya-b').count() === ids.length, `Tetapan: pemilih ${ids.length} warna tema dengan kad contoh`);
+      semak(await pg.getAttribute('html', 'data-gaya') === 'asal' && await pg.getAttribute('.gaya-b[aria-pressed="true"]', 'data-gaya-pilih') === 'asal', 'Tema lalai ialah Asal');
+    }
+    // kontras sebenar dalam pelayar (token yang benar-benar dipakai), limpahan dan teks ayat untuk setiap tema
+    const kontras = () => pg.evaluate(() => {
+      const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue('--' + k).trim();
+      const L = hx => { const c = [1, 3, 5].map(i => parseInt(hx.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+      const k = (a, b) => { const [x, y] = [L(v(a)), L(v(b))].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+      return [['dakwat', 'kertas', 7], ['dakwat', 'muka', 7], ['kabur', 'muka', 4.5], ['hijau', 'muka', 4.5], ['hijau-dakwat', 'hijau', 4.5], ['atas-dinding', 'dinding', 4.5], ['ikon-dakwat', 'ikon-latar', 4.5]]
+        .filter(([a, b, had]) => !(k(a, b) >= had)).map(([a, b]) => `${a}/${b} ${k(a, b).toFixed(2)} (${v(a)} atas ${v(b)})`);
+    });
+    const masalah = [];
+    for (const id of ids) {
+      await pg.evaluate(() => { location.hash = '#/tetapan'; }); await pg.waitForTimeout(120);
+      await pg.click(`.gaya-b[data-gaya-pilih="${id}"]`); await pg.waitForTimeout(120);
+      const ok = await pg.evaluate(id => document.documentElement.dataset.gaya === id && SIMPAN.baca('tetapan', {}).gaya === id && $('.gaya-b[aria-pressed="true"]').dataset.gayaPilih === id
+        && $('meta[name="theme-color"]').content === getComputedStyle(document.documentElement).getPropertyValue('--meta').trim(), id);
+      if (!ok) masalah.push(`${id}: tidak dipasang/disimpan`);
+      const lemah = await kontras(); if (lemah.length) masalah.push(`${id}: kontras ${lemah.join(', ')}`);
+      for (const r of ['#/', '#/yaasin', '#/doa/doa-arwah']) {
+        await pg.evaluate(h => { location.hash = h; }, r); await pg.waitForTimeout(r === '#/yaasin' ? 450 : 180);
+        const lebar = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (lebar > 0) masalah.push(`${id} ${r}: limpahan ${lebar}px`);
+        if (r === '#/yaasin' && !/Amiri Quran/.test(await pg.evaluate(() => getComputedStyle($('#a36-1 .qr')).fontFamily))) masalah.push(`${id}: ayat tidak memakai Amiri Quran`);
+        if (r === '#/') { const langit = await pg.locator('.langit').count(); if (langit !== (id === 'sinematik' ? 1 : 0)) masalah.push(`${id}: langit ${langit}`); }
+      }
+    }
+    semak(!masalah.length, `${ids.length} tema (${mod}): dipasang dan disimpan, kontras teks >= 7 / 4.5, tiada limpahan di Utama, Yaasin dan Doa, ayat kekal Amiri Quran` + (masalah.length ? ': ' + masalah.slice(0, 4).join(' | ') : ''));
+    // pilihan kekal selepas dibuka semula; skrip dalam index.html memasang tema sebelum app dilukis
+    await pg.evaluate(() => { T.gaya = 'lazuardi'; simpanT(); location.hash = '#/'; }); await pg.reload(); await pg.waitForSelector('#skrin > *');
+    semak(await pg.evaluate(() => document.documentElement.dataset.gaya === 'lazuardi'), `Tema (${mod}): pilihan kekal selepas app dibuka semula`);
+    if (skema === 'dark') {
+      // langit Sinematik
+      await pg.evaluate(() => { T.gaya = 'sinematik'; simpanT(); pasangTema(); location.hash = '#/doa'; }); await pg.waitForTimeout(150);
+      await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(250);
+      const L = await pg.evaluate(() => ({bintang: $$('.langit .bintang').length, fasa: $('.langit').dataset.fasa, bulan: !!$('.langit-bulan svg'), aria: $('.langit').getAttribute('aria-hidden'),
+        fon: getComputedStyle($('.jam .jj')).fontFamily, kedudukan: getComputedStyle($('.langit')).position}));
+      semak(L.bintang === 26 && ['malam', 'fajar', 'siang', 'senja'].includes(L.fasa) && L.bulan && L.aria === 'true' && L.kedudukan === 'fixed', `Sinematik: langit di Utama (fasa ${L.fasa}, bintang, bulan, tersembunyi daripada pembaca skrin)`);
+      semak(/Fraunces/.test(L.fon), 'Sinematik: jam besar memakai fon serif Fraunces');
+      const fasa = await pg.evaluate(() => { const zon = T.zon; T.zon = ''; const t = (j, m) => fasaLangit(new Date(2026, 11, 4, j, m)); const r = [t(21, 30), t(4, 0), t(6, 30), t(11, 0), t(18, 45)].join(); T.zon = zon; return r; });
+      semak(fasa === 'malam,malam,fajar,siang,senja', `Sinematik: fasa langit tanpa zon (${fasa})`);
+      const fasaZon = await pg.evaluate(async () => { T.zon = 'WLY01'; await pastikanWaktu('WLY01'); const n = new Date(); return fasaLangit(new Date(n.getFullYear(), n.getMonth(), n.getDate(), 20, 15)); });
+      semak(fasaZon === 'malam', 'Sinematik: fasa ikut waktu Isyak zon (8:15 PM selepas Isyak 8:09 PM = malam)');
+      const bulan = await pg.evaluate(() => [1, 8, 15, 22, 29].map(d => svgBulan({d})));
+      semak(new Set(bulan).size === 5 && bulan.every(s => !/NaN|undefined/.test(s)), 'Sinematik: rupa bulan berubah ikut hari bulan Hijri');
+      await pg.evaluate(() => { location.hash = '#/doa'; }); await pg.waitForTimeout(150);
+      semak(await pg.locator('.langit').count() === 0, 'Sinematik: langit hanya di skrin Utama');
+      await pg.emulateMedia({reducedMotion: 'reduce'}); await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(200);
+      semak(await pg.evaluate(() => getComputedStyle($('.langit .bintang')).animationName === 'none' && getComputedStyle($('.langit-awan')).animationName === 'none'), 'Sinematik: bintang dan awan tidak bergerak jika telefon meminta kurangkan gerakan');
+      await pg.emulateMedia({reducedMotion: null, media: 'print'});
+      semak(await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--kertas').trim().toUpperCase() === '#F3F5F1' && getComputedStyle($('.langit')).display === 'none'), 'Cetak: warna Asal cerah dipakai walaupun tema gelap, langit tidak dicetak');
+      await pg.emulateMedia({media: null});
+    }
+    semak(ralat.length === 0, `Tema (${mod}): tiada ralat JavaScript` + (ralat.length ? ': ' + ralat.slice(0, 3).join(' | ') : ''));
+    await ctx.close();
+  }
   // luar talian (service worker)
   console.log('\n== Luar talian');
   const ctx = await b.newContext({viewport: {width: 390, height: 844}});

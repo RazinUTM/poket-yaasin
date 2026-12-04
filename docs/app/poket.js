@@ -2,7 +2,7 @@
    Data: window.PY_DATA daripada docs/data/kandungan.js (dijana oleh tools/bina.py; JANGAN edit terus).
    Storan telefon: localStorage berawalan "poket-" (tetapan, bintang, doa-saya, majlis-saya, arwah, terakhir). */
 'use strict';
-const APP_VERSION='2026-11-03f';
+const APP_VERSION='2026-12-04a';
 const REPO = 'RazinUTM/poket-yaasin';   // butang "Lapor" membuka GitHub Issues repo ini
 const D = window.PY_DATA || {doa: [], ayat: {}, surah: {}, susunan: [], majlis: [], kalendar: [], nota: [], kat: {}, templat: {}, hijri: {}};
 
@@ -100,9 +100,12 @@ const SIMPAN = {
   tulis(k, v) { try { localStorage.setItem('poket-' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   buang(k) { try { localStorage.removeItem('poket-' + k); } catch (e) {} },
 };
-const T = Object.assign({tema: 'auto', skala: 1, rumi: true, frasa: true, makna: true, perkata: false, qari: 'Alafasy_128kbps', hijri: 0, ikut: true,
+const T = Object.assign({tema: 'auto', gaya: 'asal', skala: 1, rumi: true, frasa: true, makna: true, perkata: false, qari: 'Alafasy_128kbps', hijri: 0, ikut: true,
   zon: '', peringatan: true, minitAwal: 10, bunyi: false, nyala: false}, SIMPAN.baca('tetapan', {}));
 const simpanT = () => SIMPAN.tulis('tetapan', T);
+/* TEMA:MULA (dijana oleh tools/tema.py daripada kandungan/tema.yaml; jangan edit di sini) */
+const TEMA = [{"id":"asal","nama":"Asal","ket":"Hijau dan kertas, seperti biasa"},{"id":"sinematik","nama":"Sinematik","ket":"Langit ikut waktu solat"},{"id":"lazuardi","nama":"Lazuardi","ket":"Biru dan emas mushaf klasik"},{"id":"kertas-lama","nama":"Kertas Lama","ket":"Warna mushaf lama"},{"id":"zaitun","nama":"Zaitun","ket":"Hijau zaitun yang tenang"},{"id":"mawar","nama":"Mawar","ket":"Ungu mawar yang lembut"},{"id":"kontras","nama":"Kontras Tinggi","ket":"Paling jelas untuk mata"}];
+/* TEMA:TAMAT */
 const senarai_ = v => Array.isArray(v) ? v : [];
 let BINTANG = new Set(senarai_(SIMPAN.baca('bintang', [])).filter(x => typeof x === 'string'));
 const simpanBintang = () => SIMPAN.tulis('bintang', [...BINTANG]);
@@ -1374,8 +1377,48 @@ function fotoKeluarga() {   // widget foto keluarga (gambar berkumpulan konteks 
   const k = keluarga();
   return h('a', {class: 'widget-foto', href: '#/keluarga', 'aria-label': `${k.nama || 'Keluarga'}: buka Keluarga`}, g);
 }
+/* ================================================================ Langit tema Sinematik (skrin Utama sahaja) */
+/* Fasa ikut waktu solat hari ini di zon pengguna: malam (Isyak hingga Subuh), fajar (Subuh hingga 15 minit selepas Syuruk),
+   siang, senja (30 minit sebelum Maghrib hingga Isyak). Tanpa zon: waktu biasa Semenanjung sebagai anggaran. */
+function fasaLangit(n = new Date()) {
+  const w = T.zon ? waktuHari(n) : null, t = (w && w.t) || {};
+  const mnt = (d, lalai) => d instanceof Date && !isNaN(d) ? d.getHours() * 60 + d.getMinutes() : lalai;
+  const subuh = mnt(t.fajr, 350), syuruk = mnt(t.syuruk, 425), maghrib = mnt(t.maghrib, 1150), isyak = mnt(t.isha, 1220);
+  const x = n.getHours() * 60 + n.getMinutes();
+  if (x >= isyak || x < subuh) return 'malam';
+  if (x < syuruk + 15) return 'fajar';
+  if (x < maghrib - 30) return 'siang';
+  return 'senja';
+}
+/* Rupa bulan ikut hari bulan Hijri (hari 1 = anak bulan, 14-15 = purnama). Hiasan, bukan kiraan astronomi tepat.
+   Dekat khatulistiwa sabit kelihatan seperti perahu, jadi bahagian bercahaya dicondongkan ke bawah. */
+function svgBulan(hj) {
+  // umur bulan (hari) = hari Hijri + 0.5: anak bulan biasanya dilihat ketika umurnya kira-kira sehari lebih
+  const umur = Math.min(29.3, (+hj.d || 1) + 0.5), f = 2 * Math.PI * umur / 29.53, r = 20;
+  const rx = (r * Math.abs(Math.cos(f))).toFixed(2), sabit = Math.cos(f) > 0, susut = umur > 14.77;
+  const cahaya = `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${rx} ${r} 0 0 ${sabit ? 0 : 1} 0 ${-r}Z`;
+  return `<svg viewBox="-24 -24 48 48" aria-hidden="true"><g transform="rotate(${susut ? -50 : 50})"><circle r="${r}" fill="rgba(244,234,208,.09)"/>` +
+    `<path d="${cahaya}" fill="#F4EAD0"${susut ? ' transform="scale(-1,1)"' : ''}/></g></svg>`;
+}
+function langit() {
+  let s = 20261204;                                            // benih tetap: susunan bintang sama setiap kali skrin dilukis
+  const rawak = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const bintang = Array.from({length: 26}, () => h('span', {class: 'bintang', style:
+    `left:${(rawak() * 100).toFixed(1)}%;top:${(rawak() * 62).toFixed(1)}%;--s:${(1 + rawak() * 1.4).toFixed(1)}px;--d:${(2.5 + rawak() * 3.5).toFixed(1)}s;--l:-${(rawak() * 6).toFixed(1)}s`}));
+  const awan = [[18, 46, 150], [36, 64, 200], [55, 38, 170]].map(([y, w, d], i) =>
+    h('span', {class: 'langit-awan', style: `top:${y}%;--w:${w}vw;--d:${d}s;--l:-${Math.round(d * (0.25 + i * 0.3))}s`}));
+  const bulan = h('div', {class: 'langit-bulan'});
+  const el = h('div', {class: 'langit', 'aria-hidden': 'true'}, h('div', {class: 'langit-cahaya'}), h('div', {class: 'langit-bintang'}, bintang), awan, bulan);
+  el.kemas = n => {
+    el.dataset.fasa = fasaLangit(n);
+    const hj = hijri(n); if (bulan.dataset.hari !== String(hj.d)) { bulan.dataset.hari = hj.d; bulan.innerHTML = svgBulan(hj); }
+  };
+  return el;
+}
+
 function skrinUtama(skrin) {
   bar({tajuk: 'Usrati'});
+  const langitEl = document.documentElement.dataset.gaya === 'sinematik' ? langit() : null;
   const kini = new Date(), terakhir = SIMPAN.baca('terakhir', {}), a = +terakhir.yaasin || 0;
   const jam = h('div', {class: 'jam'}), tarikhEl = h('div', {class: 'jam-tarikh'}), solatEl = h('a', {class: 'jam-solat', href: '#/solat'});
   const waktuEl = h('a', {class: 'jam-waktu', href: '#/solat', hidden: true});
@@ -1388,6 +1431,7 @@ function skrinUtama(skrin) {
       s ? h('span', {class: 'js-tx'}, h('b', null, `${NAMA_SOLAT[s.k]} ${fmtWaktu(s.t)}`), h('span', null, `lagi ${bakiMasa(s.t - n)}, zon ${T.zon}${s.sumber === 'anggaran' ? ' (anggaran)' : ''}${bukanMY() ? ', waktu Malaysia' : ''}`))
         : h('span', {class: 'js-tx'}, h('b', null, 'Waktu solat'), h('span', null, 'Pilih zon untuk waktu dan peringatan')));
     lukisJalurWaktu(waktuEl, s, n);
+    if (langitEl) langitEl.kemas(n);
   }
   kemas();
   let pemasa = 0;
@@ -1410,7 +1454,7 @@ function skrinUtama(skrin) {
       h('div', {class: 'w-cip'}, (k.cadang || []).map(pautanCadang)))),
     lebih ? h('button', {class: 'w-lagi', type: 'button', onclick: e => { $$('.w-kt[hidden]').forEach(x => { x.hidden = false; }); e.currentTarget.remove(); }}, `Tunjuk ${lebih} lagi`) : null) : null;
 
-  tambah(skrin, h('div', {class: 'rumah'},
+  tambah(skrin, h('div', {class: 'rumah'}, langitEl,
     h('section', {class: 'widget-jam' + (plJam ? ' ada-pelekat' : ''), 'aria-label': 'Masa, tarikh dan waktu solat'}, barisKeluarga(), h('div', {class: 'jam-badan'}, jam, tarikhEl, solatEl, plJam), waktuEl),
     h('a', {class: 'cari-rumah', href: '#/cari?fokus=1', html: ikon('cari') + '<span>Cari doa, zikir, amalan atau waktu solat</span>'}),
     bannerPasang(),
@@ -2143,7 +2187,7 @@ const APL_CARI = [
   ['Pembina Majlis', '#/majlis', 'Susun bacaan majlis, kongsi dan cetak', 'majlis kenduri tahlil doa selamat cetak kongsi buku kecil'],
   ['Nota hukum', '#/nota', 'Nota hukum, kaedah dan sumber', 'nota hukum fatwa kaedah'],
   ['Rujukan', '#/rujukan', 'Semua laman mufti, JAKIM dan kitab yang dipetik', 'rujukan sumber mufti jakim kdn'],
-  ['Tetapan', '#/tetapan', 'Saiz huruf, tema, Rumi, zon dan sandaran', 'tetapan saiz huruf tema mod malam dark rumi makna sandaran zon pasang install skrin utama homescreen ikon app'],
+  ['Tetapan', '#/tetapan', 'Saiz huruf, tema, Rumi, zon dan sandaran', 'tetapan saiz huruf tema warna tema sinematik lazuardi kertas lama zaitun mawar kontras tinggi mod malam dark rumi makna sandaran zon pasang install skrin utama homescreen ikon app'],
 ];
 let INDEKS = null;
 const FRASA_KUNCI = [['anak bulan', 'anakbulan']];   // frasa yang perkataannya tidak dipadankan secara berasingan
@@ -3612,8 +3656,12 @@ function pasangTema() {
   const r = document.documentElement;
   if (T.tema === 'malam' || T.tema === 'cerah') r.dataset.tema = T.tema; else delete r.dataset.tema;
   const gelap = T.tema === 'malam' || (T.tema !== 'cerah' && matchMedia('(prefers-color-scheme: dark)').matches);
-  const m = $('meta[name="theme-color"]'); if (m) m.content = gelap ? '#0F1F1D' : '#0A3F3B';
+  if (gelap) r.dataset.gelap = ''; else delete r.dataset.gelap;          // token tema gelap (kandungan/tema.yaml) memakai [data-gelap]
+  r.dataset.gaya = TEMA.some(x => x.id === T.gaya) ? T.gaya : 'asal';
+  const m = $('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(r).getPropertyValue('--meta').trim() || (gelap ? '#0F1F1D' : '#0A3F3B');
 }
+/* Tema "Ikut telefon": telefon bertukar mod gelap semasa app dibuka (cth. jadual malam automatik). */
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (T.tema !== 'malam' && T.tema !== 'cerah') pasangTema(); }); } catch (e) {}
 function setAI() {
   const st = tetapanAI();
   const kod = h('input', {class: 'medan', id: 'kod-ai', type: 'password', value: st.kod, maxlength: 80, autocomplete: 'off', placeholder: 'Kod daripada Razin',
@@ -3628,8 +3676,15 @@ function skrinTetapan(skrin, q) {
   if (q && q.get('b') === 'ai') setTimeout(() => { const s_ = $('#set-ai'), k_ = $('#kod-ai'); if (s_) s_.scrollIntoView({block: 'start'}); if (k_) k_.focus(); }, 80);
   const suis = (k, label, desc, lepas) => h('label', {class: 'set'}, h('span', {class: 'tx'}, h('b', null, label), desc ? h('span', null, desc) : null),
     h('input', {type: 'checkbox', class: 'suis', checked: !!T[k], onchange: e => { T[k] = e.target.checked; simpanT(); if (lepas) lepas(); }}));
-  const tema = h('div', {class: 'baris', role: 'group', 'aria-label': 'Tema'}, [['auto', 'Ikut telefon'], ['cerah', 'Cerah'], ['malam', 'Malam']].map(([k, l]) =>
+  const tema = h('div', {class: 'baris', role: 'group', 'aria-label': 'Cerah atau malam'}, [['auto', 'Ikut telefon'], ['cerah', 'Cerah'], ['malam', 'Malam']].map(([k, l]) =>
     h('button', {class: 'cip', type: 'button', 'aria-pressed': String(T.tema === k), onclick: () => { T.tema = k; simpanT(); pasangTema(); lukisSemula(); }}, l)));
+  const gayaKini = TEMA.some(x => x.id === T.gaya) ? T.gaya : 'asal';
+  const gaya = h('div', {class: 'pilih-gaya', role: 'group', 'aria-label': 'Warna tema'}, TEMA.map(x =>
+    h('button', {class: 'gaya-b', type: 'button', 'data-gaya-pilih': x.id, 'aria-pressed': String(gayaKini === x.id), onclick: () => { T.gaya = x.id; simpanT(); pasangTema(); lukisSemula(); }},
+      h('span', {class: 'pratonton', 'data-gaya': x.id, 'aria-hidden': 'true'},
+        h('span', {class: 'pt-dinding'}, h('span', {class: 'pt-ikon yaasin'}), h('span', {class: 'pt-ikon'}), h('span', {class: 'pt-ikon'})),
+        h('span', {class: 'pt-kad'}, h('span', {class: 'pt-emas'}), h('span', {class: 'pt-garis'}, h('i'), h('i')), h('span', {class: 'pt-btn'}))),
+      h('b', null, x.nama), h('span', {class: 'ket'}, x.ket))));
   const contoh = h('p', {class: 'ar contoh', lang: 'ar'}, 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ');
   const nilai = h('span', {class: 'kecil'}, `${Math.round(T.skala * 100)}%`);
   const saiz = h('input', {type: 'range', min: '0.8', max: '1.7', step: '0.05', value: String(T.skala), 'aria-label': 'Saiz tulisan Arab',
@@ -3644,7 +3699,8 @@ function skrinTetapan(skrin, q) {
   lukisHj();
   tambah(skrin, kadPasang(),
     h('h2', {class: 'sek'}, 'Paparan'),
-    h('div', {class: 'set set-blok'}, h('span', {class: 'tx'}, h('b', null, 'Tema')), tema),
+    h('div', {class: 'set set-blok'}, h('span', {class: 'tx'}, h('b', null, 'Warna tema'), h('span', null, 'Teks ayat dan doa kekal sama dalam semua tema.')), gaya),
+    h('div', {class: 'set set-blok'}, h('span', {class: 'tx'}, h('b', null, 'Cerah atau malam')), tema),
     h('div', {class: 'set set-blok'}, h('span', {class: 'tx'}, h('b', null, 'Saiz tulisan Arab'), nilai), saiz, contoh),
     suis('makna', 'Terjemahan dan makna', 'Terjemahan ayat (Basmeih) dan maksud doa'),
     suis('frasa', 'Makna per frasa', 'Setiap frasa doa diikuti maknanya'),

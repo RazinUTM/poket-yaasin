@@ -1,12 +1,12 @@
 /* Service worker Usrati (dahulu Poket Yaasin): simpan kerangka app supaya berfungsi tanpa internet.
    VERSI dinaikkan oleh tools/terbit.py; cache lama dibuang apabila versi baharu aktif.
    Audio (everyayah.com, quran.com) tidak disimpan: ia dimainkan terus daripada pelayan sumber. */
-const VERSI = '2026-11-03f';
+const VERSI = '2026-12-04a';
 const CACHE = 'poket-' + VERSI;
 const ASAS = ['./', 'index.html', 'manifest.webmanifest',
   'app/poket.css?v=' + VERSI, 'app/poket.js?v=' + VERSI, 'data/kandungan.js?v=' + VERSI, 'js/vendor/qrcode.js?v=' + VERSI,
   'fonts/amiri-quran.woff2', 'fonts/amiri-quran-latin.woff2', 'fonts/amiri-400.woff2', 'fonts/amiri-700.woff2',
-  'fonts/atkinson-400.woff2', 'fonts/atkinson-400i.woff2', 'fonts/atkinson-600.woff2', 'fonts/atkinson-700.woff2', 'fonts/aref-ruqaa-700.woff2',
+  'fonts/atkinson-400.woff2', 'fonts/atkinson-400i.woff2', 'fonts/atkinson-600.woff2', 'fonts/atkinson-700.woff2', 'fonts/aref-ruqaa-700.woff2', 'fonts/fraunces-340.woff2',
   'img/icon-192.png', 'img/icon-512.png', 'img/icon-180.png'];
   // imej watak terbina (kandungan/avatar.yaml, kini kosong) mesti disenaraikan di sini; pek keluarga peribadi disimpan dalam telefon
 

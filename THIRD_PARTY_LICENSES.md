@@ -7,6 +7,7 @@ What the app bundles in `docs/` (published on GitHub Pages) or fetches while run
 | Amiri, Amiri Quran | `docs/fonts/` | Khaled Hosny | SIL OFL 1.1 | `LICENSE-Amiri-OFL.txt` kept beside the fonts |
 | Atkinson Hyperlegible Next | `docs/fonts/` | Braille Institute | SIL OFL 1.1 | `LICENSE-Atkinson-OFL.txt` kept |
 | Aref Ruqaa (bold) | `docs/fonts/` | Aref Ruqaa Project Authors | SIL OFL 1.1 | `LICENSE-ArefRuqaa-OFL.txt` kept; used only for non-Quranic selawat and zikir |
+| Fraunces 1.003 (`fraunces-340.woff2`) | `docs/fonts/` | The Fraunces Project Authors (github.com/undercasetype/Fraunces) | SIL OFL 1.1 (no Reserved Font Name) | `LICENSE-Fraunces-OFL.txt` kept. Modified Font Software: one static instance (opsz 144, wght 340, SOFT 0, WONK 0), Basic Latin subset, WOFF2, made with fontTools. Used only for the large clock in the Sinematik theme |
 | qrcode-generator 1.4.4 | `docs/js/vendor/qrcode.js` | Kazuhiko Arase | MIT | Copyright header kept in the file |
 | quran-meta (juz and page boundaries only) | built into `docs/data/kandungan.js` | Huseyn Guliyev | MIT | Credited in the app |
 | Quran text, Mushaf Madinah (Hafs) | built into `docs/data/kandungan.js` | King Fahd Complex (KFGQPC), encoding by Khaled Hosny | KFGQPC terms; the Printing of Qur'anic Texts Act 1986 (Act 326) applies | Text unaltered and kept under one juz in total (build fails otherwise) |
