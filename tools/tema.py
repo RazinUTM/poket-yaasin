@@ -37,6 +37,9 @@ LENCANA = {
     'cerah': {'b-sahih': '#2F6B3C', 'b-hasan': '#2E5F86', 'b-beza': '#8A5F0E', 'b-dhaif': '#8E3B3B', 'b-ulama': '#5A5786'},
     'gelap': {'b-sahih': '#86C694', 'b-hasan': '#8DB7DE', 'b-beza': '#E0B060', 'b-dhaif': '#E39B9B', 'b-ulama': '#B4B1E3'},
 }
+KUMPULAN = ('warna', 'pemandangan')
+# Pemandangan yang dilukis oleh pemandangan() dalam poket.js (gaya .pd-* dalam poket.css). Tambah di sana dahulu sebelum di sini.
+PEMANDANGAN = ('langit', 'angkasa', 'pantai', 'air-terjun', 'hutan', 'sawah', 'gunung', 'gurun')
 HEX = re.compile(r'#[0-9A-Fa-f]{6}')
 RGBA = re.compile(r'rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(0|1|0?\.\d+)\s*\)')
 
@@ -66,6 +69,10 @@ def muat():
         ids.add(tid)
         for k in ('nama', 'ket'):
             if not str(t.get(k, '')).strip(): masalah.append(f'{tid}: {k} kosong')
+        kum, pd = t.setdefault('kumpulan', 'warna'), t.get('pemandangan')
+        if kum not in KUMPULAN: masalah.append(f'{tid}: kumpulan mesti {" atau ".join(KUMPULAN)}: {kum!r}')
+        if (kum == 'pemandangan') != bool(pd): masalah.append(f'{tid}: medan pemandangan wajib bagi kumpulan pemandangan sahaja')
+        if pd and pd not in PEMANDANGAN: masalah.append(f'{tid}: pemandangan tidak dikenali {pd!r} (ada: {", ".join(PEMANDANGAN)})')
         for mod in ('cerah', 'gelap'):
             p = t.get(mod) or {}
             for k in TOKEN:
@@ -116,7 +123,8 @@ def jana_css(data):
 
 
 def jana_js(data):
-    senarai = json.dumps([{'id': t['id'], 'nama': t['nama'], 'ket': t['ket']} for t in data], ensure_ascii=False, separators=(',', ':'))
+    senarai = json.dumps([dict({'id': t['id'], 'nama': t['nama'], 'ket': t['ket'], 'k': t['kumpulan']}, **({'pd': t['pemandangan']} if t.get('pemandangan') else {}))
+                          for t in data], ensure_ascii=False, separators=(',', ':'))
     return f'{MULA} (dijana oleh tools/tema.py daripada kandungan/tema.yaml; jangan edit di sini) */\nconst TEMA = {senarai};\n{TAMAT}'
 
 

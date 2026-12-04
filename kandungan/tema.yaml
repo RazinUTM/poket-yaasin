@@ -13,11 +13,15 @@
 #   dinding* = latar skrin Utama (sentiasa gelap: teks dan ikon di atasnya cerah), atas-dinding = teks di atas dinding,
 #   ikon-latar / ikon-dakwat = ikon aplikasi, ikon-yaasin = latar ikon Yaasin (glif emas), dok = bar dok bawah,
 #   meta = warna bar status telefon (theme-color).
+# kumpulan: warna (tukar warna sahaja) atau pemandangan (skrin Utama memaparkan latar bergambar; jam besar serif).
+# pemandangan: langit | angkasa | pantai | air-terjun | hutan | sawah | gunung | gurun (dilukis oleh pemandangan() dalam poket.js,
+#   gaya dalam bahagian "Pemandangan skrin Utama" poket.css). Langit, pantai, sawah, gunung dan gurun berubah ikut waktu solat.
 # Tema baharu: salin satu tema, tukar id (huruf kecil dan sengkang sahaja), nama, ket dan warna, kemudian jalankan alat di atas.
 
 - id: asal
   nama: Asal
   ket: Hijau dan kertas, seperti biasa
+  kumpulan: warna
   cerah:
     kertas: '#F3F5F1'
     muka: '#FFFFFF'
@@ -70,6 +74,8 @@
 - id: sinematik
   nama: Sinematik
   ket: Langit ikut waktu solat
+  kumpulan: pemandangan
+  pemandangan: langit
   cerah:
     kertas: '#EFEEEA'
     muka: '#FBFAF7'
@@ -121,6 +127,7 @@
 - id: lazuardi
   nama: Lazuardi
   ket: Biru dan emas mushaf klasik
+  kumpulan: warna
   cerah:
     kertas: '#F2F4F8'
     muka: '#FFFFFF'
@@ -172,6 +179,7 @@
 - id: kertas-lama
   nama: Kertas Lama
   ket: Warna mushaf lama
+  kumpulan: warna
   cerah:
     kertas: '#F3EBDC'
     muka: '#FBF6EC'
@@ -222,6 +230,7 @@
 - id: zaitun
   nama: Zaitun
   ket: Hijau zaitun yang tenang
+  kumpulan: warna
   cerah:
     kertas: '#F1F2EA'
     muka: '#FFFFFC'
@@ -272,6 +281,7 @@
 - id: mawar
   nama: Mawar
   ket: Ungu mawar yang lembut
+  kumpulan: warna
   cerah:
     kertas: '#F6F1F3'
     muka: '#FFFFFF'
@@ -323,6 +333,7 @@
 - id: kontras
   nama: Kontras Tinggi
   ket: Paling jelas untuk mata
+  kumpulan: warna
   cerah:
     kertas: '#FFFFFF'
     muka: '#FFFFFF'
@@ -369,3 +380,374 @@
     ikon-yaasin: '#000000'
     dok: 'rgba(0,0,0,.94)'
     meta: '#000000'
+
+# Angkasa lepas: nebula ungu dan biru, bintang, planet bergelang, tahi bintang sekali-sekala.
+- id: angkasa
+  nama: Angkasa
+  ket: Bintang, nebula dan planet
+  kumpulan: pemandangan
+  pemandangan: angkasa
+  cerah:
+    kertas: '#F1F0F7'
+    muka: '#FFFFFF'
+    muka-2: '#E4E1F0'
+    dakwat: '#1A1530'
+    kabur: '#57506E'
+    garis: '#D6D2E6'
+    hijau: '#4B2E8F'
+    hijau-dalam: '#321D63'
+    hijau-lembut: '#E6DFF7'
+    hijau-dakwat: '#FFFFFF'
+    emas: '#A57B24'
+    emas-lembut: '#F2E7CB'
+    emas-dakwat: '#4A3608'
+    dinding: '#120A2A'
+    dinding-2: '#24154F'
+    dinding-3: '#06030F'
+    atas-dinding: '#F3F0FF'
+    ikon-latar: '#ECE6FB'
+    ikon-dakwat: '#321D63'
+    ikon-yaasin: '#120A2A'
+    dok: 'rgba(10,6,26,.72)'
+    meta: '#06030F'
+  gelap:
+    kertas: '#0C0918'
+    muka: '#141026'
+    muka-2: '#1D1834'
+    dakwat: '#ECE8F7'
+    kabur: '#A7A0BE'
+    garis: '#2E2748'
+    hijau: '#B9A2F2'
+    hijau-dalam: '#D6C9F8'
+    hijau-lembut: '#2A2050'
+    hijau-dakwat: '#160C33'
+    emas: '#D9B45E'
+    emas-lembut: '#2C2716'
+    emas-dakwat: '#F4E3B8'
+    dinding: '#120A2A'
+    dinding-2: '#24154F'
+    dinding-3: '#06030F'
+    atas-dinding: '#F3F0FF'
+    ikon-latar: '#2A2348'
+    ikon-dakwat: '#E2D9FA'
+    ikon-yaasin: '#120A2A'
+    dok: 'rgba(10,6,26,.74)'
+    meta: '#06030F'
+
+# Pantai: laut berombak, pasir, pokok kelapa; langit dan cahaya bulan di laut ikut waktu solat.
+- id: pantai
+  nama: Pantai
+  ket: Laut, pasir dan pokok kelapa
+  kumpulan: pemandangan
+  pemandangan: pantai
+  cerah:
+    kertas: '#F6F1E7'
+    muka: '#FFFDF8'
+    muka-2: '#EAE3D3'
+    dakwat: '#12262A'
+    kabur: '#4E6064'
+    garis: '#DDD5C3'
+    hijau: '#0A6A75'
+    hijau-dalam: '#06474F'
+    hijau-lembut: '#D5ECEE'
+    hijau-dakwat: '#FFFFFF'
+    emas: '#A57B24'
+    emas-lembut: '#F2E7CB'
+    emas-dakwat: '#4A3608'
+    dinding: '#0B2E3E'
+    dinding-2: '#135067'
+    dinding-3: '#051A24'
+    atas-dinding: '#F2FAFA'
+    ikon-latar: '#DDF0F1'
+    ikon-dakwat: '#06474F'
+    ikon-yaasin: '#0B2E3E'
+    dok: 'rgba(5,26,36,.72)'
+    meta: '#0B2E3E'
+  gelap:
+    kertas: '#0A1A1D'
+    muka: '#102428'
+    muka-2: '#172E33'
+    dakwat: '#E2F0F0'
+    kabur: '#96B3B5'
+    garis: '#223F43'
+    hijau: '#6FD0D8'
+    hijau-dalam: '#A5E4E9'
+    hijau-lembut: '#143A40'
+    hijau-dakwat: '#04252A'
+    emas: '#D9B45E'
+    emas-lembut: '#2C2716'
+    emas-dakwat: '#F4E3B8'
+    dinding: '#0B2E3E'
+    dinding-2: '#135067'
+    dinding-3: '#051A24'
+    atas-dinding: '#F2FAFA'
+    ikon-latar: '#18393F'
+    ikon-dakwat: '#C7EEF0'
+    ikon-yaasin: '#0B2E3E'
+    dok: 'rgba(5,26,36,.74)'
+    meta: '#0A1A1D'
+
+# Air terjun: tebing batu, air jatuh yang bergerak, kabus di kaki air terjun.
+- id: air-terjun
+  nama: Air Terjun
+  ket: Air jatuh dan kabus
+  kumpulan: pemandangan
+  pemandangan: air-terjun
+  cerah:
+    kertas: '#EEF3F4'
+    muka: '#FFFFFF'
+    muka-2: '#DCE6E9'
+    dakwat: '#11232B'
+    kabur: '#4B5F68'
+    garis: '#CCDADF'
+    hijau: '#245E86'
+    hijau-dalam: '#173F5B'
+    hijau-lembut: '#DAE8F2'
+    hijau-dakwat: '#FFFFFF'
+    emas: '#A57B24'
+    emas-lembut: '#F2E7CB'
+    emas-dakwat: '#4A3608'
+    dinding: '#0F2629'
+    dinding-2: '#1C4146'
+    dinding-3: '#061416'
+    atas-dinding: '#F0F8F9'
+    ikon-latar: '#DEEDF1'
+    ikon-dakwat: '#173F5B'
+    ikon-yaasin: '#0F2629'
+    dok: 'rgba(6,20,22,.74)'
+    meta: '#0F2629'
+  gelap:
+    kertas: '#0A1519'
+    muka: '#101E23'
+    muka-2: '#17292F'
+    dakwat: '#E2EEF1'
+    kabur: '#98AFB7'
+    garis: '#22393F'
+    hijau: '#8CC3EA'
+    hijau-dalam: '#B9DBF3'
+    hijau-lembut: '#16344A'
+    hijau-dakwat: '#061D2E'
+    emas: '#D9B45E'
+    emas-lembut: '#2C2716'
+    emas-dakwat: '#F4E3B8'
+    dinding: '#0F2629'
+    dinding-2: '#1C4146'
+    dinding-3: '#061416'
+    atas-dinding: '#F0F8F9'
+    ikon-latar: '#1B363E'
+    ikon-dakwat: '#CDE8F0'
+    ikon-yaasin: '#0F2629'
+    dok: 'rgba(6,20,22,.76)'
+    meta: '#0A1519'
+
+# Hutan: daun pakis bergoyang, sinar matahari waktu siang, kelip-kelip waktu malam.
+- id: hutan
+  nama: Hutan
+  ket: Daun pakis dan kelip-kelip
+  kumpulan: pemandangan
+  pemandangan: hutan
+  cerah:
+    kertas: '#EEF3EC'
+    muka: '#FFFFFF'
+    muka-2: '#DDE8DA'
+    dakwat: '#142219'
+    kabur: '#4D6052'
+    garis: '#CEDCCB'
+    hijau: '#1D6B45'
+    hijau-dalam: '#12482E'
+    hijau-lembut: '#D7EBDC'
+    hijau-dakwat: '#FFFFFF'
+    emas: '#A57B24'
+    emas-lembut: '#F2E7CB'
+    emas-dakwat: '#4A3608'
+    dinding: '#0B2416'
+    dinding-2: '#164029'
+    dinding-3: '#04120A'
+    atas-dinding: '#F0F8F1'
+    ikon-latar: '#DDEFE0'
+    ikon-dakwat: '#12482E'
+    ikon-yaasin: '#0B2416'
+    dok: 'rgba(4,18,10,.74)'
+    meta: '#0B2416'
+  gelap:
+    kertas: '#0A140D'
+    muka: '#101D14'
+    muka-2: '#17281C'
+    dakwat: '#E4EFE6'
+    kabur: '#9BB1A0'
+    garis: '#223829'
+    hijau: '#84D2A2'
+    hijau-dalam: '#B5E6C6'
+    hijau-lembut: '#173A25'
+    hijau-dakwat: '#05230F'
+    emas: '#D9B45E'
+    emas-lembut: '#2C2716'
+    emas-dakwat: '#F4E3B8'
+    dinding: '#0B2416'
+    dinding-2: '#164029'
+    dinding-3: '#04120A'
+    atas-dinding: '#F0F8F1'
+    ikon-latar: '#1A3824'
+    ikon-dakwat: '#CDEFD8'
+    ikon-yaasin: '#0B2416'
+    dok: 'rgba(4,18,10,.76)'
+    meta: '#0A140D'
+
+# Sawah padi: bukit, bendang dan pokok kelapa kampung; langit ikut waktu solat.
+- id: sawah
+  nama: Sawah
+  ket: Bendang padi kampung
+  kumpulan: pemandangan
+  pemandangan: sawah
+  cerah:
+    kertas: '#F3F2E6'
+    muka: '#FFFFFB'
+    muka-2: '#E6E5D2'
+    dakwat: '#1E2214'
+    kabur: '#565B42'
+    garis: '#D8D7C0'
+    hijau: '#3D6A1C'
+    hijau-dalam: '#284812'
+    hijau-lembut: '#E0EBCF'
+    hijau-dakwat: '#FFFFFF'
+    emas: '#A57B24'
+    emas-lembut: '#F2E7CB'
+    emas-dakwat: '#4A3608'
+    dinding: '#16301E'
+    dinding-2: '#24472B'
+    dinding-3: '#0A1A10'
+    atas-dinding: '#F5F7EC'
+    ikon-latar: '#E3EDD2'
+    ikon-dakwat: '#284812'
+    ikon-yaasin: '#16301E'
+    dok: 'rgba(10,26,16,.72)'
+    meta: '#16301E'
+  gelap:
+    kertas: '#11140B'
+    muka: '#181C11'
+    muka-2: '#212618'
+    dakwat: '#E8EAD9'
+    kabur: '#A8AD90'
+    garis: '#2F3524'
+    hijau: '#A7D27A'
+    hijau-dalam: '#C9E6A8'
+    hijau-lembut: '#27391A'
+    hijau-dakwat: '#142408'
+    emas: '#D9B45E'
+    emas-lembut: '#2C2716'
+    emas-dakwat: '#F4E3B8'
+    dinding: '#16301E'
+    dinding-2: '#24472B'
+    dinding-3: '#0A1A10'
+    atas-dinding: '#F5F7EC'
+    ikon-latar: '#2A3A1F'
+    ikon-dakwat: '#D6EBBE'
+    ikon-yaasin: '#16301E'
+    dok: 'rgba(10,26,16,.76)'
+    meta: '#11140B'
+
+# Gunung: tiga lapis banjaran dan kabus yang hanyut; langit ikut waktu solat.
+- id: gunung
+  nama: Gunung
+  ket: Banjaran dan kabus
+  kumpulan: pemandangan
+  pemandangan: gunung
+  cerah:
+    kertas: '#EFF1F3'
+    muka: '#FFFFFF'
+    muka-2: '#E0E4E9'
+    dakwat: '#161D26'
+    kabur: '#4F5967'
+    garis: '#D1D7DE'
+    hijau: '#3A5268'
+    hijau-dalam: '#253747'
+    hijau-lembut: '#DEE5EC'
+    hijau-dakwat: '#FFFFFF'
+    emas: '#A57B24'
+    emas-lembut: '#F2E7CB'
+    emas-dakwat: '#4A3608'
+    dinding: '#1A2533'
+    dinding-2: '#2C3C50'
+    dinding-3: '#0D131B'
+    atas-dinding: '#F2F5F8'
+    ikon-latar: '#E2E8EE'
+    ikon-dakwat: '#253747'
+    ikon-yaasin: '#1A2533'
+    dok: 'rgba(13,19,27,.74)'
+    meta: '#1A2533'
+  gelap:
+    kertas: '#0D1117'
+    muka: '#141A22'
+    muka-2: '#1C242E'
+    dakwat: '#E6EAF0'
+    kabur: '#A0AAB8'
+    garis: '#2A3442'
+    hijau: '#A3BDD6'
+    hijau-dalam: '#C8D8E8'
+    hijau-lembut: '#22303F'
+    hijau-dakwat: '#0F1C29'
+    emas: '#D9B45E'
+    emas-lembut: '#2C2716'
+    emas-dakwat: '#F4E3B8'
+    dinding: '#1A2533'
+    dinding-2: '#2C3C50'
+    dinding-3: '#0D131B'
+    atas-dinding: '#F2F5F8'
+    ikon-latar: '#253141'
+    ikon-dakwat: '#D3DFEA'
+    ikon-yaasin: '#1A2533'
+    dok: 'rgba(13,19,27,.76)'
+    meta: '#0D1117'
+
+# Padang pasir: lapisan bukit pasir; langit, bintang dan bulan ikut waktu solat.
+- id: padang-pasir
+  nama: Padang Pasir
+  ket: Bukit pasir dan bintang
+  kumpulan: pemandangan
+  pemandangan: gurun
+  cerah:
+    kertas: '#F6EEE2'
+    muka: '#FFFBF5'
+    muka-2: '#EDE0CE'
+    dakwat: '#2A1D12'
+    kabur: '#6B5844'
+    garis: '#E0CFB8'
+    hijau: '#8A4E22'
+    hijau-dalam: '#5E3416'
+    hijau-lembut: '#F2DFCD'
+    hijau-dakwat: '#FFF9F2'
+    emas: '#A57B24'
+    emas-lembut: '#F2E7CB'
+    emas-dakwat: '#4A3608'
+    dinding: '#2B1A2A'
+    dinding-2: '#4A2A3A'
+    dinding-3: '#150B16'
+    atas-dinding: '#FBF3EA'
+    ikon-latar: '#F3E4D1'
+    ikon-dakwat: '#5E3416'
+    ikon-yaasin: '#2B1A2A'
+    dok: 'rgba(21,11,22,.74)'
+    meta: '#2B1A2A'
+  gelap:
+    kertas: '#17110C'
+    muka: '#201811'
+    muka-2: '#2B2118'
+    dakwat: '#F0E5D6'
+    kabur: '#B5A48F'
+    garis: '#3D3124'
+    hijau: '#E6A877'
+    hijau-dalam: '#F2C9A6'
+    hijau-lembut: '#3C2817'
+    hijau-dakwat: '#2A1405'
+    emas: '#D9B45E'
+    emas-lembut: '#2C2716'
+    emas-dakwat: '#F4E3B8'
+    dinding: '#2B1A2A'
+    dinding-2: '#4A2A3A'
+    dinding-3: '#150B16'
+    atas-dinding: '#FBF3EA'
+    ikon-latar: '#3B2A21'
+    ikon-dakwat: '#F2D7BE'
+    ikon-yaasin: '#2B1A2A'
+    dok: 'rgba(21,11,22,.76)'
+    meta: '#17110C'

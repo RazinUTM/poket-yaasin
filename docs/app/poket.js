@@ -2,7 +2,7 @@
    Data: window.PY_DATA daripada docs/data/kandungan.js (dijana oleh tools/bina.py; JANGAN edit terus).
    Storan telefon: localStorage berawalan "poket-" (tetapan, bintang, doa-saya, majlis-saya, arwah, terakhir). */
 'use strict';
-const APP_VERSION='2026-12-04a';
+const APP_VERSION='2026-12-05a';
 const REPO = 'RazinUTM/poket-yaasin';   // butang "Lapor" membuka GitHub Issues repo ini
 const D = window.PY_DATA || {doa: [], ayat: {}, surah: {}, susunan: [], majlis: [], kalendar: [], nota: [], kat: {}, templat: {}, hijri: {}};
 
@@ -104,7 +104,7 @@ const T = Object.assign({tema: 'auto', gaya: 'asal', skala: 1, rumi: true, frasa
   zon: '', peringatan: true, minitAwal: 10, bunyi: false, nyala: false}, SIMPAN.baca('tetapan', {}));
 const simpanT = () => SIMPAN.tulis('tetapan', T);
 /* TEMA:MULA (dijana oleh tools/tema.py daripada kandungan/tema.yaml; jangan edit di sini) */
-const TEMA = [{"id":"asal","nama":"Asal","ket":"Hijau dan kertas, seperti biasa"},{"id":"sinematik","nama":"Sinematik","ket":"Langit ikut waktu solat"},{"id":"lazuardi","nama":"Lazuardi","ket":"Biru dan emas mushaf klasik"},{"id":"kertas-lama","nama":"Kertas Lama","ket":"Warna mushaf lama"},{"id":"zaitun","nama":"Zaitun","ket":"Hijau zaitun yang tenang"},{"id":"mawar","nama":"Mawar","ket":"Ungu mawar yang lembut"},{"id":"kontras","nama":"Kontras Tinggi","ket":"Paling jelas untuk mata"}];
+const TEMA = [{"id":"asal","nama":"Asal","ket":"Hijau dan kertas, seperti biasa","k":"warna"},{"id":"sinematik","nama":"Sinematik","ket":"Langit ikut waktu solat","k":"pemandangan","pd":"langit"},{"id":"lazuardi","nama":"Lazuardi","ket":"Biru dan emas mushaf klasik","k":"warna"},{"id":"kertas-lama","nama":"Kertas Lama","ket":"Warna mushaf lama","k":"warna"},{"id":"zaitun","nama":"Zaitun","ket":"Hijau zaitun yang tenang","k":"warna"},{"id":"mawar","nama":"Mawar","ket":"Ungu mawar yang lembut","k":"warna"},{"id":"kontras","nama":"Kontras Tinggi","ket":"Paling jelas untuk mata","k":"warna"},{"id":"angkasa","nama":"Angkasa","ket":"Bintang, nebula dan planet","k":"pemandangan","pd":"angkasa"},{"id":"pantai","nama":"Pantai","ket":"Laut, pasir dan pokok kelapa","k":"pemandangan","pd":"pantai"},{"id":"air-terjun","nama":"Air Terjun","ket":"Air jatuh dan kabus","k":"pemandangan","pd":"air-terjun"},{"id":"hutan","nama":"Hutan","ket":"Daun pakis dan kelip-kelip","k":"pemandangan","pd":"hutan"},{"id":"sawah","nama":"Sawah","ket":"Bendang padi kampung","k":"pemandangan","pd":"sawah"},{"id":"gunung","nama":"Gunung","ket":"Banjaran dan kabus","k":"pemandangan","pd":"gunung"},{"id":"padang-pasir","nama":"Padang Pasir","ket":"Bukit pasir dan bintang","k":"pemandangan","pd":"gurun"}];
 /* TEMA:TAMAT */
 const senarai_ = v => Array.isArray(v) ? v : [];
 let BINTANG = new Set(senarai_(SIMPAN.baca('bintang', [])).filter(x => typeof x === 'string'));
@@ -1377,7 +1377,7 @@ function fotoKeluarga() {   // widget foto keluarga (gambar berkumpulan konteks 
   const k = keluarga();
   return h('a', {class: 'widget-foto', href: '#/keluarga', 'aria-label': `${k.nama || 'Keluarga'}: buka Keluarga`}, g);
 }
-/* ================================================================ Langit tema Sinematik (skrin Utama sahaja) */
+/* ================================================================ Pemandangan skrin Utama (tema kumpulan "pemandangan", kandungan/tema.yaml) */
 /* Fasa ikut waktu solat hari ini di zon pengguna: malam (Isyak hingga Subuh), fajar (Subuh hingga 15 minit selepas Syuruk),
    siang, senja (30 minit sebelum Maghrib hingga Isyak). Tanpa zon: waktu biasa Semenanjung sebagai anggaran. */
 function fasaLangit(n = new Date()) {
@@ -1400,25 +1400,92 @@ function svgBulan(hj) {
   return `<svg viewBox="-24 -24 48 48" aria-hidden="true"><g transform="rotate(${susut ? -50 : 50})"><circle r="${r}" fill="rgba(244,234,208,.09)"/>` +
     `<path d="${cahaya}" fill="#F4EAD0"${susut ? ' transform="scale(-1,1)"' : ''}/></g></svg>`;
 }
-function langit() {
-  let s = 20261204;                                            // benih tetap: susunan bintang sama setiap kali skrin dilukis
-  const rawak = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const bintang = Array.from({length: 26}, () => h('span', {class: 'bintang', style:
-    `left:${(rawak() * 100).toFixed(1)}%;top:${(rawak() * 62).toFixed(1)}%;--s:${(1 + rawak() * 1.4).toFixed(1)}px;--d:${(2.5 + rawak() * 3.5).toFixed(1)}s;--l:-${(rawak() * 6).toFixed(1)}s`}));
-  const awan = [[18, 46, 150], [36, 64, 200], [55, 38, 170]].map(([y, w, d], i) =>
-    h('span', {class: 'langit-awan', style: `top:${y}%;--w:${w}vw;--d:${d}s;--l:-${Math.round(d * (0.25 + i * 0.3))}s`}));
+const benih = s => () => (s = (s * 16807) % 2147483647) / 2147483647;   // nombor rawak berbenih: susunan sama setiap kali dilukis
+const svgPd = (kelas, kotak, isi, nisbah = 'none') => h('div', {class: kelas, html: `<svg viewBox="${kotak}" preserveAspectRatio="${nisbah}" aria-hidden="true">${isi}</svg>`});
+function bintangPd(n, rawak, atas) {
+  return h('div', {class: 'langit-bintang'}, Array.from({length: n}, () => h('span', {class: 'bintang', style:
+    `left:${(rawak() * 100).toFixed(1)}%;top:${(rawak() * atas).toFixed(1)}%;--s:${(1 + rawak() * 1.4).toFixed(1)}px;--d:${(2.5 + rawak() * 3.5).toFixed(1)}s;--l:-${(rawak() * 6).toFixed(1)}s`})));
+}
+/* Pokok kelapa (siluet). x = pangkal batang, condong = arah lentur. */
+function svgKelapa(x, tinggi, condong) {
+  const atasX = x + condong * tinggi * 0.35, atasY = 240 - tinggi;
+  const pelepah = [[-1, -0.25], [-0.85, 0.2], [-0.45, 0.45], [0.45, 0.45], [0.85, 0.2], [1, -0.25], [0.15, -0.4]].map(([dx, dy]) => {
+    const hx = atasX + dx * 48, hy = atasY + dy * 40 + 18;
+    return `<path d="M${atasX} ${atasY}Q${atasX + dx * 26} ${atasY - 14 + dy * 10} ${hx} ${hy}" fill="none" stroke-width="5" stroke-linecap="round"/>`;
+  }).join('');
+  return `<path d="M${x} 240Q${x + condong * tinggi * 0.05} ${240 - tinggi * 0.55} ${atasX} ${atasY}" fill="none" stroke-width="6" stroke-linecap="round"/>${pelepah}`;
+}
+/* Daun pakis (siluet): tangkai melengkung dengan anak daun berselang-seli. */
+function svgPakis(x, y, panjang, sudut) {
+  let isi = '';
+  for (let i = 1; i <= 14; i++) {
+    const t = i / 15, px = x + Math.sin(sudut) * panjang * t + t * t * 30, py = y - Math.cos(sudut) * panjang * t;
+    const l = 30 * (1 - t * 0.8);
+    isi += `<ellipse cx="${(px - l * 0.55).toFixed(1)}" cy="${py.toFixed(1)}" rx="${(l * 0.6).toFixed(1)}" ry="4" transform="rotate(${(-25 + sudut * 40).toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})"/>` +
+      `<ellipse cx="${(px + l * 0.55).toFixed(1)}" cy="${py.toFixed(1)}" rx="${(l * 0.6).toFixed(1)}" ry="4" transform="rotate(${(25 + sudut * 40).toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})"/>`;
+  }
+  return `<path d="M${x} ${y}Q${x + Math.sin(sudut) * panjang * 0.5 + 8} ${y - Math.cos(sudut) * panjang * 0.5} ${x + Math.sin(sudut) * panjang + 30} ${y - Math.cos(sudut) * panjang}" fill="none" stroke-width="3"/>${isi}`;
+}
+const LANGIT_FASA = ['langit', 'pantai', 'sawah', 'gunung', 'gurun'];     // pemandangan dengan langit berfasa (bintang, bulan, awan)
+function pemandangan(jenis) {
+  const rawak = benih(20261204), anak = [], adaLangit = LANGIT_FASA.includes(jenis);
   const bulan = h('div', {class: 'langit-bulan'});
-  const el = h('div', {class: 'langit', 'aria-hidden': 'true'}, h('div', {class: 'langit-cahaya'}), h('div', {class: 'langit-bintang'}, bintang), awan, bulan);
+  if (adaLangit) {
+    anak.push(h('div', {class: 'langit-cahaya'}), bintangPd(26, rawak, jenis === 'langit' ? 62 : 48),
+      [[18, 46, 150], [36, 64, 200], [55, 38, 170]].slice(0, jenis === 'gurun' ? 1 : 3).map(([y, w, d], i) =>
+        h('span', {class: 'langit-awan', style: `top:${jenis === 'langit' ? y : y * 0.7}%;--w:${w}vw;--d:${d}s;--l:-${Math.round(d * (0.25 + i * 0.3))}s`})), bulan);
+  }
+  if (jenis === 'pantai') anak.push(
+    h('div', {class: 'pd-kilau'}),
+    svgPd('pd-depan', '0 0 400 240', '<defs><linearGradient id="pd-laut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E5C74"/><stop offset=".6" stop-color="#0E3A4C"/><stop offset="1" stop-color="#082633"/></linearGradient></defs>' +
+      '<rect width="400" height="240" fill="url(#pd-laut)"/><path d="M0 196C80 186 160 194 240 188S360 184 400 190V240H0Z" fill="#4E3E2A"/>' +
+      '<path d="M0 196C80 186 160 194 240 188S360 184 400 190" fill="none" stroke="rgba(235,250,250,.35)" stroke-width="2"/>'),
+    ...[[8, 7, 0.3], [22, 10, 0.22], [40, 13, 0.16]].map(([y, d, o], i) => h('div', {class: 'pd-ombak' + (i % 2 ? ' balik' : ''), style: `top:calc(58% + ${y}vh);--d:${d}s;opacity:${o}`})),
+    svgPd('pd-pokok kanan', '0 0 200 240', `<g stroke="#061418">${svgKelapa(150, 200, -1)}${svgKelapa(178, 150, -0.6)}</g>`, 'xMaxYMax meet'));
+  if (jenis === 'sawah') {
+    const baris = Array.from({length: 17}, (_, i) => `<path d="M${200 + (i - 8) * 5} 122L${200 + (i - 8) * 58} 240" stroke="rgba(190,220,120,.16)" stroke-width="1.4"/>`).join('');
+    anak.push(svgPd('pd-depan', '0 0 400 240', '<defs><linearGradient id="pd-padi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E5E1E"/><stop offset="1" stop-color="#1A2E0E"/></linearGradient></defs>' +
+      '<path d="M0 62C60 32 120 52 180 38S300 22 400 48V240H0Z" fill="#1C3A33"/><path d="M0 96C90 72 170 92 260 80S360 72 400 86V240H0Z" fill="#163024"/>' +
+      `<rect y="118" width="400" height="122" fill="url(#pd-padi)"/>${baris}<path d="M0 150H400M0 182H400M0 218H400" stroke="rgba(14,30,8,.55)" stroke-width="2"/>`),
+      svgPd('pd-pokok kiri', '0 0 200 240', `<g stroke="#08140A">${svgKelapa(40, 190, 0.8)}${svgKelapa(12, 140, 0.5)}</g>`, 'xMinYMax meet'));
+  }
+  if (jenis === 'gunung') anak.push(
+    svgPd('pd-depan', '0 0 400 260', '<path d="M0 120L40 92L70 104L110 58L150 96L190 72L230 100L270 54L320 94L360 74L400 100V260H0Z" fill="#3A4A66" opacity=".6"/>' +
+      '<path d="M0 162L50 122L90 140L140 98L190 146L240 114L290 150L340 108L400 140V260H0Z" fill="#26344A"/>' +
+      '<path d="M0 204C60 174 110 188 160 168S260 192 320 172S380 176 400 182V260H0Z" fill="#141D2B"/>'),
+    ...[[64, 70, 90], [74, 90, 130], [84, 60, 110]].map(([y, w, d], i) => h('span', {class: 'pd-kabus', style: `top:${y}%;--w:${w}vw;--d:${d}s;--l:-${Math.round(d * (0.2 + i * 0.3))}s`})));
+  if (jenis === 'gurun') anak.push(svgPd('pd-depan', '0 0 400 260',
+    '<path d="M0 142C70 112 140 122 200 136S330 106 400 126V260H0Z" fill="#6A462A"/><path d="M0 142C70 112 140 122 200 136S330 106 400 126" fill="none" stroke="rgba(255,214,160,.28)" stroke-width="2"/>' +
+    '<path d="M0 182C80 152 160 176 230 166S350 152 400 170V260H0Z" fill="#4A2F1C"/><path d="M0 182C80 152 160 176 230 166S350 152 400 170" fill="none" stroke="rgba(255,214,160,.2)" stroke-width="2"/>' +
+    '<path d="M0 216C100 196 180 226 280 206S370 200 400 210V260H0Z" fill="#2E1D0F"/>'));
+  if (jenis === 'angkasa') anak.push(h('div', {class: 'pd-nebula'}), bintangPd(70, rawak, 100),
+    svgPd('pd-planet', '-40 -40 80 80', '<defs><radialGradient id="pd-pl" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#E2C49A"/><stop offset=".6" stop-color="#9A6E4E"/><stop offset="1" stop-color="#3E2A2A"/></radialGradient></defs>' +
+      '<ellipse rx="36" ry="9" fill="none" stroke="rgba(236,214,182,.35)" stroke-width="3" transform="rotate(-18)"/><circle r="20" fill="url(#pd-pl)"/>' +
+      '<path d="M-34.2 2.2A36 9 -18 0 0 34.2 -2.2" fill="none" stroke="rgba(236,214,182,.6)" stroke-width="3" transform="rotate(-18)"/>', 'xMidYMid meet'),
+    h('span', {class: 'pd-meteor'}));
+  if (jenis === 'hutan') anak.push(h('div', {class: 'pd-sinar'}),
+    h('div', {class: 'pd-kelip'}, Array.from({length: 18}, () => h('span', {style:
+      `left:${(rawak() * 92 + 4).toFixed(1)}%;top:${(30 + rawak() * 62).toFixed(1)}%;--x:${(rawak() * 40 - 20).toFixed(0)}px;--y:${(rawak() * 30 - 15).toFixed(0)}px;--d:${(5 + rawak() * 6).toFixed(1)}s;--l:-${(rawak() * 8).toFixed(1)}s`}))),
+    svgPd('pd-daun kiri', '0 0 220 300', `<g fill="#05180D" stroke="#05180D">${svgPakis(30, 300, 190, 0.35)}${svgPakis(-10, 300, 150, 0.7)}</g>`, 'xMinYMax meet'),
+    svgPd('pd-daun kanan', '0 0 220 300', `<g fill="#071F11" stroke="#071F11">${svgPakis(200, 300, 210, -0.45)}${svgPakis(230, 300, 140, -0.8)}</g>`, 'xMaxYMax meet'),
+    svgPd('pd-daun atas', '0 0 220 300', `<g fill="#06190D" stroke="#06190D" transform="translate(0 300) scale(1 -1)">${svgPakis(220, 300, 230, -0.6)}${svgPakis(160, 300, 150, -0.25)}</g>`, 'xMaxYMin meet'));
+  if (jenis === 'air-terjun') anak.push(bintangPd(16, rawak, 28),
+    svgPd('pd-tebing', '0 0 400 400', '<path d="M0 400V140C50 131 110 143 148 137C140 200 156 300 140 400Z" fill="#061113"/><path d="M400 400V134C350 127 290 141 252 137C262 200 248 300 262 400Z" fill="#071416"/>' +
+      '<path d="M0 140C50 131 110 143 148 137C140 200 156 300 140 400M400 134C350 127 290 141 252 137C262 200 248 300 262 400" fill="none" stroke="rgba(70,130,90,.35)" stroke-width="3"/>'),
+    h('div', {class: 'pd-air'}), h('div', {class: 'pd-kabus-bawah'}),
+    svgPd('pd-daun kiri', '0 0 220 300', `<g fill="#04120A" stroke="#04120A">${svgPakis(10, 300, 170, 0.5)}</g>`, 'xMinYMax meet'),
+    svgPd('pd-daun kanan', '0 0 220 300', `<g fill="#04120A" stroke="#04120A">${svgPakis(215, 300, 160, -0.55)}</g>`, 'xMaxYMax meet'));
+  const el = h('div', {class: `langit pd-${jenis}`, 'data-pd': jenis, 'aria-hidden': 'true'}, anak);
   el.kemas = n => {
     el.dataset.fasa = fasaLangit(n);
-    const hj = hijri(n); if (bulan.dataset.hari !== String(hj.d)) { bulan.dataset.hari = hj.d; bulan.innerHTML = svgBulan(hj); }
+    const hj = hijri(n); if (adaLangit && bulan.dataset.hari !== String(hj.d)) { bulan.dataset.hari = hj.d; bulan.innerHTML = svgBulan(hj); }
   };
   return el;
 }
 
 function skrinUtama(skrin) {
   bar({tajuk: 'Usrati'});
-  const langitEl = document.documentElement.dataset.gaya === 'sinematik' ? langit() : null;
+  const pd = document.documentElement.dataset.pd, langitEl = pd ? pemandangan(pd) : null;
   const kini = new Date(), terakhir = SIMPAN.baca('terakhir', {}), a = +terakhir.yaasin || 0;
   const jam = h('div', {class: 'jam'}), tarikhEl = h('div', {class: 'jam-tarikh'}), solatEl = h('a', {class: 'jam-solat', href: '#/solat'});
   const waktuEl = h('a', {class: 'jam-waktu', href: '#/solat', hidden: true});
@@ -2187,7 +2254,7 @@ const APL_CARI = [
   ['Pembina Majlis', '#/majlis', 'Susun bacaan majlis, kongsi dan cetak', 'majlis kenduri tahlil doa selamat cetak kongsi buku kecil'],
   ['Nota hukum', '#/nota', 'Nota hukum, kaedah dan sumber', 'nota hukum fatwa kaedah'],
   ['Rujukan', '#/rujukan', 'Semua laman mufti, JAKIM dan kitab yang dipetik', 'rujukan sumber mufti jakim kdn'],
-  ['Tetapan', '#/tetapan', 'Saiz huruf, tema, Rumi, zon dan sandaran', 'tetapan saiz huruf tema warna tema sinematik lazuardi kertas lama zaitun mawar kontras tinggi mod malam dark rumi makna sandaran zon pasang install skrin utama homescreen ikon app'],
+  ['Tetapan', '#/tetapan', 'Saiz huruf, tema, Rumi, zon dan sandaran', 'tetapan saiz huruf tema warna tema pemandangan sinematik angkasa pantai air terjun hutan sawah gunung padang pasir lazuardi kertas lama zaitun mawar kontras tinggi mod malam dark rumi makna sandaran zon pasang install skrin utama homescreen ikon app'],
 ];
 let INDEKS = null;
 const FRASA_KUNCI = [['anak bulan', 'anakbulan']];   // frasa yang perkataannya tidak dipadankan secara berasingan
@@ -3657,7 +3724,9 @@ function pasangTema() {
   if (T.tema === 'malam' || T.tema === 'cerah') r.dataset.tema = T.tema; else delete r.dataset.tema;
   const gelap = T.tema === 'malam' || (T.tema !== 'cerah' && matchMedia('(prefers-color-scheme: dark)').matches);
   if (gelap) r.dataset.gelap = ''; else delete r.dataset.gelap;          // token tema gelap (kandungan/tema.yaml) memakai [data-gelap]
-  r.dataset.gaya = TEMA.some(x => x.id === T.gaya) ? T.gaya : 'asal';
+  const tm = TEMA.find(x => x.id === T.gaya) || TEMA[0];
+  r.dataset.gaya = tm.id;
+  if (tm.pd) r.dataset.pd = tm.pd; else delete r.dataset.pd;          // tema pemandangan: latar bergambar di skrin Utama
   const m = $('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(r).getPropertyValue('--meta').trim() || (gelap ? '#0F1F1D' : '#0A3F3B');
 }
 /* Tema "Ikut telefon": telefon bertukar mod gelap semasa app dibuka (cth. jadual malam automatik). */
@@ -3679,12 +3748,13 @@ function skrinTetapan(skrin, q) {
   const tema = h('div', {class: 'baris', role: 'group', 'aria-label': 'Cerah atau malam'}, [['auto', 'Ikut telefon'], ['cerah', 'Cerah'], ['malam', 'Malam']].map(([k, l]) =>
     h('button', {class: 'cip', type: 'button', 'aria-pressed': String(T.tema === k), onclick: () => { T.tema = k; simpanT(); pasangTema(); lukisSemula(); }}, l)));
   const gayaKini = TEMA.some(x => x.id === T.gaya) ? T.gaya : 'asal';
-  const gaya = h('div', {class: 'pilih-gaya', role: 'group', 'aria-label': 'Warna tema'}, TEMA.map(x =>
-    h('button', {class: 'gaya-b', type: 'button', 'data-gaya-pilih': x.id, 'aria-pressed': String(gayaKini === x.id), onclick: () => { T.gaya = x.id; simpanT(); pasangTema(); lukisSemula(); }},
-      h('span', {class: 'pratonton', 'data-gaya': x.id, 'aria-hidden': 'true'},
-        h('span', {class: 'pt-dinding'}, h('span', {class: 'pt-ikon yaasin'}), h('span', {class: 'pt-ikon'}), h('span', {class: 'pt-ikon'})),
-        h('span', {class: 'pt-kad'}, h('span', {class: 'pt-emas'}), h('span', {class: 'pt-garis'}, h('i'), h('i')), h('span', {class: 'pt-btn'}))),
-      h('b', null, x.nama), h('span', {class: 'ket'}, x.ket))));
+  const butangGaya = x => h('button', {class: 'gaya-b', type: 'button', 'data-gaya-pilih': x.id, 'aria-pressed': String(gayaKini === x.id), onclick: () => { T.gaya = x.id; simpanT(); pasangTema(); lukisSemula(); }},
+    h('span', {class: 'pratonton', 'data-gaya': x.id, 'data-pd': x.pd || null, 'aria-hidden': 'true'},
+      h('span', {class: 'pt-dinding'}, h('span', {class: 'pt-ikon yaasin'}), h('span', {class: 'pt-ikon'}), h('span', {class: 'pt-ikon'})),
+      h('span', {class: 'pt-kad'}, h('span', {class: 'pt-emas'}), h('span', {class: 'pt-garis'}, h('i'), h('i')), h('span', {class: 'pt-btn'}))),
+    h('b', null, x.nama), h('span', {class: 'ket'}, x.ket));
+  const gaya = frag(...[['warna', 'Warna'], ['pemandangan', 'Pemandangan di skrin Utama']].map(([k, l]) => TEMA.some(x => x.k === k) ? frag(
+    h('h3', {class: 'gaya-kumpulan'}, l), h('div', {class: 'pilih-gaya', role: 'group', 'aria-label': l}, TEMA.filter(x => x.k === k).map(butangGaya))) : null));
   const contoh = h('p', {class: 'ar contoh', lang: 'ar'}, 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ');
   const nilai = h('span', {class: 'kecil'}, `${Math.round(T.skala * 100)}%`);
   const saiz = h('input', {type: 'range', min: '0.8', max: '1.7', step: '0.05', value: String(T.skala), 'aria-label': 'Saiz tulisan Arab',
@@ -3699,7 +3769,7 @@ function skrinTetapan(skrin, q) {
   lukisHj();
   tambah(skrin, kadPasang(),
     h('h2', {class: 'sek'}, 'Paparan'),
-    h('div', {class: 'set set-blok'}, h('span', {class: 'tx'}, h('b', null, 'Warna tema'), h('span', null, 'Teks ayat dan doa kekal sama dalam semua tema.')), gaya),
+    h('div', {class: 'set set-blok'}, h('span', {class: 'tx'}, h('b', null, 'Warna tema'), h('span', null, 'Teks ayat dan doa kekal sama dalam semua tema. Tema pemandangan mengubah latar skrin Utama.')), gaya),
     h('div', {class: 'set set-blok'}, h('span', {class: 'tx'}, h('b', null, 'Cerah atau malam')), tema),
     h('div', {class: 'set set-blok'}, h('span', {class: 'tx'}, h('b', null, 'Saiz tulisan Arab'), nilai), saiz, contoh),
     suis('makna', 'Terjemahan dan makna', 'Terjemahan ayat (Basmeih) dan maksud doa'),

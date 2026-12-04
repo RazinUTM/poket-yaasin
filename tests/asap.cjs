@@ -617,7 +617,8 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
     const ids = await pg.evaluate(() => TEMA.map(x => x.id));
     semak(await pg.evaluate(g => document.documentElement.hasAttribute('data-gelap') === g, skema === 'dark'), `Tema (${mod}): atribut data-gelap ikut mod telefon`);
     if (skema === 'light') {
-      semak(ids.length >= 7 && ids[0] === 'asal' && await pg.locator('.gaya-b').count() === ids.length, `Tetapan: pemilih ${ids.length} warna tema dengan kad contoh`);
+      semak(ids.length >= 14 && ids[0] === 'asal' && await pg.locator('.gaya-b').count() === ids.length, `Tetapan: pemilih ${ids.length} tema dengan kad contoh`);
+      semak(await pg.locator('.pilih-gaya').count() === 2 && (await pg.locator('.gaya-kumpulan').allTextContents()).join('|') === 'Warna|Pemandangan di skrin Utama', 'Tetapan: tema dikumpul kepada Warna dan Pemandangan');
       semak(await pg.getAttribute('html', 'data-gaya') === 'asal' && await pg.getAttribute('.gaya-b[aria-pressed="true"]', 'data-gaya-pilih') === 'asal', 'Tema lalai ialah Asal');
     }
     // kontras sebenar dalam pelayar (token yang benar-benar dipakai), limpahan dan teks ayat untuk setiap tema
@@ -640,7 +641,7 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
         await pg.evaluate(h => { location.hash = h; }, r); await pg.waitForTimeout(r === '#/yaasin' ? 450 : 180);
         const lebar = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (lebar > 0) masalah.push(`${id} ${r}: limpahan ${lebar}px`);
         if (r === '#/yaasin' && !/Amiri Quran/.test(await pg.evaluate(() => getComputedStyle($('#a36-1 .qr')).fontFamily))) masalah.push(`${id}: ayat tidak memakai Amiri Quran`);
-        if (r === '#/') { const langit = await pg.locator('.langit').count(); if (langit !== (id === 'sinematik' ? 1 : 0)) masalah.push(`${id}: langit ${langit}`); }
+        if (r === '#/') { const langit = await pg.locator('.langit').count(), pd = await pg.evaluate(id => !!TEMA.find(x => x.id === id).pd, id); if (langit !== (pd ? 1 : 0)) masalah.push(`${id}: pemandangan ${langit}`); }
       }
     }
     semak(!masalah.length, `${ids.length} tema (${mod}): dipasang dan disimpan, kontras teks >= 7 / 4.5, tiada limpahan di Utama, Yaasin dan Doa, ayat kekal Amiri Quran` + (masalah.length ? ': ' + masalah.slice(0, 4).join(' | ') : ''));
@@ -663,6 +664,42 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
       semak(new Set(bulan).size === 5 && bulan.every(s => !/NaN|undefined/.test(s)), 'Sinematik: rupa bulan berubah ikut hari bulan Hijri');
       await pg.evaluate(() => { location.hash = '#/doa'; }); await pg.waitForTimeout(150);
       semak(await pg.locator('.langit').count() === 0, 'Sinematik: langit hanya di skrin Utama');
+      // pemandangan: kontras teks atas latar sebenar (piksel tangkapan skrin), setiap tema pemandangan dan setiap fasa langit
+      await pg.emulateMedia({reducedMotion: 'reduce'});          // awan, bintang dan air pegun: gambar boleh diulang
+      const pdTema = await pg.evaluate(() => TEMA.filter(x => x.pd).map(x => x.id)), lemahPd = [];
+      for (const id of pdTema) {
+        await pg.evaluate(id => { T.gaya = id; simpanT(); pasangTema(); location.hash = '#/tetapan'; }, id); await pg.waitForTimeout(80);
+        await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(250);
+        const info = await pg.evaluate(() => ({ada: !!$(`.langit.pd-${document.documentElement.dataset.pd}`), fon: getComputedStyle($('.jam .jj')).fontFamily}));
+        if (!info.ada) lemahPd.push(`${id}: pemandangan tiada`); if (!/Fraunces/.test(info.fon)) lemahPd.push(`${id}: jam bukan Fraunces`);
+        for (const fasa of ['malam', 'fajar', 'siang', 'senja']) {
+          const kotak = await pg.evaluate(fasa => {
+            $('.langit').dataset.fasa = fasa;
+            const el = [...$$('.grid-apl .apl-l'), ...$$('.jam-tarikh span'), $('.jam .jj'), ...$$('.kh-nama b, .kh-makna')].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.top >= 0 && b.bottom <= innerHeight; });
+            const r = el.map(e => { const b = e.getBoundingClientRect(); return {x: b.x, y: b.y, w: b.width, h: b.height, had: e.matches('.jj') ? 3 : 4.5, n: e.textContent.trim().slice(0, 14), warna: getComputedStyle(e).color}; });
+            el.forEach(e => { e.style.visibility = 'hidden'; });
+            return r;
+          }, fasa);
+          await pg.waitForTimeout(60);
+          const png = await pg.screenshot();
+          const r = await pg.evaluate(async ({b64, kotak}) => {
+            const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+            const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+            const sk = img.width / innerWidth, f = x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4, L = ([r, g_, b]) => .2126 * f(r) + .7152 * f(g_) + .0722 * f(b);
+            return kotak.map(k => {
+              const d = g.getImageData(Math.round(k.x * sk), Math.round(k.y * sk), Math.max(1, Math.round(k.w * sk)), Math.max(1, Math.round(k.h * sk))).data, px = [];
+              for (let i = 0; i < d.length; i += 4) px.push([d[i], d[i + 1], d[i + 2]]);
+              px.sort((a, b) => L(a) - L(b)); const bg = px[Math.floor(px.length * .9)];            // latar paling terang (persentil 90) di bawah teks
+              const m = k.warna.match(/[\d.]+/g).map(Number), a = m[3] == null ? 1 : m[3], tx = [0, 1, 2].map(i => a * m[i] + (1 - a) * bg[i]);
+              const [h1, h2] = [L(tx), L(bg)].sort((x, y) => y - x); return {n: k.n, k: (h1 + .05) / (h2 + .05), had: k.had};
+            }).filter(x => x.k < x.had).map(x => `"${x.n}" ${x.k.toFixed(2)}`);
+          }, {b64: png.toString('base64'), kotak});
+          if (r.length) lemahPd.push(`${id}/${fasa}: ${r.slice(0, 3).join(', ')}`);
+        }
+      }
+      semak(!lemahPd.length, `${pdTema.length} pemandangan x 4 fasa: teks Utama jelas atas latar sebenar (label >= 4.5, jam >= 3), jam Fraunces` + (lemahPd.length ? ': ' + lemahPd.slice(0, 5).join(' | ') : ''));
+      await pg.emulateMedia({reducedMotion: null});
+      await pg.evaluate(() => { T.gaya = 'sinematik'; simpanT(); pasangTema(); });
       await pg.emulateMedia({reducedMotion: 'reduce'}); await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(200);
       semak(await pg.evaluate(() => getComputedStyle($('.langit .bintang')).animationName === 'none' && getComputedStyle($('.langit-awan')).animationName === 'none'), 'Sinematik: bintang dan awan tidak bergerak jika telefon meminta kurangkan gerakan');
       await pg.emulateMedia({reducedMotion: null, media: 'print'});
