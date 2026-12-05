@@ -2,7 +2,7 @@
    Data: window.PY_DATA daripada docs/data/kandungan.js (dijana oleh tools/bina.py; JANGAN edit terus).
    Storan telefon: localStorage berawalan "poket-" (tetapan, bintang, doa-saya, majlis-saya, arwah, terakhir). */
 'use strict';
-const APP_VERSION='2026-12-05b';
+const APP_VERSION='2026-12-05c';
 const REPO = 'RazinUTM/poket-yaasin';   // butang "Lapor" membuka GitHub Issues repo ini
 const D = window.PY_DATA || {doa: [], ayat: {}, surah: {}, susunan: [], majlis: [], kalendar: [], nota: [], kat: {}, templat: {}, hijri: {}};
 
@@ -157,7 +157,8 @@ function normal(s) {
 }
 
 /* ================================================================ tarikh Hijri
-   Kalendar Umm al-Qura peranti (Intl), dilaraskan dengan jadual permulaan bulan Malaysia (D.hijri) dan pelarasan pengguna (T.hijri). */
+   Kalendar Umm al-Qura peranti (Intl), dilaraskan dengan jadual permulaan bulan (D.hijri = Malaysia; D.hijriMesir = Mesir, dipakai
+   apabila zon waktu solat ialah bandar di Mesir) dan pelarasan pengguna (T.hijri). */
 const HIJRI_FMT = (() => {
   try {
     const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {day: 'numeric', month: 'numeric', year: 'numeric'});
@@ -179,49 +180,55 @@ function umq(dt) {
 }
 const blnSebelum = (y, m) => m === 1 ? [y - 1, 12] : [y, m - 1];
 const blnSelepas = (y, m) => m === 12 ? [y + 1, 1] : [y, m + 1];
-function mulaBulan(y, m) {
-  const s = (D.hijri || {})[`${y}-${pad(m)}`]; if (!s) return null;
+const kawasanHijri = (zon = T.zon) => (ZON.get(zon) || {}).negara === 'Mesir' ? 'mesir' : 'malaysia';
+const JADUAL_HIJRI = kw => (kw === 'mesir' ? D.hijriMesir : D.hijri) || {};
+function mulaBulan(y, m, kw = kawasanHijri()) {
+  const s = JADUAL_HIJRI(kw)[`${y}-${pad(m)}`]; if (!s) return null;
   const [Y, M, DD] = s.split('-').map(Number); return new Date(Y, M - 1, DD);
 }
 const beza = (a, b) => Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5);
-/* Permulaan bulan Hijri Malaysia (D.hijri), tersusun ikut tarikh. */
-const MULA_HIJRI = Object.entries(D.hijri || {}).map(([k, v]) => { const [y, m] = k.split('-').map(Number), [Y, M, DD] = String(v).split('-').map(Number); return {y, m, S: new Date(Y, M - 1, DD)}; })
-  .filter(x => x.y && x.m && !isNaN(x.S)).sort((a, b) => a.S - b.S);
+/* Permulaan bulan Hijri bagi kawasan (malaysia | mesir), tersusun ikut tarikh. */
+const MULA_CACHE = new Map();
+function senaraiMula(kw = kawasanHijri()) {
+  if (!MULA_CACHE.has(kw)) MULA_CACHE.set(kw, Object.entries(JADUAL_HIJRI(kw)).map(([k, v]) => { const [y, m] = k.split('-').map(Number), [Y, M, DD] = String(v).split('-').map(Number); return {y, m, S: new Date(Y, M - 1, DD)}; })
+    .filter(x => x.y && x.m && !isNaN(x.S)).sort((a, b) => a.S - b.S));
+  return MULA_CACHE.get(kw);
+}
 const anjakCache = new Map();
-function anjakanUmq(x) {   // bilangan hari ditambah kepada tarikh supaya Umm al-Qura memberi 1 haribulan pada permulaan Malaysia x.S
-  const k = `${x.y}-${x.m}`; if (anjakCache.has(k)) return anjakCache.get(k);
+function anjakanUmq(x) {   // bilangan hari ditambah kepada tarikh supaya Umm al-Qura memberi 1 haribulan pada permulaan x.S
+  const k = `${x.y}-${x.m}-${x.S.getTime()}`; if (anjakCache.has(k)) return anjakCache.get(k);
   let hasil = null;
   for (const dd of [0, 1, -1, 2, -2, 3, -3]) { const u = umq(new Date(x.S.getFullYear(), x.S.getMonth(), x.S.getDate() + dd)); if (u.y === x.y && u.m === x.m && u.d === 1) { hasil = dd; break; } }
   anjakCache.set(k, hasil); return hasil;
 }
 const tambahH = (t, n) => new Date(t.getFullYear(), t.getMonth(), t.getDate() + n);
-function mulaBulanHijri(y, m) {   // {S: tarikh Masihi 1 haribulan (y, m), jadual: dari jadual Malaysia?}
-  const t = mulaBulan(y, m); if (t) return {S: t, jadual: true};
-  const idx = y * 12 + m; let a = MULA_HIJRI[0] || null;
-  for (const x of MULA_HIJRI) if (x.y * 12 + x.m <= idx) a = x;
+function mulaBulanHijri(y, m, kw = kawasanHijri()) {   // {S: tarikh Masihi 1 haribulan (y, m), jadual: dari jadual kawasan?}
+  const t = mulaBulan(y, m, kw); if (t) return {S: t, jadual: true};
+  const MULA = senaraiMula(kw), idx = y * 12 + m; let a = MULA[0] || null;
+  for (const x of MULA) if (x.y * 12 + x.m <= idx) a = x;
   const dd = a ? (anjakanUmq(a) ?? 0) : 0;
   const anggar = a ? tambahH(a.S, Math.round((idx - (a.y * 12 + a.m)) * 29.5306)) : null;
   if (anggar) for (const k of [0, 1, -1, 2, -2, 3, -3]) { const t2 = tambahH(anggar, k), u = umq(tambahH(t2, dd)); if (u.y === y && u.m === m && u.d === 1) return {S: t2, jadual: false}; }
   return anggar ? {S: anggar, jadual: false} : null;
 }
-function hijri(tarikh = new Date()) {
-  const jk = hijriJakim(tarikh); if (jk) return jk;     // takwim JAKIM daripada data waktu solat (zon dipilih, bulan disimpan)
-  const dt = new Date(tarikh.getFullYear(), tarikh.getMonth(), tarikh.getDate() + (+T.hijri || 0));
-  let i = -1; for (let j = 0; j < MULA_HIJRI.length; j++) if (MULA_HIJRI[j].S <= dt) i = j;
-  const a = i >= 0 ? MULA_HIJRI[i] : MULA_HIJRI[0], dd = a ? (anjakanUmq(a) ?? 0) : 0;
+function hijri(tarikh = new Date(), kw = kawasanHijri()) {
+  const jk = kw === 'malaysia' ? hijriJakim(tarikh) : null; if (jk) return jk;     // takwim JAKIM daripada data waktu solat (zon dipilih, bulan disimpan)
+  const dt = new Date(tarikh.getFullYear(), tarikh.getMonth(), tarikh.getDate() + (+T.hijri || 0)), MULA = senaraiMula(kw);
+  let i = -1; for (let j = 0; j < MULA.length; j++) if (MULA[j].S <= dt) i = j;
+  const a = i >= 0 ? MULA[i] : MULA[0], dd = a ? (anjakanUmq(a) ?? 0) : 0;
   const u = umq(tambahH(dt, dd));
-  if (!MULA_HIJRI.length) return Object.assign(u, {jadual: false});
+  if (!MULA.length) return Object.assign(u, {jadual: false, kawasan: kw});
   let y = u.y, m = u.m;
-  for (let n = 0; n < 4; n++) {   // betulkan bulan dengan permulaan sebenar (jadual Malaysia) di kedua-dua hujung bulan
-    const A = mulaBulanHijri(y, m), B = mulaBulanHijri(...blnSelepas(y, m)); if (!A || !B) break;
+  for (let n = 0; n < 4; n++) {   // betulkan bulan dengan permulaan sebenar (jadual kawasan) di kedua-dua hujung bulan
+    const A = mulaBulanHijri(y, m, kw), B = mulaBulanHijri(...blnSelepas(y, m), kw); if (!A || !B) break;
     let mula = A.S; const pjg = beza(B.S, mula);
     if (!A.jadual && pjg > 30) mula = tambahH(B.S, -30);       // bulan Hijri hanya 29 atau 30 hari
     if (!A.jadual && pjg < 29) mula = tambahH(B.S, -29);
     if (dt < mula) { [y, m] = blnSebelum(y, m); continue; }
     if (dt >= B.S) { [y, m] = blnSelepas(y, m); continue; }
-    return {y, m, d: beza(dt, mula) + 1, jadual: A.jadual || B.jadual};
+    return {y, m, d: beza(dt, mula) + 1, jadual: A.jadual || B.jadual, kawasan: kw};
   }
-  return Object.assign(u, {jadual: false});
+  return Object.assign(u, {jadual: false, kawasan: kw});
 }
 const fmtHijri = x => `${x.d} ${BULAN_H[x.m - 1]} ${x.y}H`;
 
@@ -1623,7 +1630,7 @@ function lukisJalurWaktu(el, s, kini, serlah) {
   const w = T.zon ? waktuHari(s ? s.t : kini) : null;
   el.hidden = !w; el.replaceChildren(); if (!w) return;
   const esok = s && bahagianZon(s.t).d !== bahagianZon(kini).d;
-  const kunci = ['fajr', hijri(kini).m === 9 ? 'imsak' : 'syuruk', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const kunci = ['fajr', hijri(kini).m === 9 && w.t.imsak ? 'imsak' : 'syuruk', 'dhuhr', 'asr', 'maghrib', 'isha'];
   if (kunci[1] === 'imsak') kunci.unshift(kunci.splice(1, 1)[0]);
   el.setAttribute('aria-label', `Waktu solat ${esok ? 'esok' : 'hari ini'}, zon ${T.zon}${w.sumber === 'anggaran' ? ', anggaran' : ''}. Buka skrin waktu solat`);
   tambah(el, kunci.map(k => {
@@ -2471,7 +2478,7 @@ function jawapanPantas(f, kini = new Date()) {
   }
   if ((ada('hijri') || ada('hijriah') || (ada('tarikh') && ada('islam'))) && !out.length) {
     out.push(h('a', {class: 'kad jp', href: '#/nota/kalendar'}, h('span', {class: 'jp-l'}, 'Tarikh Hijri hari ini'), h('b', {class: 'jp-besar'}, fmtHijri(hijri(kini))),
-      h('span', {class: 'jp-sub'}, 'Ikut takwim JAKIM jika data waktu solat ada; jika tidak, anggaran.')));
+      h('span', {class: 'jp-sub'}, kawasanHijri() === 'mesir' ? 'Ikut pengumuman Dar al-Ifta Mesir; bulan yang belum diumumkan ialah jangkaan.' : 'Ikut takwim JAKIM jika data waktu solat ada; jika tidak, anggaran.')));
   }
   return out;
 }
@@ -3205,7 +3212,7 @@ function skrinDiari(skrin, bulanTeks) {
       h('div', {class: 'kal-petunjuk'},
         h('span', null, h('i', {class: 't-puasa'}), 'Puasa'), h('span', null, h('i', {class: 't-ngaji'}), 'Mengaji'), h('span', null, h('i', {class: 't-hafal'}), 'Hafalan'), h('span', null, h('i', {class: 't-nota'}), 'Catatan'),
         h('span', null, h('b', {class: 'p-khas'}), 'Hari sunat khas'), h('span', null, h('b', {class: 'p-larang'}), 'Dilarang berpuasa')),
-      h('p', {class: 'kecil'}, `Bulan ini: puasa ${bPuasa} hari, mengaji ${bNgaji} hari, hafalan ${bHafal} hari. Isnin dan Khamis bertanda hijau. Tarikh Hijri ${jakim ? 'ikut takwim JAKIM' : 'ialah anggaran; laraskan dalam Tetapan jika perlu'}. `,
+      h('p', {class: 'kecil'}, `Bulan ini: puasa ${bPuasa} hari, mengaji ${bNgaji} hari, hafalan ${bHafal} hari. Isnin dan Khamis bertanda hijau. Tarikh Hijri ${jakim ? 'ikut takwim JAKIM' : kawasanHijri() === 'mesir' ? 'ikut permulaan bulan di Mesir (Dar al-Ifta; bulan akan datang ialah jangkaan)' : 'ialah anggaran; laraskan dalam Tetapan jika perlu'}. `,
         h('a', {href: '#/nota/puasa-sunat'}, 'Hari puasa sunat'), '.'),
       (y !== kini.getFullYear() || m !== kini.getMonth() + 1) ? h('button', {class: 'btn kecil', type: 'button', onclick: () => { y = kini.getFullYear(); m = kini.getMonth() + 1; ubahBulan(0); }}, 'Kembali ke bulan ini') : null);
   }
@@ -3817,7 +3824,7 @@ function skrinTetapan(skrin, q) {
   const hjT = h('b'), hjS = h('span'); const lukisHj = () => {
     const jk = hijriJakim(new Date());
     hjT.textContent = `${fmtHijri(hijri())}${!jk && +T.hijri ? ` (pelarasan ${T.hijri > 0 ? '+' : ''}${T.hijri} hari)` : ''}`;
-    hjS.textContent = jk ? `Mengikut takwim JAKIM dalam data waktu solat zon ${T.zon}. Pelarasan di bawah hanya dipakai apabila data itu tiada.` : 'Laraskan jika tarikh berbeza dengan pengumuman rasmi di negeri anda.';
+    hjS.textContent = jk ? `Mengikut takwim JAKIM dalam data waktu solat zon ${T.zon}. Pelarasan di bawah hanya dipakai apabila data itu tiada.` : kawasanHijri() === 'mesir' ? 'Mengikut permulaan bulan di Mesir (pengumuman Dar al-Ifta; bulan yang belum diumumkan ialah jangkaan). Laraskan jika berbeza dengan pengumuman terkini.' : 'Laraskan jika tarikh berbeza dengan pengumuman rasmi di negeri anda.';
   };
   const hjB = d => h('button', {class: 'btn kecil', type: 'button', onclick: () => { T.hijri = Math.max(-2, Math.min(2, (+T.hijri || 0) + d)); simpanT(); lukisHj(); }}, d > 0 ? '+1 hari' : '−1 hari');
   lukisHj();

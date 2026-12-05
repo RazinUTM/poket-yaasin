@@ -450,6 +450,17 @@ def bina(tulis=True):
             if j == 'hafalan' and v not in {x['id'] for x in hafalan}: RALAT(f'kalendar {k["id"]}: hafalan {v} tiada')
         ambil_rujukan(k.get('pesan'))
     hijri = yaml.safe_load((KAND / 'hijri.yaml').read_text(encoding='utf-8')) if (KAND / 'hijri.yaml').exists() else {}
+    hijri_mesir = yaml.safe_load((KAND / 'hijri-mesir.yaml').read_text(encoding='utf-8')) if (KAND / 'hijri-mesir.yaml').exists() else {}
+    for nama_j, jadual in (('hijri.yaml', hijri), ('hijri-mesir.yaml', hijri_mesir)):
+        # kunci "YYYY-MM" Hijri, nilai tarikh Masihi; bulan berturutan mesti 29 atau 30 hari
+        mula = {}
+        for k, v in (jadual or {}).items():
+            if not re.fullmatch(r'1[34]\d\d-(0[1-9]|1[0-2])', str(k)): RALAT(f'{nama_j}: kunci {k!r} mesti YYYY-MM (Hijri)'); continue
+            try: mula[tuple(map(int, str(k).split('-')))] = datetime.date.fromisoformat(str(v))
+            except ValueError: RALAT(f'{nama_j}: {k}: tarikh {v!r} tidak sah')
+        for (y, m), d in mula.items():
+            nx = (y + 1, 1) if m == 12 else (y, m + 1)
+            if nx in mula and (mula[nx] - d).days not in (29, 30): RALAT(f'{nama_j}: {y}-{m:02d} ke bulan berikutnya {(mula[nx] - d).days} hari (mesti 29 atau 30)')
     nota = muat_pilihan('nota.yaml')
     nota_ids = {n_['id'] for n_ in nota}
     for n_ in nota:
@@ -585,7 +596,7 @@ def bina(tulis=True):
     data = {
         'dibina': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M'),
         'surah': surah, 'ayat': ayat, 'doa': doa, 'templat': templat, 'susunan': susunan,
-        'majlis': majlis, 'kalendar': kalendar, 'nota': nota, 'kat': kat, 'hijri': hijri, 'zon': zon, 'hafalan': hafalan, 'meta': meta, 'avatar': avatar,
+        'majlis': majlis, 'kalendar': kalendar, 'nota': nota, 'kat': kat, 'hijri': hijri, 'hijriMesir': hijri_mesir, 'zon': zon, 'hafalan': hafalan, 'meta': meta, 'avatar': avatar,
         'saiz': {'ayat': len(perlu | rujuk), 'perkataan': jumlah_q, 'juzuk': round(nisbah, 3), 'sejuzuk': sejuzuk,
                  'audio': {'ayat': len(perlu | rujuk | audio_sahaja), 'perkataan': jumlah_a, 'juzuk': round(nisbah_a, 3)}},
         'dasar': {'modSelamat': mod_selamat, 'ai': ringkasan_ai}, 'sinonim': sinonim, 'laman': laman, 'khat': khat,

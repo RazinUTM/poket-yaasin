@@ -1,0 +1,21 @@
+# Permulaan bulan Hijri di MESIR (tarikh Masihi hari pertama), dipakai apabila zon waktu solat ialah bandar di Mesir (MSRnn).
+# Di Mesir, permulaan bulan diumumkan oleh Dar al-Ifta Mesir selepas melihat anak bulan pada petang 29 haribulan.
+# Sumber dan tahap kepastian (tanda * = jangkaan, belum diumumkan; kemas kini selepas pengumuman Dar al-Ifta):
+#   - "Dar al-Ifta": pengumuman rasmi rukyah (dar-alifta.org).
+#   - "ESA": lajur tarikh Hijri dalam jadual waktu solat rasmi https://www.esa.gov.eg/praytimes.aspx (dibaca 5 Dis 2026,
+#     disimpan dalam tests/data/esa-hijri-2026.json).
+#   - "NRIAG": jangkaan falak Institut Kebangsaan Penyelidikan Astronomi dan Geofizik Mesir (المعهد القومي للبحوث الفلكية والجيوفيزيقية),
+#     seperti dilaporkan media Mesir. Dar al-Ifta tetap membuat keputusan akhir selepas rukyah.
+# Bulan yang tiada di sini dikira dengan kalendar Umm al-Qura (Intl) dan dilaraskan daripada titik rujukan terdekat (sama seperti hijri.yaml).
+"1447-10": "2026-03-20"   # Syawal 1447 (ESA: 20 Mac 2026 = 1 Syawal)
+"1447-11": "2026-04-19"   # Zulkaedah 1447 (ESA: 23 Apr 2026 = 5 Zulkaedah)
+"1448-01": "2026-06-16"   # Muharram 1448 (ESA: 21 Jun 2026 = 6 Muharram)
+"1448-03": "2026-08-14"   # Rabiulawal (ESA: 15 Ogos 2026 = 2 Rabiulawal; NRIAG)
+"1448-04": "2026-09-13"   # Rabiulakhir (ESA: 22 Sep 2026 = 10 Rabiulakhir)
+"1448-05": "2026-10-12"   # Jamadilawal (Dar al-Ifta, 11 Okt 2026: anak bulan kelihatan)
+"1448-06": "2026-11-11"   # Jamadilakhir (Dar al-Ifta, 9 Nov 2026: tidak kelihatan, Jamadilawal 30 hari)
+"1448-07": "2026-12-10"   # Rejab* (NRIAG; jadual ESA: 10 Dis 2026 = 1 Rejab). Malaysia: 11 Dis.
+"1448-08": "2027-01-09"   # Syaaban* (jangkaan: Nisfu Syaaban 23 Jan 2027)
+"1448-09": "2027-02-08"   # Ramadan* (NRIAG)
+"1448-10": "2027-03-09"   # Syawal* (NRIAG: Ramadan 29 hari, Aidilfitri 9 Mac 2027). Malaysia: 10 Mac.
+"1448-12": "2027-05-07"   # Zulhijjah* (NRIAG: Arafah 15 Mei, Aidiladha 16 Mei 2027). Malaysia: 8 Mei.

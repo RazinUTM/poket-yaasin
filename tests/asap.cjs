@@ -639,6 +639,17 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
       return [fmtWaktu(w.t.dhuhr), fmtWaktu(w.t.isha), fmtWaktu(x.t.fajr), fmtWaktu(x.t.maghrib), isoZon(new Date('2026-12-05T23:30:00+02:00'))].join('|'); });
     semak(paparan === '12:57 PM|9:33 PM|5:04 AM|4:55 PM|2026-12-05', `Mesir: paparan dalam waktu Mesir termasuk musim panas (${paparan})`);
     semak(panggilan() === 0, 'Mesir: tiada panggilan ke pelayan JAKIM');
+    // tarikh Hijri Mesir: jadual permulaan bulan Mesir (kandungan/hijri-mesir.yaml) berbanding lajur Hijri jadual ESA
+    const ESA_HJ = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'esa-hijri-2026.json'), 'utf8')).tarikh;
+    const hj = await pg.evaluate(ESA_HJ => {
+      const salah = []; for (const [tk, [y, m, d]] of Object.entries(ESA_HJ)) { const [Y, M, DD] = tk.split('-').map(Number), x = hijri(new Date(Y, M - 1, DD), 'mesir'); if (x.y !== y || x.m !== m || x.d !== d) salah.push(`${tk}: ${x.d}/${x.m}/${x.y}`); }
+      const zon = T.zon, puasa = z => { T.zon = z; const r = statusPuasa(new Date(2027, 2, 9)).ramadan; T.zon = zon; return r; };
+      return {salah, n: Object.keys(ESA_HJ).length, auto: kawasanHijri(), rejabMsr: fmtHijri(hijri(new Date(2026, 11, 10), 'mesir')), rejabMy: fmtHijri(hijri(new Date(2026, 11, 11), 'malaysia')),
+        syawal: fmtHijri(hijri(new Date(2027, 2, 9), 'mesir')), ramadanMy: hijri(new Date(2027, 2, 9), 'malaysia').m, puasaMsr: puasa('MSR01'), puasaMy: puasa('JHR01')};
+    }, ESA_HJ);
+    semak(!hj.salah.length && hj.auto === 'mesir', `Mesir: tarikh Hijri sama dengan jadual ESA pada ${hj.n} tarikh (2026)` + (hj.salah.length ? ': ' + hj.salah.slice(0, 3).join(', ') : ''));
+    semak(hj.rejabMsr === '1 Rejab 1448H' && hj.rejabMy === '1 Rejab 1448H' && hj.syawal === '1 Syawal 1448H' && hj.ramadanMy === 9 && hj.puasaMsr === false && hj.puasaMy === true,
+      `Mesir: permulaan bulan ikut Mesir (Rejab 10 Dis, Syawal 9 Mac 2027); Malaysia kekal (Rejab 11 Dis, 9 Mac masih Ramadan)`);
     await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(250);
     const widget = await pg.evaluate(() => $('.jam-solat') ? $('.jam-solat').textContent : '');
     semak(/Kaherah/.test(widget) && /waktu Mesir/.test(widget) && !/zon MSR/.test(widget), `Utama: widget menyebut Kaherah dan waktu Mesir (${widget.trim().slice(0, 70)})`);
