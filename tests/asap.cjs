@@ -605,6 +605,60 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
     semak(ralat.length === 0, 'Tiada ralat JavaScript' + (ralat.length ? ': ' + ralat.join(' | ') : ''));
     await ctx.close();
   }
+  // waktu solat Mesir (kaedah ESA, dikira dalam telefon; tests/data/esa-mesir-2026.json daripada esa.gov.eg)
+  console.log('\n== Waktu solat Mesir');
+  {
+    const ESA = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'esa-mesir-2026.json'), 'utf8')).tarikh;
+    const ctx = await b.newContext({viewport: {width: 390, height: 844}, locale: 'ms-MY', timezoneId: 'Asia/Kuala_Lumpur', serviceWorkers: 'block', permissions: ['geolocation'], geolocation: {latitude: 30.79, longitude: 31.0}, acceptDownloads: true});
+    const panggilan = await apiTiruan(ctx); await ctx.addInitScript(() => localStorage.setItem('poket-penafian', '"ujian"'));
+    const pg = await ctx.newPage(); const ralat = []; pg.on('pageerror', e => ralat.push(String(e)));
+    await pg.goto(URL + '#/solat'); await pg.waitForSelector('#pilih-negeri');
+    await pg.selectOption('#pilih-negeri', 'Mesir');
+    const pilihan = await pg.evaluate(() => ({lbl: $('label[for="pilih-zon"]').textContent, n: $$('#pilih-zon option').length - 1, kaherah: [...$$('#pilih-zon option')].some(o => /Kaherah/.test(o.textContent))}));
+    semak(pilihan.lbl === 'Bandar' && pilihan.n === 31 && pilihan.kaherah, `Mesir dalam senarai: label "Bandar", ${pilihan.n} bandar`);
+    await pg.selectOption('#pilih-zon', 'MSR01'); await pg.waitForTimeout(250);
+    const skrin = await pg.evaluate(() => ({zon: T.zon, lencana: $('.ks-atas .lencana').textContent, status: $('.status-solat').textContent, sub: $('.bar .sub, .bar small') ? $('.bar .sub, .bar small').textContent : '', jadual: $$('.jadual-bulan tbody tr').length,
+      esa: !!$('a[href="https://www.esa.gov.eg/praytimes.aspx"]'), imsak: [...$$('.senarai-solat .nm')].some(e => e.textContent === 'Imsak')}));
+    semak(skrin.zon === 'MSR01' && skrin.lencana === 'Kaedah Mesir' && /waktu Mesir \(GMT\+[23]\)/.test(skrin.status) && /esa\.gov\.eg/.test(skrin.status) && skrin.esa && !skrin.imsak && skrin.jadual >= 28,
+      `Skrin Waktu Solat Kaherah: lencana, waktu Mesir, pautan jadual rasmi, jadual bulan, tiada Imsak (${skrin.status.slice(0, 60)}...)`);
+    // ketepatan: kod JavaScript sebenar berbanding jadual rasmi ESA (10 tarikh, termasuk peralihan waktu musim panas)
+    const banding = await pg.evaluate(ESA => {
+      const K = ['fajr', 'syuruk', 'dhuhr', 'asr', 'maghrib', 'isha']; let jum = 0, sama = 0, maks = 0; const contoh = [];
+      for (const z of ZON.values()) {
+        if (!z.esa) continue;
+        for (const [tk, baris] of Object.entries(ESA)) {
+          const r = baris[z.esa]; if (!r) continue;
+          const [y, m, d] = tk.split('-').map(Number), w = waktuHari(new Date(Date.UTC(y, m - 1, d, 10)), z.kod);
+          K.forEach((k, i) => { const b = bahagianZon(w.t[k], 'Africa/Cairo'), e = Math.abs(b.j * 60 + b.mn - r[i]); jum++; sama += !e; maks = Math.max(maks, e); if (e > 1 && contoh.length < 3) contoh.push(`${z.ringkas} ${tk} ${k}`); });
+        }
+      }
+      return {jum, sama, maks, contoh};
+    }, ESA);
+    semak(banding.jum >= 1700 && banding.maks <= 1 && banding.sama / banding.jum >= 0.97, `Mesir: ${banding.sama}/${banding.jum} waktu sama tepat dengan jadual rasmi ESA, beza maksimum ${banding.maks} minit` + (banding.contoh.length ? ': ' + banding.contoh.join(', ') : ''));
+    const paparan = await pg.evaluate(() => { const w = waktuHari(new Date('2026-06-21T12:00:00+03:00')), x = waktuHari(new Date('2026-12-05T12:00:00+02:00'));
+      return [fmtWaktu(w.t.dhuhr), fmtWaktu(w.t.isha), fmtWaktu(x.t.fajr), fmtWaktu(x.t.maghrib), isoZon(new Date('2026-12-05T23:30:00+02:00'))].join('|'); });
+    semak(paparan === '12:57 PM|9:33 PM|5:04 AM|4:55 PM|2026-12-05', `Mesir: paparan dalam waktu Mesir termasuk musim panas (${paparan})`);
+    semak(panggilan() === 0, 'Mesir: tiada panggilan ke pelayan JAKIM');
+    await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(250);
+    const widget = await pg.evaluate(() => $('.jam-solat') ? $('.jam-solat').textContent : '');
+    semak(/Kaherah/.test(widget) && /waktu Mesir/.test(widget) && !/zon MSR/.test(widget), `Utama: widget menyebut Kaherah dan waktu Mesir (${widget.trim().slice(0, 70)})`);
+    // kalendar telefon
+    await pg.evaluate(() => { location.hash = '#/solat'; }); await pg.waitForTimeout(250);
+    const [muat] = await Promise.all([pg.waitForEvent('download'), pg.click('text=Tambah ke kalendar telefon')]);
+    const ics = fs.readFileSync(await muat.path(), 'utf8');
+    semak((ics.match(/BEGIN:VEVENT/g) || []).length >= 140 && ics.includes('SUMMARY:Subuh (Kaherah)') && ics.includes('kaedah rasmi Mesir') && ics.split('\r\n').every(l => Buffer.byteLength(l) <= 75), 'Mesir: fail kalendar .ics 30 hari');
+    // kesan lokasi di Mesir (Tanta) tanpa pelayan JAKIM
+    await pg.evaluate(() => { T.zon = ''; simpanT(); location.hash = '#/solat'; }); await pg.waitForTimeout(200);
+    await pg.click('text=Kesan lokasi saya'); await pg.waitForTimeout(400);
+    semak(await pg.evaluate(() => T.zon) === 'MSR05' && panggilan() === 0, 'Mesir: Kesan lokasi memilih bandar terdekat (Tanta) tanpa pelayan JAKIM');
+    // kembali ke zon Malaysia: paparan dan data JAKIM seperti biasa
+    await pg.evaluate(() => { T.zon = 'WLY01'; simpanT(); lukisSemula(); segarWaktu(); });   // hash sudah #/solat: lukis semula terus
+    const balik = await pg.waitForFunction(() => $('.ks-atas .lencana') && $('.ks-atas .lencana').textContent === 'JAKIM', null, {timeout: 4000}).then(() => true, () => false);
+    const kini = await pg.evaluate(() => ({lencana: $('.ks-atas .lencana').textContent, status: $('.status-solat').textContent, tz: tzZon(), bar: $('.bar') ? $('.bar').textContent : ''}));
+    semak(balik && kini.tz === 'Asia/Kuala_Lumpur' && !/Mesir/.test(kini.status + kini.bar), `Selepas kembali ke WLY01: data JAKIM, tiada label Mesir (${kini.lencana}; ${kini.status.slice(0, 50)})`);
+    semak(ralat.length === 0, 'Mesir: tiada ralat JavaScript' + (ralat.length ? ': ' + ralat.slice(0, 3).join(' | ') : ''));
+    await ctx.close();
+  }
   // tema warna (kandungan/tema.yaml -> poket.css / poket.js melalui tools/tema.py)
   console.log('\n== Tema warna, cerah dan gelap');
   for (const skema of ['light', 'dark']) {

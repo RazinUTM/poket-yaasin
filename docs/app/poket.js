@@ -2,7 +2,7 @@
    Data: window.PY_DATA daripada docs/data/kandungan.js (dijana oleh tools/bina.py; JANGAN edit terus).
    Storan telefon: localStorage berawalan "poket-" (tetapan, bintang, doa-saya, majlis-saya, arwah, terakhir). */
 'use strict';
-const APP_VERSION='2026-12-05a';
+const APP_VERSION='2026-12-05b';
 const REPO = 'RazinUTM/poket-yaasin';   // butang "Lapor" membuka GitHub Issues repo ini
 const D = window.PY_DATA || {doa: [], ayat: {}, surah: {}, susunan: [], majlis: [], kalendar: [], nota: [], kat: {}, templat: {}, hijri: {}};
 
@@ -228,19 +228,35 @@ const fmtHijri = x => `${x.d} ${BULAN_H[x.m - 1]} ${x.y}H`;
 /* ================================================================ waktu solat
    Sumber utama: waktu e-Solat JAKIM melalui api.waktusolat.app (CORS dibenarkan), disimpan sebulan setiap zon.
    Sandaran luar talian: kiraan astronomi bagi titik tengah zon (Subuh 18° sejak keputusan Muzakarah MKI ke-116, 2019; Isyak 18°;
-   Asar Syafi'i; ihtiyati lebih kurang seperti JAKIM), ditanda "anggaran". Ditentukur dengan 7 hari sampel JAKIM (4 zon, Jun hingga Disember): beza dalam ±2 minit. */
+   Asar Syafi'i; ihtiyati lebih kurang seperti JAKIM), ditanda "anggaran". Ditentukur dengan 7 hari sampel JAKIM (4 zon, Jun hingga Disember): beza dalam ±2 minit.
+   Zon Mesir (kaedah 'esa', kod MSR..): sentiasa DIKIRA mengikut kaedah rasmi الهيئة المصرية العامة للمساحة (Subuh 19.5°, Isyak 17.5°,
+   tanpa ihtiyati, dibundar ke minit terdekat); disemak dengan jadual rasmi esa.gov.eg (tests/data/esa-mesir-2026.json): sama atau beza 1 minit.
+   Semua "tarikh hari ini" dan paparan jam waktu solat memakai zon masa zon yang dipilih (Malaysia, atau Africa/Cairo bagi Mesir). */
 const API_WS = 'https://api.waktusolat.app';
 const SOLAT = [['imsak', 'Imsak'], ['fajr', 'Subuh'], ['syuruk', 'Syuruk'], ['dhuha', 'Dhuha'], ['dhuhr', 'Zohor'], ['asr', 'Asar'], ['maghrib', 'Maghrib'], ['isha', 'Isyak']];
 const FARDU = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const NAMA_SOLAT = Object.fromEntries(SOLAT);
 const ZON = new Map((D.zon || []).map(z => [z.kod, z]));
 const TZ_MY = 'Asia/Kuala_Lumpur';
-const FMT_MY = new Intl.DateTimeFormat('en-GB', {timeZone: TZ_MY, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
-function bahagianMY(dt) { const p = {}; for (const x of FMT_MY.formatToParts(dt)) p[x.type] = x.value; return {y: +p.year, m: +p.month, d: +p.day, j: +p.hour, mn: +p.minute}; }
-const isoMY = dt => { const b = bahagianMY(dt); return `${b.y}-${pad(b.m)}-${pad(b.d)}`; };
-const tarikhMY = dt => { const b = bahagianMY(dt); return new Date(b.y, b.m - 1, b.d); };   // tarikh kalendar Malaysia (untuk paparan)
-const bukanMY = () => new Date().getTimezoneOffset() !== -480;                       // telefon bukan pada zon masa Malaysia
-function fmtWaktu(dt, tanpaAmPm) { if (!dt) return '--:--'; const b = bahagianMY(dt); const s = `${(b.j % 12) || 12}:${pad(b.mn)}`; return tanpaAmPm ? s : `${s} ${b.j < 12 ? 'AM' : 'PM'}`; }
+const tzZon = (zon = T.zon) => (ZON.get(zon) || {}).tz || TZ_MY;           // zon masa tempatan zon waktu solat
+const zonLuar = (zon = T.zon) => !!(ZON.get(zon) || {}).negara;              // zon di luar Malaysia (bukan JAKIM)
+const labelZon = (zon = T.zon) => { const z = ZON.get(zon); return z && z.negara ? z.ringkas : zon; };   // "WLY01" atau "Kaherah"
+const FMT_TZ = new Map();
+function bahagianZon(dt, tz = tzZon()) {
+  let f = FMT_TZ.get(tz);
+  if (!f) FMT_TZ.set(tz, f = new Intl.DateTimeFormat('en-GB', {timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}));
+  const p = {}; for (const x of f.formatToParts(dt)) p[x.type] = x.value; return {y: +p.year, m: +p.month, d: +p.day, j: +p.hour % 24, mn: +p.minute};
+}
+const isoZon = dt => { const b = bahagianZon(dt); return `${b.y}-${pad(b.m)}-${pad(b.d)}`; };
+const tarikhZon = dt => { const b = bahagianZon(dt); return new Date(b.y, b.m - 1, b.d); };   // tarikh kalendar tempatan zon (untuk paparan)
+/* Telefon pada zon masa lain daripada zon waktu solat (cth. di Malaysia tetapi memilih Kaherah): paparan perlu menyebut waktu tempatan mana. */
+const bukanTzZon = (dt = new Date()) => { const b = bahagianZon(dt); return b.j !== dt.getHours() || b.mn !== dt.getMinutes(); };
+function namaWaktuZon(zon = T.zon) {   // "waktu Malaysia (GMT+8)" / "waktu Mesir (GMT+2)"; GMT ikut tarikh (musim panas Mesir GMT+3)
+  let gmt = '';
+  try { gmt = new Intl.DateTimeFormat('en-GB', {timeZone: tzZon(zon), timeZoneName: 'shortOffset'}).formatToParts(new Date()).find(x => x.type === 'timeZoneName').value; } catch (e) {}
+  return `waktu ${(ZON.get(zon) || {}).negara || 'Malaysia'}${gmt ? ` (${gmt})` : ''}`;
+}
+function fmtWaktu(dt, tanpaAmPm) { if (!dt) return '--:--'; const b = bahagianZon(dt); const s = `${(b.j % 12) || 12}:${pad(b.mn)}`; return tanpaAmPm ? s : `${s} ${b.j < 12 ? 'AM' : 'PM'}`; }
 function bakiMasa(ms) {
   const m = Math.max(0, Math.ceil(ms / 60000)); const j = Math.floor(m / 60), mm = m % 60;
   return !m ? 'kurang seminit' : j ? `${j} jam${mm ? ` ${mm} minit` : ''}` : `${mm} minit`;
@@ -277,7 +293,7 @@ function ambilBulan(zon, y, m) {
 }
 function bersihWaktuLama() {
   try {
-    const kini = bahagianMY(new Date()), had = (kini.y * 12 + kini.m) - 2;
+    const kini = bahagianZon(new Date(), TZ_MY), had = (kini.y * 12 + kini.m) - 2;
     for (const k of Object.keys(localStorage)) {
       const m = k.match(/^poket-waktu-(\w+)-(\d{4})-(\d{2})$/);
       if (m && (+m[2] * 12 + +m[3] < had || m[1] !== T.zon)) localStorage.removeItem(k);
@@ -286,8 +302,8 @@ function bersihWaktuLama() {
 }
 /* Pastikan data bulan ini (dan bulan depan selepas 24 haribulan) tersimpan. */
 async function pastikanWaktu(zon = T.zon) {
-  if (!zon || !navigator.onLine) return false;
-  const b = bahagianMY(new Date()); const perlu = [[b.y, b.m]];
+  if (!zon || zonLuar(zon) || !navigator.onLine) return false;   // zon Mesir dikira dalam telefon: tiada data untuk diambil
+  const b = bahagianZon(new Date()); const perlu = [[b.y, b.m]];
   if (b.d >= 24) perlu.push(b.m === 12 ? [b.y + 1, 1] : [b.y, b.m + 1]);
   let ada = false;
   for (const [y, m] of perlu) {
@@ -307,12 +323,14 @@ function segarWaktu() {
 /* Waktu solat bagi satu hari: {sumber: 'jakim'|'anggaran', hijri?, t: {fajr: Date, ...}} */
 function waktuHari(tarikh = new Date(), zon = T.zon) {
   if (!zon) return null;
-  const b = bahagianMY(tarikh), o = bulanSimpan(zon, b.y, b.m);
-  const r = o && o.p.find(x => x[0] === b.d);
+  const z = ZON.get(zon), b = bahagianZon(tarikh, tzZon(zon));
+  if (z && z.kaedah === 'esa') return {sumber: 'esa', t: kiraWaktu(b, z.lat, z.lon, 'esa')};
+  const o = bulanSimpan(zon, b.y, b.m), r = o && o.p.find(x => x[0] === b.d);
   if (r) return {sumber: 'jakim', hijri: r[1], diambil: o.t, t: Object.fromEntries(SOLAT.map(([k], i) => [k, r[i + 2] ? new Date(r[i + 2] * 1000) : null]))};
-  const z = ZON.get(zon);
   return z ? {sumber: 'anggaran', t: kiraWaktu(b, z.lat, z.lon)} : null;
 }
+/* Label sumber untuk paparan dan fail kalendar */
+const SUMBER_WAKTU = {jakim: 'e-Solat JAKIM', anggaran: 'anggaran kiraan', esa: 'kaedah rasmi Mesir (ESA)'};
 /* Solat seterusnya (fardu sahaja) mulai sekarang: {k, t: Date} */
 function solatSeterusnya(kini = new Date()) {
   for (let i = 0; i < 2; i++) {
@@ -321,9 +339,16 @@ function solatSeterusnya(kini = new Date()) {
   }
   return null;
 }
-/* Kiraan astronomi (algoritma ringkas Jean Meeus, seperti praytimes.org). b = {y, m, d} tarikh Malaysia.
-   Pelarasan (minit) dipadankan dengan sampel JAKIM: Subuh +1, Zohor +2, Asar/Maghrib/Isyak +1, dibundar ke atas; Syuruk dibundar ke bawah. */
-function kiraWaktu(b, lat, lon) {
+/* Kiraan astronomi (algoritma ringkas Jean Meeus, seperti praytimes.org). b = {y, m, d} tarikh tempatan zon.
+   jakim: pelarasan (minit) dipadankan dengan sampel JAKIM: Subuh +1, Zohor +2, Asar/Maghrib/Isyak +1, dibundar ke atas; Syuruk dibundar ke bawah; Imsak = Subuh - 10.
+   esa (Mesir): Subuh 19.5°, Isyak 17.5° (Dar al-Ifta Mesir, fatwa 4021), tiada pelarasan, dibundar ke minit terdekat; tiada Imsak
+   (jadual ESA tidak menyenaraikannya). Salinan Python untuk pemadanan koordinat: tools/padan_mesir.py. */
+const KAEDAH = {
+  jakim: {fajr: 18, isha: 18, tambah: {fajr: 1, syuruk: 0, dhuhr: 2, asr: 1, maghrib: 1, isha: 1}, bundar: k => k === 'syuruk' ? Math.floor : Math.ceil, imsak: 10},
+  esa: {fajr: 19.5, isha: 17.5, tambah: {}, bundar: () => Math.round, imsak: 0},
+};
+function kiraWaktu(b, lat, lon, kaedah = 'jakim') {
+  const KD = KAEDAH[kaedah];
   const R = Math.PI / 180, sin = x => Math.sin(x * R), cos = x => Math.cos(x * R), tan = x => Math.tan(x * R);
   const asin = x => Math.asin(x) / R, acos = x => Math.acos(Math.max(-1, Math.min(1, x))) / R, atan2 = (y, x) => Math.atan2(y, x) / R, acot = x => Math.atan(1 / x) / R;
   const fixA = a => a - 360 * Math.floor(a / 360), fixH = h => h - 24 * Math.floor(h / 24);
@@ -339,11 +364,11 @@ function kiraWaktu(b, lat, lon) {
   const tengah = t => fixH(12 - posisi(t).eqt);
   const sudut = (s, t, awal) => { const p = posisi(t), v = acos((-sin(s) - sin(p.dek) * sin(lat)) / (cos(p.dek) * cos(lat))) / 15; return tengah(t) + (awal ? -v : v); };
   const asar = (f, t) => { const p = posisi(t); return sudut(-acot(f + tan(Math.abs(lat - p.dek))), t); };
-  const jam = {fajr: sudut(18, 5 / 24, true), syuruk: sudut(0.833, 6 / 24, true), dhuhr: tengah(12 / 24), asr: asar(1, 13 / 24), maghrib: sudut(0.833, 18 / 24), isha: sudut(18, 18 / 24)};
-  const tambahMinit = {fajr: 1, syuruk: 0, dhuhr: 2, asr: 1, maghrib: 1, isha: 1};
-  const keDate = (k, h) => { const mnt = (h + 8 - lon / 15) * 60 + tambahMinit[k], menit = k === 'syuruk' ? Math.floor(mnt) : Math.ceil(mnt); return new Date(Date.UTC(b.y, b.m - 1, b.d, 0, menit) - 8 * 3600e3); };
+  const jam = {fajr: sudut(KD.fajr, 5 / 24, true), syuruk: sudut(0.833, 6 / 24, true), dhuhr: tengah(12 / 24), asr: asar(1, 13 / 24), maghrib: sudut(0.833, 18 / 24), isha: sudut(KD.isha, 18 / 24)};
+  // jam suria tempatan -> minit UT; zon masa ialah jam bulat, jadi membundar minit UT sama dengan membundar minit waktu tempatan
+  const keDate = (k, h) => new Date(Date.UTC(b.y, b.m - 1, b.d, 0, KD.bundar(k)((h - lon / 15) * 60 + (KD.tambah[k] || 0))));
   const out = {}; for (const k in jam) out[k] = keDate(k, jam[k]);
-  out.imsak = new Date(out.fajr.getTime() - 10 * 60000); out.dhuha = null;
+  out.imsak = KD.imsak ? new Date(out.fajr.getTime() - KD.imsak * 60000) : null; out.dhuha = null;
   return out;
 }
 /* Tarikh Hijri daripada data JAKIM (jika ada untuk tarikh itu) */
@@ -354,11 +379,18 @@ function hijriJakim(tarikh) {   // dicari ikut tarikh kalendar objek Date itu, s
   const [y, m, d] = String(r[1]).split('-').map(Number);
   return y && m && d ? {y, m, d, jadual: true, jakim: true} : null;
 }
+/* Bandar Mesir terdekat (dalam sempadan kasar Mesir); null jika di luar Mesir. */
+function zonMesirTerdekat(lat, lon) {
+  if (lat < 21.7 || lat > 31.8 || lon < 24.6 || lon > 36.95) return null;
+  let terbaik = null, jarak = Infinity;
+  for (const z of ZON.values()) { if (z.negara !== 'Mesir') continue; const d = (z.lat - lat) ** 2 + ((z.lon - lon) * Math.cos(lat * Math.PI / 180)) ** 2; if (d < jarak) { jarak = d; terbaik = z; } }
+  return terbaik;
+}
 function zonDariKoordinat(lat, lon) {   // zon terdekat (anggaran tanpa pelayan); null jika di luar Malaysia
   if (lat < 0.8 || lat > 7.6 || lon < 99.5 || lon > 119.5) return null;
   if (lat > 1.15 && lat < 1.48 && lon > 103.6 && lon < 104.1) return null;   // Singapura
   let terbaik = null, jarak = Infinity;
-  for (const z of ZON.values()) { const d = (z.lat - lat) ** 2 + ((z.lon - lon) * Math.cos(lat * Math.PI / 180)) ** 2; if (d < jarak) { jarak = d; terbaik = z; } }
+  for (const z of ZON.values()) { if (z.negara) continue; const d = (z.lat - lat) ** 2 + ((z.lon - lon) * Math.cos(lat * Math.PI / 180)) ** 2; if (d < jarak) { jarak = d; terbaik = z; } }
   return jarak < 1.5 ? terbaik : null;   // lebih kurang 135 km
 }
 function kesanLokasi(selesai) {
@@ -367,10 +399,12 @@ function kesanLokasi(selesai) {
   navigator.geolocation.getCurrentPosition(async pos => {
     const {latitude: lat, longitude: lon} = pos.coords;
     const tetapkan = (kod, msg) => { T.zon = kod; simpanT(); roti(msg); if (selesai) selesai(); };
+    const mesir = zonMesirTerdekat(lat, lon);
+    if (mesir) return tetapkan(mesir.kod, `Bandar terdekat: ${mesir.ringkas}, Mesir. Sila sahkan dalam senarai.`);
     let sebab = 'tiada internet';
     if (navigator.onLine) {
       try {
-        const b = bahagianMY(new Date());
+        const b = bahagianZon(new Date());
         const r = await fetch(`${API_WS}/v2/solat/gps/${lat.toFixed(5)}/${lon.toFixed(5)}?year=${b.y}&month=${b.m}`, {cache: 'no-store'});
         if (r.status === 422) return roti('Lokasi ini di luar zon waktu solat JAKIM. Pilih zon daripada senarai.');
         if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -384,7 +418,7 @@ function kesanLokasi(selesai) {
     }
     const z = zonDariKoordinat(lat, lon);
     if (z) tetapkan(z.kod, `Zon dianggar ${z.kod} kerana ${sebab}. Sila sahkan dalam senarai.`);
-    else roti('Lokasi ini di luar Malaysia. Pilih zon daripada senarai.');
+    else roti('Lokasi ini di luar Malaysia dan Mesir. Pilih zon daripada senarai.');
   }, err => roti(err.code === 1 ? 'Kebenaran lokasi ditolak. Pilih zon daripada senarai.' : 'Lokasi tidak dapat dikesan. Pilih zon daripada senarai.'), {enableHighAccuracy: false, timeout: 15000, maximumAge: 600000});
 }
 
@@ -496,14 +530,14 @@ let dahIngat = null;   // peringatan yang sudah dihantar hari ini (memori dahulu
 function semakPeringatan() {
   if (!T.zon || !T.peringatan) return;
   const kini = Date.now(), w = waktuHari(new Date()); if (!w) return;
-  const dah = dahIngat || SIMPAN.baca('peringatan-dah', {}), hari = isoMY(new Date()), baharu = {};
+  const dah = dahIngat || SIMPAN.baca('peringatan-dah', {}), hari = isoZon(new Date()), baharu = {};
   for (const [k, v] of Object.entries(dah)) if (k.startsWith(hari)) baharu[k] = v;
   for (const k of FARDU) {
     const t = w.t[k]; if (!t) continue;
     const ms = t.getTime(), awal = ms - (+T.minitAwal || 10) * 60000, id = `${hari}:${k}`;
-    if (kini >= awal && kini < ms && !baharu[id + ':awal']) { baharu[id + ':awal'] = 1; beritahu(`${NAMA_SOLAT[k]} dalam ${bakiMasa(ms - kini)}`, `Masuk waktu ${fmtWaktu(t)}, zon ${T.zon}${w.sumber === 'anggaran' ? ' (anggaran)' : ''}`); }
+    if (kini >= awal && kini < ms && !baharu[id + ':awal']) { baharu[id + ':awal'] = 1; beritahu(`${NAMA_SOLAT[k]} dalam ${bakiMasa(ms - kini)}`, `Masuk waktu ${fmtWaktu(t)}, ${zonLuar() ? '' : 'zon '}${labelZon()}${w.sumber === 'anggaran' ? ' (anggaran)' : ''}`); }
     else if (kini >= ms && kini < ms + 10 * 60000 && !baharu[id + ':masuk']) {   // takbir hanya dalam 3 minit pertama; selepas itu kad sahaja
-      baharu[id + ':masuk'] = 1; beritahu(`Sudah masuk waktu ${NAMA_SOLAT[k]}`, `${fmtWaktu(t)}, zon ${T.zon}`, 'masuk', kini - ms < 3 * 60000);
+      baharu[id + ':masuk'] = 1; beritahu(`Sudah masuk waktu ${NAMA_SOLAT[k]}`, `${fmtWaktu(t)}, ${zonLuar() ? '' : 'zon '}${labelZon()}`, 'masuk', kini - ms < 3 * 60000);
     }
   }
   dahIngat = baharu; SIMPAN.tulis('peringatan-dah', baharu);
@@ -623,20 +657,21 @@ function lipatIcs(baris) {
 async function muatTurunKalendar(hari = 30) {
   if (!T.zon) return roti('Pilih zon dahulu.');
   const mula = new Date(), bulan = new Map();
-  for (let i = 0; i < hari; i++) { const x = bahagianMY(new Date(mula.getTime() + i * 864e5)); bulan.set(`${x.y}-${x.m}`, [x.y, x.m]); }
+  for (let i = 0; i < hari; i++) { const x = bahagianZon(new Date(mula.getTime() + i * 864e5)); bulan.set(`${x.y}-${x.m}`, [x.y, x.m]); }
   let tiadaBulan = 0;
-  for (const [y, m] of bulan.values()) if (!bulanSimpan(T.zon, y, m)) { try { await ambilBulan(T.zon, y, m); } catch (e) { tiadaBulan++; } }
+  if (!zonLuar()) for (const [y, m] of bulan.values()) if (!bulanSimpan(T.zon, y, m)) { try { await ambilBulan(T.zon, y, m); } catch (e) { tiadaBulan++; } }
   const z = ZON.get(T.zon), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
   const utc = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Usrati//Waktu Solat//MS', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:Waktu Solat ${T.zon}`];
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Usrati//Waktu Solat//MS', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:Waktu Solat ${labelZon()}`];
   let n = 0, akhir = null;
   for (let i = 0; i < hari; i++) {
-    const w = waktuHari(new Date(mula.getTime() + i * 864e5)); if (!w || w.sumber !== 'jakim') continue;
+    const w = waktuHari(new Date(mula.getTime() + i * 864e5)); if (!w || w.sumber === 'anggaran') continue;   // anggaran tidak dimasukkan ke kalendar
     for (const k of FARDU) {
       const t = w.t[k]; if (!t || t < mula) continue;
       akhir = t;
-      L.push('BEGIN:VEVENT', `UID:${T.zon}-${isoMY(t)}-${k}@poket-yaasin`, `DTSTAMP:${stamp}`, `DTSTART:${utc(t)}`, 'DURATION:PT10M',
-        `SUMMARY:${NAMA_SOLAT[k]} (${T.zon})`, `DESCRIPTION:Waktu solat JAKIM zon ${T.zon}${z ? ' (' + z.daerah.replace(/[,;]/g, ' ') + ')' : ''}. Sumber: e-Solat JAKIM melalui waktusolat.app.`,
+      L.push('BEGIN:VEVENT', `UID:${T.zon}-${isoZon(t)}-${k}@poket-yaasin`, `DTSTAMP:${stamp}`, `DTSTART:${utc(t)}`, 'DURATION:PT10M',
+        `SUMMARY:${NAMA_SOLAT[k]} (${labelZon()})`, w.sumber === 'esa' ? `DESCRIPTION:Waktu solat ${z.daerah.replace(/[,;]/g, ' ')}. Dikira mengikut kaedah rasmi Mesir (Hay'ah al-Misahah: Subuh 19.5 darjah dan Isyak 17.5 darjah).` :
+          `DESCRIPTION:Waktu solat JAKIM zon ${T.zon}${z ? ' (' + z.daerah.replace(/[,;]/g, ' ') + ')' : ''}. Sumber: e-Solat JAKIM melalui waktusolat.app.`,
         'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${NAMA_SOLAT[k]} dalam ${+T.minitAwal || 10} minit`, `TRIGGER:-PT${+T.minitAwal || 10}M`, 'END:VALARM', 'END:VEVENT');
       n++;
     }
@@ -644,45 +679,52 @@ async function muatTurunKalendar(hari = 30) {
   L.push('END:VCALENDAR');
   if (!n) return roti(navigator.onLine ? 'Waktu JAKIM belum dapat diambil. Cuba lagi sebentar.' : 'Perlu internet untuk mengambil waktu JAKIM bagi fail kalendar.');
   const blob = new Blob([L.map(lipatIcs).join('\r\n') + '\r\n'], {type: 'text/calendar;charset=utf-8'});
-  const a = h('a', {href: URL.createObjectURL(blob), download: `waktu-solat-${T.zon}-${isoMY(mula)}.ics`});
+  const a = h('a', {href: URL.createObjectURL(blob), download: `waktu-solat-${T.zon}-${isoZon(mula)}.ics`});
   document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-  roti(`${n} waktu solat${tiadaBulan ? `, hingga ${fmtTarikh(tarikhMY(akhir))}` : ''} dimuat turun. Buka fail itu untuk tambah ke kalendar.`);
+  roti(`${n} waktu solat${tiadaBulan ? `, hingga ${fmtTarikh(tarikhZon(akhir))}` : ''} dimuat turun. Buka fail itu untuk tambah ke kalendar.`);
 }
 
 /* ================================================================ skrin Waktu Solat */
 function pilihZon(onUbah) {
-  const negeri = [...new Set((D.zon || []).map(z => z.negeri))];
+  const negeri = [...new Set((D.zon || []).filter(z => !z.negara).map(z => z.negeri))], negara = [...new Set((D.zon || []).filter(z => z.negara).map(z => z.negeri))];
   const kini = ZON.get(T.zon);
-  const selN = h('select', {class: 'medan', id: 'pilih-negeri', 'aria-label': 'Negeri'}, h('option', {value: ''}, 'Pilih negeri'), negeri.map(n => h('option', {value: n, selected: kini && kini.negeri === n}, n)));
+  const pilihan = n => h('option', {value: n, selected: kini && kini.negeri === n}, n);
+  const selN = h('select', {class: 'medan', id: 'pilih-negeri', 'aria-label': 'Negeri atau negara'}, h('option', {value: ''}, 'Pilih negeri'),
+    h('optgroup', {label: 'Malaysia (JAKIM)'}, negeri.map(pilihan)), negara.length ? h('optgroup', {label: 'Luar negara'}, negara.map(pilihan)) : null);
   const selZ = h('select', {class: 'medan', id: 'pilih-zon', 'aria-label': 'Zon'});
+  const lblZ = h('label', {class: 'lbl', for: 'pilih-zon'}, 'Zon JAKIM');
   const isiZon = () => {
-    selZ.replaceChildren(); tambah(selZ, h('option', {value: ''}, 'Pilih zon'), (D.zon || []).filter(z => z.negeri === selN.value).map(z => h('option', {value: z.kod, selected: z.kod === T.zon}, `${z.kod}: ${z.daerah}`)));
+    const luar = negara.includes(selN.value); lblZ.textContent = luar ? 'Bandar' : 'Zon JAKIM';
+    selZ.replaceChildren(); tambah(selZ, h('option', {value: ''}, luar ? 'Pilih bandar' : 'Pilih zon'),
+      (D.zon || []).filter(z => z.negeri === selN.value).map(z => h('option', {value: z.kod, selected: z.kod === T.zon}, luar ? z.daerah : `${z.kod}: ${z.daerah}`)));
   };
   selN.addEventListener('change', isiZon);
   selZ.addEventListener('change', () => { if (selZ.value) { T.zon = selZ.value; simpanT(); onUbah(); } });
   isiZon();
   return h('div', {class: 'pilih-zon'},
     h('label', {class: 'lbl', for: 'pilih-negeri'}, 'Negeri'), selN,
-    h('label', {class: 'lbl', for: 'pilih-zon'}, 'Zon JAKIM'), selZ,
+    lblZ, selZ,
     h('button', {class: 'btn penuh', type: 'button', html: ikon('lokasi') + ' Kesan lokasi saya', onclick: () => kesanLokasi(onUbah)}));
 }
 function skrinSolat(skrin) {
   const z = ZON.get(T.zon);
-  bar({tajuk: 'Waktu Solat', sub: z ? `${z.kod}, ${z.negeri}` : 'Pilih zon anda', kembali: '#/'});
+  bar({tajuk: 'Waktu Solat', sub: z ? (z.negara ? `${z.ringkas}, ${z.negara}` : `${z.kod}, ${z.negeri}`) : 'Pilih zon anda', kembali: '#/'});
   const lukis = () => lukisSemula();
   if (!z) {
-    tambah(skrin, h('div', {class: 'kad'}, h('p', null, 'Pilih zon waktu solat JAKIM untuk tempat anda. Zon disimpan dalam telefon ini.'), pilihZon(() => { lukis(); segarWaktu(); })),
+    tambah(skrin, h('div', {class: 'kad'}, h('p', null, 'Pilih zon waktu solat JAKIM untuk tempat anda, atau bandar di Mesir. Pilihan disimpan dalam telefon ini.'), pilihZon(() => { lukis(); segarWaktu(); })),
       h('p', {class: 'kecil'}, 'Waktu solat diambil daripada data e-Solat JAKIM. ', h('a', {href: '#/nota/waktu-solat'}, 'Tentang sumber dan peringatan'), '.'));
     return;
   }
   const kini = new Date(), w = waktuHari(kini), seterus = solatSeterusnya(kini);
   const status = h('p', {class: 'kecil status-solat'});
   tambah(status, w.sumber === 'jakim' ? `Sumber: e-Solat JAKIM, diambil ${fmtTarikh(new Date(w.diambil))}.` :
+    w.sumber === 'esa' ? (z.esa ? 'Dikira dalam telefon mengikut kaedah rasmi Mesir (Hay\'ah al-Misahah). Disemak dengan jadual rasmi esa.gov.eg: sama, atau beza 1 minit.' :
+      'Dikira dalam telefon mengikut kaedah rasmi Mesir (Hay\'ah al-Misahah). Bandar ini tiada dalam jadual esa.gov.eg, jadi dikira daripada koordinat bandar.') :
     navigator.onLine ? 'Mengambil waktu JAKIM. Waktu di bawah ialah anggaran kiraan.' : 'Tiada internet: waktu di bawah ialah anggaran kiraan, mungkin berbeza 1 hingga 3 minit daripada JAKIM.',
-    bukanMY() ? ' Semua waktu dalam waktu Malaysia (GMT+8).' : '');
+    bukanTzZon() || zonLuar() ? ` Semua waktu dalam ${namaWaktuZon()}.` : '');
   const senarai = h('ol', {class: 'senarai-solat'}, SOLAT.map(([k, nama]) => {
     const t = w.t[k]; if (!t) return null;
-    const fardu = FARDU.includes(k), next = seterus && seterus.k === k && isoMY(seterus.t) === isoMY(kini);
+    const fardu = FARDU.includes(k), next = seterus && seterus.k === k && isoZon(seterus.t) === isoZon(kini);
     return h('li', {class: (fardu ? 'fardu' : 'sunat') + (next ? ' seterus' : '') + (t < kini && !next ? ' lalu' : '')},
       h('span', {class: 'nm'}, nama), next ? h('span', {class: 'baki'}, `lagi ${bakiMasa(t - kini)}`) : null, h('span', {class: 'wk'}, fmtWaktu(t)));
   }));
@@ -691,11 +733,12 @@ function skrinSolat(skrin) {
   const plIngat = pose(ahliAktif(), 'ingat', 'pelekat-sek');
   tambah(skrin,
     h('div', {class: 'kad kad-solat'},
-      h('div', {class: 'ks-atas'}, h('div', null, h('b', null, fmtTarikh(tarikhMY(kini))), h('span', null, hj ? fmtHijri({y: hj[0], m: hj[1], d: hj[2]}) : fmtHijri(hijri(tarikhMY(kini))))),
-        w.sumber === 'anggaran' ? h('span', {class: 'lencana b-beza'}, 'Anggaran') : h('span', {class: 'lencana b-sahih'}, 'JAKIM')),
+      h('div', {class: 'ks-atas'}, h('div', null, h('b', null, fmtTarikh(tarikhZon(kini))), h('span', null, hj ? fmtHijri({y: hj[0], m: hj[1], d: hj[2]}) : fmtHijri(hijri(tarikhZon(kini))))),
+        w.sumber === 'anggaran' ? h('span', {class: 'lencana b-beza'}, 'Anggaran') : w.sumber === 'esa' ? h('span', {class: 'lencana b-hasan'}, 'Kaedah Mesir') : h('span', {class: 'lencana b-sahih'}, 'JAKIM')),
       senarai, status),
     h('div', {class: 'tindakan dua'},
-      h('button', {class: 'btn', type: 'button', html: ikon('muat') + ' Muat semula', onclick: async () => { try { const b = bahagianMY(new Date()); await ambilBulan(T.zon, b.y, b.m); roti('Waktu JAKIM dikemas kini'); } catch (e) { roti('Tidak dapat mengambil waktu: ' + e.message); } lukis(); }}),
+      zonLuar() ? h('a', {class: 'btn', href: 'https://www.esa.gov.eg/praytimes.aspx', target: '_blank', rel: 'noopener', html: ikon('semak') + ' Jadual rasmi ESA'}) :
+        h('button', {class: 'btn', type: 'button', html: ikon('muat') + ' Muat semula', onclick: async () => { try { const b = bahagianZon(new Date()); await ambilBulan(T.zon, b.y, b.m); roti('Waktu JAKIM dikemas kini'); } catch (e) { roti('Tidak dapat mengambil waktu: ' + e.message); } lukis(); }}),
       h('a', {class: 'btn', href: '#/nota/waktu-solat', html: ikon('nota') + ' Tentang sumber'})),
     plIngat ? h('div', {class: 'sek-pelekat'}, h('h2', {class: 'sek'}, 'Peringatan'), plIngat) : h('h2', {class: 'sek'}, 'Peringatan'),
     h('div', {class: 'kad kad-tetapan'},
@@ -711,11 +754,11 @@ function skrinSolat(skrin) {
         'Notification' in window && Notification.permission === 'granted' ? h('p', {class: 'kecil'}, 'Notifikasi telefon dibenarkan. Ia dihantar ketika app dibuka atau baru ditutup.') : null,
         h('button', {class: 'btn penuh utama', type: 'button', html: ikon('kalendar') + ' Tambah ke kalendar telefon', onclick: () => muatTurunKalendar(30)}),
         h('p', {class: 'kecil'}, 'Waktu fardu 30 hari dimuat turun sebagai fail kalendar (.ics), supaya kalendar telefon memberi peringatan walaupun app ditutup. Kalendar iPhone mengekalkan penggera dalam fail; sesetengah kalendar Android (contohnya Google Calendar) memakai tetapan peringatan lalai, jadi semak selepas menambah. Ulang setiap bulan.'))),
-    h('h2', {class: 'sek'}, 'Zon'),
-    h('div', {class: 'kad'}, h('p', {class: 'kecil'}, `${z.kod}: ${z.daerah}`), pilihZon(() => { lukis(); segarWaktu(); })),
+    h('h2', {class: 'sek'}, z.negara ? 'Bandar' : 'Zon'),
+    h('div', {class: 'kad'}, h('p', {class: 'kecil'}, z.negara ? `${z.daerah}, ${z.negara}` : `${z.kod}: ${z.daerah}`), pilihZon(() => { lukis(); segarWaktu(); })),
     jadualBulan());
-  if (w.sumber !== 'jakim' && navigator.onLine) segarWaktu();
-  const keadaan = n => { const s = solatSeterusnya(n), w2 = waktuHari(n); return [isoMY(n), w2 && w2.sumber, s ? s.k + isoMY(s.t) + s.sumber : ''].join('|'); };
+  if (w.sumber === 'anggaran' && navigator.onLine) segarWaktu();
+  const keadaan = n => { const s = solatSeterusnya(n), w2 = waktuHari(n); return [isoZon(n), w2 && w2.sumber, s ? s.k + isoZon(s.t) + s.sumber : ''].join('|'); };
   const asal = keadaan(kini);
   const pemasa = setInterval(() => {
     const n = new Date();
@@ -726,13 +769,17 @@ function skrinSolat(skrin) {
   bersihSkrin.push(() => clearInterval(pemasa));
 }
 function jadualBulan() {
-  const b = bahagianMY(new Date()), o = bulanSimpan(T.zon, b.y, b.m); if (!o) return null;
+  const b = bahagianZon(new Date()), z = ZON.get(T.zon);
+  const o = z && z.kaedah === 'esa' ? {p: Array.from({length: new Date(b.y, b.m, 0).getDate()}, (_, i) => {   // baris sama bentuk dengan data JAKIM
+    const w = kiraWaktu({y: b.y, m: b.m, d: i + 1}, z.lat, z.lon, 'esa'); return [i + 1, '', ...SOLAT.map(([k]) => w[k] ? w[k].getTime() / 1000 : 0)];
+  })} : bulanSimpan(T.zon, b.y, b.m);
+  if (!o) return null;
   const hariIni = b.d;
   return h('details', {class: 'det jadual-bulan'}, h('summary', null, `Jadual ${BULAN[b.m - 1]} ${b.y}`),
     h('div', {class: 'jadual-wrap'}, h('table', {class: 'jadual'},
       h('thead', null, h('tr', null, h('th', null, 'Hb'), h('th', null, 'Subuh', h('small', null, 'AM')), h('th', null, 'Zohor', h('small', null, 'PM')), h('th', null, 'Asar', h('small', null, 'PM')), h('th', null, 'Maghrib', h('small', null, 'PM')), h('th', null, 'Isyak', h('small', null, 'PM')))),
       h('tbody', null, o.p.map(r => h('tr', {class: r[0] === hariIni ? 'hari-ini' : null}, h('td', null, r[0]), [3, 6, 7, 8, 9].map(i => h('td', null, r[i] ? fmtWaktu(new Date(r[i] * 1000), true) : '-'))))))),
-    h('p', {class: 'kecil'}, 'Sumber: e-Solat JAKIM melalui waktusolat.app.'));
+    h('p', {class: 'kecil'}, z && z.kaedah === 'esa' ? 'Dikira mengikut kaedah rasmi Mesir (Hay\'ah al-Misahah), waktu Mesir.' : 'Sumber: e-Solat JAKIM melalui waktusolat.app.'));
 }
 
 /* ================================================================ penanda ringkas (nota, pesan kalendar)
@@ -1382,8 +1429,15 @@ function fotoKeluarga() {   // widget foto keluarga (gambar berkumpulan konteks 
    siang, senja (30 minit sebelum Maghrib hingga Isyak). Tanpa zon: waktu biasa Semenanjung sebagai anggaran. */
 function fasaLangit(n = new Date()) {
   const w = T.zon ? waktuHari(n) : null, t = (w && w.t) || {};
-  const mnt = (d, lalai) => d instanceof Date && !isNaN(d) ? d.getHours() * 60 + d.getMinutes() : lalai;
-  const subuh = mnt(t.fajr, 350), syuruk = mnt(t.syuruk, 425), maghrib = mnt(t.maghrib, 1150), isyak = mnt(t.isha, 1220);
+  const ok = d => d instanceof Date && !isNaN(d);
+  if (ok(t.fajr) && ok(t.syuruk) && ok(t.maghrib) && ok(t.isha)) {   // bandingkan detik, bukan jam: betul walaupun telefon di zon masa lain
+    const x = n.getTime(), M = 60000;
+    if (x >= t.isha || x < t.fajr) return 'malam';
+    if (x < t.syuruk.getTime() + 15 * M) return 'fajar';
+    if (x < t.maghrib.getTime() - 30 * M) return 'siang';
+    return 'senja';
+  }
+  const subuh = 350, syuruk = 425, maghrib = 1150, isyak = 1220;
   const x = n.getHours() * 60 + n.getMinutes();
   if (x >= isyak || x < subuh) return 'malam';
   if (x < syuruk + 15) return 'fajar';
@@ -1495,7 +1549,7 @@ function skrinUtama(skrin) {
     tarikhEl.replaceChildren(); tambah(tarikhEl, h('span', null, fmtTarikh(n)), h('span', {class: 'hj'}, fmtHijri(hijri(n))));
     const s = T.zon ? solatSeterusnya(n) : null;
     solatEl.replaceChildren(); tambah(solatEl, h('span', {class: 'js-ik', html: ikon('solat')}),
-      s ? h('span', {class: 'js-tx'}, h('b', null, `${NAMA_SOLAT[s.k]} ${fmtWaktu(s.t)}`), h('span', null, `lagi ${bakiMasa(s.t - n)}, zon ${T.zon}${s.sumber === 'anggaran' ? ' (anggaran)' : ''}${bukanMY() ? ', waktu Malaysia' : ''}`))
+      s ? h('span', {class: 'js-tx'}, h('b', null, `${NAMA_SOLAT[s.k]} ${fmtWaktu(s.t)}`), h('span', null, `lagi ${bakiMasa(s.t - n)}, ${zonLuar() ? '' : 'zon '}${labelZon()}${s.sumber === 'anggaran' ? ' (anggaran)' : ''}${bukanTzZon() ? `, ${namaWaktuZon().replace(/ \(.*\)$/, '')}` : ''}`))
         : h('span', {class: 'js-tx'}, h('b', null, 'Waktu solat'), h('span', null, 'Pilih zon untuk waktu dan peringatan')));
     lukisJalurWaktu(waktuEl, s, n);
     if (langitEl) langitEl.kemas(n);
@@ -1568,7 +1622,7 @@ function widgetKhat() {
 function lukisJalurWaktu(el, s, kini, serlah) {
   const w = T.zon ? waktuHari(s ? s.t : kini) : null;
   el.hidden = !w; el.replaceChildren(); if (!w) return;
-  const esok = s && bahagianMY(s.t).d !== bahagianMY(kini).d;
+  const esok = s && bahagianZon(s.t).d !== bahagianZon(kini).d;
   const kunci = ['fajr', hijri(kini).m === 9 ? 'imsak' : 'syuruk', 'dhuhr', 'asr', 'maghrib', 'isha'];
   if (kunci[1] === 'imsak') kunci.unshift(kunci.splice(1, 1)[0]);
   el.setAttribute('aria-label', `Waktu solat ${esok ? 'esok' : 'hari ini'}, zon ${T.zon}${w.sumber === 'anggaran' ? ', anggaran' : ''}. Buka skrin waktu solat`);
@@ -3783,8 +3837,8 @@ function skrinTetapan(skrin, q) {
     h('h2', {class: 'sek'}, 'Tarikh Hijri'),
     h('div', {class: 'set set-blok'}, h('span', {class: 'tx'}, hjT, hjS), h('div', {class: 'baris'}, hjB(-1), hjB(1))),
     h('h2', {class: 'sek'}, 'Waktu solat'),
-    h('a', {class: 'nota-k', href: '#/solat'}, h('b', null, T.zon && ZON.has(T.zon) ? `Zon ${T.zon}, ${ZON.get(T.zon).negeri}` : 'Pilih zon waktu solat'),
-      h('span', null, T.zon && ZON.has(T.zon) ? `${ZON.get(T.zon).daerah}. Peringatan ${T.peringatan ? `${+T.minitAwal || 10} minit sebelum waktu` : 'dimatikan'}.` : 'Untuk waktu solat JAKIM dan peringatan sebelum masuk waktu.')),
+    h('a', {class: 'nota-k', href: '#/solat'}, h('b', null, T.zon && ZON.has(T.zon) ? (zonLuar() ? `${labelZon()}, ${ZON.get(T.zon).negara}` : `Zon ${T.zon}, ${ZON.get(T.zon).negeri}`) : 'Pilih zon waktu solat'),
+      h('span', null, T.zon && ZON.has(T.zon) ? `${ZON.get(T.zon).daerah}. Peringatan ${T.peringatan ? `${+T.minitAwal || 10} minit sebelum waktu` : 'dimatikan'}.` : 'Untuk waktu solat JAKIM (atau bandar di Mesir) dan peringatan sebelum masuk waktu.')),
     urlAI() ? setAI() : null,
     h('h2', {class: 'sek'}, 'App'),
     h('div', {class: 'senarai-tindakan'},

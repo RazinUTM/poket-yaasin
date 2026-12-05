@@ -63,3 +63,42 @@
 - {kod: TRG04, negeri: "Terengganu", daerah: "Dungun, Kemaman", lat: 4.4849, lon: 103.1804}
 - {kod: WLY01, negeri: "Wilayah Persekutuan", daerah: "Kuala Lumpur, Putrajaya", lat: 3.1109, lon: 101.6895}
 - {kod: WLY02, negeri: "Wilayah Persekutuan", daerah: "Labuan", lat: 5.3080, lon: 115.2206}
+
+# ---------------------------------------------------------------- Mesir (bukan JAKIM)
+# Waktu DIKIRA dalam app mengikut kaedah rasmi Mesir: الهيئة المصرية العامة للمساحة (Egyptian General Survey Authority, ESA),
+# Subuh 19.5°, Isyak 17.5° (Dar al-Ifta Mesir, fatwa 4021, 2017), Asar Syafi'i, tiada ihtiyati, dibundar ke minit terdekat.
+# Dar al-Ifta (fatwa 3012, 2015): wajib mengikut takwim yang dikeluarkan oleh ESA. Jadual rasmi: https://www.esa.gov.eg/praytimes.aspx
+# lat/lon bandar dalam jadual ESA (esa:) DIPADANKAN dengan jadual itu (10 tarikh 2026, tests/data/esa-mesir-2026.json; tools/padan_mesir.py),
+# jadi ia titik rujukan ESA, bukan semestinya pusat bandar. Bandar tanpa esa: tiada dalam jadual ESA; koordinat pusat bandar, dikira dengan kaedah yang sama.
+# tz: zon masa IANA (waktu musim panas Mesir: Jumaat terakhir April hingga Khamis terakhir Oktober, dikendalikan oleh pelayar).
+- {kod: MSR01, negeri: "Mesir", daerah: "Kaherah dan Giza (القاهرة)", ringkas: "Kaherah", lat: 30.0844, lon: 31.2757, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "القاهرة"}
+- {kod: MSR02, negeri: "Mesir", daerah: "Kaherah Baharu (New Cairo) (القاهرة الجديدة)", ringkas: "Kaherah Baharu", lat: 30.0300, lon: 31.4100, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "القاهرة الجديدة"}
+- {kod: MSR03, negeri: "Mesir", daerah: "Bandar 6 Oktober (6 أكتوبر)", ringkas: "6 Oktober", lat: 29.9885, lon: 30.9388, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "6أكتوبر"}
+- {kod: MSR04, negeri: "Mesir", daerah: "Iskandariah (الإسكندرية)", ringkas: "Iskandariah", lat: 31.2401, lon: 29.9687, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "الأسكندرية"}
+- {kod: MSR05, negeri: "Mesir", daerah: "Tanta (طنطا)", ringkas: "Tanta", lat: 30.8265, lon: 31.0004, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "طنطا"}
+- {kod: MSR06, negeri: "Mesir", daerah: "Mahallah al-Kubra (المحلة الكبرى)", ringkas: "Mahallah", lat: 30.9347, lon: 30.9576, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "المحلة الكبرى"}
+- {kod: MSR07, negeri: "Mesir", daerah: "Kafr el-Sheikh (كفر الشيخ)", ringkas: "Kafr el-Sheikh", lat: 31.1007, lon: 30.9188, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "كفر الشيخ"}
+- {kod: MSR08, negeri: "Mesir", daerah: "Mansurah (المنصورة)", ringkas: "Mansurah", lat: 31.0759, lon: 31.4035, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "المنصورة"}
+- {kod: MSR09, negeri: "Mesir", daerah: "Zaqaziq (الزقازيق)", ringkas: "Zaqaziq", lat: 30.5877, lon: 31.5020, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "الزقازيق"}
+- {kod: MSR10, negeri: "Mesir", daerah: "Damanhur (دمنهور)", ringkas: "Damanhur", lat: 30.9991, lon: 30.4632, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "دمنهور"}
+- {kod: MSR11, negeri: "Mesir", daerah: "Bandar Sadat (السادات)", ringkas: "Sadat", lat: 30.4237, lon: 30.5150, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "السادات"}
+- {kod: MSR12, negeri: "Mesir", daerah: "Syibin el-Kom (شبين الكوم)", ringkas: "Syibin el-Kom", lat: 30.5586, lon: 31.0119, negara: Mesir, tz: Africa/Cairo, kaedah: esa}
+- {kod: MSR13, negeri: "Mesir", daerah: "Banha (بنها)", ringkas: "Banha", lat: 30.4660, lon: 31.1848, negara: Mesir, tz: Africa/Cairo, kaedah: esa}
+- {kod: MSR14, negeri: "Mesir", daerah: "Dumyat (Damietta) (دمياط)", ringkas: "Dumyat", lat: 31.4125, lon: 31.7944, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "دمياط"}
+- {kod: MSR15, negeri: "Mesir", daerah: "Ismailiah (الإسماعيلية)", ringkas: "Ismailiah", lat: 30.5765, lon: 32.2515, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "الإسماعيلية"}
+- {kod: MSR16, negeri: "Mesir", daerah: "Port Said (بورسعيد)", ringkas: "Port Said", lat: 31.2453, lon: 32.3019, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "بورسعيد"}
+- {kod: MSR17, negeri: "Mesir", daerah: "Suez (السويس)", ringkas: "Suez", lat: 29.9668, lon: 32.5498, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "السويس"}
+- {kod: MSR18, negeri: "Mesir", daerah: "Fayum (الفيوم)", ringkas: "Fayum", lat: 29.3284, lon: 30.8428, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "الفيوم"}
+- {kod: MSR19, negeri: "Mesir", daerah: "Bani Suwaif (بنى سويف)", ringkas: "Bani Suwaif", lat: 29.1061, lon: 31.0794, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "بنى سويف"}
+- {kod: MSR20, negeri: "Mesir", daerah: "Minya (المنيا)", ringkas: "Minya", lat: 28.1099, lon: 30.7503, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "المنيا"}
+- {kod: MSR21, negeri: "Mesir", daerah: "Asyut (أسيوط)", ringkas: "Asyut", lat: 27.1583, lon: 31.1709, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "أسيوط"}
+- {kod: MSR22, negeri: "Mesir", daerah: "Sohag (سوهاج)", ringkas: "Sohag", lat: 26.5141, lon: 31.7057, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "سوهاج"}
+- {kod: MSR23, negeri: "Mesir", daerah: "Qena (قنا)", ringkas: "Qena", lat: 26.1751, lon: 32.7010, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "قنا"}
+- {kod: MSR24, negeri: "Mesir", daerah: "Luxor (الأقصر)", ringkas: "Luxor", lat: 25.7022, lon: 32.6396, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "الأقصر"}
+- {kod: MSR25, negeri: "Mesir", daerah: "Aswan (أسوان)", ringkas: "Aswan", lat: 23.9489, lon: 32.9198, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "أسوان"}
+- {kod: MSR26, negeri: "Mesir", daerah: "Hurghada (الغردقة)", ringkas: "Hurghada", lat: 27.1579, lon: 33.8316, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "الغردقة"}
+- {kod: MSR27, negeri: "Mesir", daerah: "Marsa Matruh (مطروح)", ringkas: "Matruh", lat: 31.3893, lon: 27.2523, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "مطروح"}
+- {kod: MSR28, negeri: "Mesir", daerah: "Arish (العريش)", ringkas: "Arish", lat: 31.1516, lon: 33.7984, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "العريش"}
+- {kod: MSR29, negeri: "Mesir", daerah: "Sharm el-Sheikh (شرم الشيخ)", ringkas: "Sharm el-Sheikh", lat: 27.8108, lon: 34.2950, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "شرم الشيخ"}
+- {kod: MSR30, negeri: "Mesir", daerah: "El-Tor (الطور)", ringkas: "El-Tor", lat: 28.2662, lon: 33.6272, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "الطور"}
+- {kod: MSR31, negeri: "Mesir", daerah: "Kharga (الخارجة)", ringkas: "Kharga", lat: 25.5990, lon: 30.3386, negara: Mesir, tz: Africa/Cairo, kaedah: esa, esa: "الخارجة"}

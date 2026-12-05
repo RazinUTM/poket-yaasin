@@ -539,6 +539,10 @@ def bina(tulis=True):
     zon = yaml.safe_load((KAND / 'zon-solat.yaml').read_text(encoding='utf-8')) if (KAND / 'zon-solat.yaml').exists() else []
     for z in zon:
         if not z.get('lat') or not z.get('lon'): RALAT(f'zon {z.get("kod")}: tiada koordinat')
+        if z.get('negara'):   # zon luar Malaysia: dikira dalam app (tiada data JAKIM)
+            if z.get('kaedah') != 'esa' or not z.get('tz') or not z.get('ringkas') or not re.fullmatch(r'MSR\d\d', str(z.get('kod'))):
+                RALAT(f'zon {z.get("kod")}: zon luar negara perlu kod MSRnn, kaedah esa, tz dan ringkas')
+    if len({z.get('kod') for z in zon}) != len(zon): RALAT('zon-solat.yaml: kod zon berulang')
     # ---------------- kad khat harian di skrin Utama (kandungan/khat.yaml): bukan untuk ayat al-Quran
     khat_raw = (yaml.safe_load((KAND / 'khat.yaml').read_text(encoding='utf-8')) if (KAND / 'khat.yaml').exists() else {}) or {}
     doa_peta = {d_['id']: d_ for d_ in doa}

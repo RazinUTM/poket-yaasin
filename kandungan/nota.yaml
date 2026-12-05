@@ -648,9 +648,9 @@
 - id: waktu-solat
   kumpulan: kaedah
   tajuk: Waktu solat dan peringatan
-  ringkas: Sumber waktu solat, zon JAKIM, kiraan anggaran, bunyi selawat dan takbir, dan had peringatan.
-  kata: [waktu solat, peringatan solat, bunyi azan, nada azan, takbir, selawat peringatan, rakam suara, loceng, notifikasi, kalendar telefon, nada dering]
-  disemak: 2026-11-02
+  ringkas: Sumber waktu solat, zon JAKIM, bandar di Mesir, kiraan anggaran, bunyi selawat dan takbir, dan had peringatan.
+  kata: [waktu solat, peringatan solat, bunyi azan, nada azan, takbir, selawat peringatan, rakam suara, loceng, notifikasi, kalendar telefon, nada dering, mesir, kaherah, waktu solat mesir]
+  disemak: 2026-12-05
   isi: |
     Waktu solat dalam app ini ialah **waktu e-Solat JAKIM** bagi zon yang anda pilih. Data diambil melalui API percuma waktusolat.app (projek komuniti yang tidak berafiliasi dengan JAKIM), kemudian disimpan dalam telefon untuk sebulan supaya boleh dibuka tanpa internet.
 
@@ -669,9 +669,13 @@
     **Bunyi selawat dan takbir.** Dalam Waktu Solat, hidupkan "Bunyi peringatan", kemudian rakam suara sendiri atau pilih fail audio (maksimum 20 saat) bagi dua slot: selawat ringkas sebelum waktu, dan takbir "Allaahu akbar" dua kali ketika masuk waktu. Takbir hanya dibunyikan dalam tiga minit pertama selepas masuk waktu. Tanpa klip, app membunyikan loceng. App tidak membekalkan rakaman orang lain; rakaman keluarga sendiri boleh dikongsi melalui pek keluarga. Klip hanya berbunyi ketika app dibuka di skrin, kerana notifikasi web tidak boleh membawa bunyi sendiri; notifikasi dan kalendar memakai bunyi telefon. Pada kebanyakan telefon Android, bunyi peringatan app Kalendar boleh ditukar kepada fail audio sendiri dalam tetapan notifikasi telefon.
 
     **Adab.** Pejabat Mufti WP (Irsyad al-Fatwa Siri 59) menjelaskan bahawa bacaan al-Quran atau azan sebagai nada dering pada asasnya tidak salah jika adab dijaga, berdasarkan keputusan Muzakarah Jawatankuasa Fatwa Kebangsaan kali ke-77 (April 2007) tentang ayat al-Quran: jangan digunakan di tempat yang menghina seperti tandas. Memutuskan bacaan atau azan secara tiba-tiba, contohnya untuk menjawab panggilan, tidak dibenarkan. Klip selawat dan takbir bukan ayat al-Quran, tetapi app tetap memainkannya hingga habis tanpa dipotong; pilih klip yang pendek dan matikan bunyi sebelum masuk ke tandas.
+    **Mesir.** Pilih "Mesir" dalam senarai negeri, kemudian bandar (31 bandar, termasuk Kaherah, Iskandariah, Tanta, Mansurah, Zaqaziq dan Syibin el-Kom). Di Mesir, badan yang mengira dan menerbitkan waktu solat ialah Hay'ah al-Misahah (Egyptian General Survey Authority, ESA), dan Dar al-Ifta Mesir memfatwakan bahawa takwim ESA wajib diikuti. App mengira waktu di dalam telefon dengan kaedah ESA: Subuh pada 19.5° di bawah ufuk, Isyak pada 17.5°, Asar mazhab Syafi'i, tanpa minit ihtiyati. Waktu ini dibandingkan dengan jadual rasmi esa.gov.eg bagi 10 tarikh pada tahun 2026: 97.6% sama tepat, selebihnya beza 1 minit. Bagi Syibin el-Kom dan Banha yang tiada dalam jadual ESA, waktu dikira daripada koordinat bandar. Semua waktu dipaparkan dalam waktu Mesir, termasuk waktu musim panas (Jumaat terakhir April hingga Khamis terakhir Oktober). Imsak tidak dipaparkan kerana jadual ESA tidak menyenaraikannya, dan tarikh Hijri dalam app mengikut takwim Malaysia, jadi permulaan Ramadan dan hari raya mungkin berbeza sehari daripada pengumuman Mesir. Untuk kepastian, rujuk jadual rasmi ESA.
   sumber:
     - {t: "Irsyad al-Fatwa Series 59: The ruling of the usage of Quran recitation and adhan as ringtone or screen saver", p: "Pejabat Mufti WP, 31 Jul 2015", u: "https://www.muftiwp.gov.my/en/artikel/irsyad-fatwa/irsyad-fatwa-umum-cat/1901-the-ruling-of-the-usage-of-quran-recitation-and-adhan-as-ringtone-or-screen-saver"}
     - {t: "e-Solat JAKIM", p: "Jabatan Kemajuan Islam Malaysia", u: "https://www.e-solat.gov.my"}
     - {t: "Waktu Solat API (waktusolat.app)", p: "Projek komuniti mptwaktusolat, tidak berafiliasi dengan JAKIM", u: "https://github.com/mptwaktusolat/api-waktusolat-x"}
     - {t: "Penentuan awal waktu solat Subuh di Negeri Kedah (altitud matahari 18°)", p: "Jabatan Mufti Negeri Kedah, 2022", u: "https://ifatwa.kedah.gov.my/wp-content/uploads/2022/08/1-PENENTUAN-AWAL-WAKTU-SOLAT-SUBUH-DI-NEGERI-KEDAH.pdf"}
     - {t: "Waktu Subuh lewat 8 minit babitkan seluruh negara: JAKIM", p: "Berita Harian, November 2019", u: "https://www.bharian.com.my/amp/berita/nasional/2019/11/633306/bhplus"}
+    - {t: "مواقيت الصلاة (jadual waktu solat rasmi)", p: "الهيئة المصرية العامة للمساحة (Egyptian General Survey Authority)", u: "https://www.esa.gov.eg/praytimes.aspx"}
+    - {t: "حكم الالتزام بمواقيت الصلاة التي تصدرها هيئة المساحة (fatwa 3012)", p: "Dar al-Ifta Mesir, 15 Jun 2015", u: "https://www.dar-alifta.org/ar/fatwa/details/13253"}
+    - {t: "Fatwa 4021 tentang waktu Subuh di Mesir (19.5°) dan Isyak (17.5°)", p: "Dar al-Ifta Mesir, 20 Mac 2017", u: "https://www.dar-alifta.org/ar/fatwa/details/13816"}
