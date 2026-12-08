@@ -137,9 +137,12 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
       const hjApp = await pg.evaluate(() => { const x = hijri(new Date()); return `${x.y}-${String(x.m).padStart(2, '0')}-${String(x.d).padStart(2, '0')}`; });
       semak(hjTiruan && hjApp === hjTiruan, `Tarikh Hijri diambil daripada takwim JAKIM (${hjApp})`);
       await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(250);
-      const zonW = await pg.evaluate(() => ({pil: $('.jam-solat').textContent, zon: $('.jam-waktu .jw-zon') ? $('.jam-waktu .jw-zon').textContent : '', aria: $('.jam-waktu').getAttribute('aria-label')}));
+      const zonW = await pg.evaluate(() => { const t = q => $(q) ? $(q).textContent : ''; return {pil: t('.jam-solat'), zon: t('.jam-waktu .jz-tx'), sumber: t('.jam-waktu .jz-sumber'), aria: $('.jam-waktu').getAttribute('aria-label')}; });
       semak(/lagi /.test(zonW.pil) && !/WLY01/.test(zonW.pil) && zonW.zon === 'Zon WLY01: ' + ZON_WLY01 && zonW.aria.includes(ZON_WLY01),
         `Utama: solat seterusnya dalam pil; kawasan zon ditulis di bawah jalur waktu (${zonW.zon})`);
+      semak(zonW.sumber === 'Sumber: e-Solat JAKIM' && zonW.aria.includes('e-Solat JAKIM'), `Utama: sumber waktu solat ditulis di bawah nama kawasan (${zonW.sumber})`);
+      const susun = await pg.evaluate(() => [...$('.rumah').children].map(e => e.className.split(' ')[0]).filter(c => ['cari-rumah', 'widget-khat', 'grid-apl'].includes(c)).join(' > '));
+      semak(susun === 'cari-rumah > widget-khat > grid-apl', `Utama: zikir hari ini di bawah carian, ikon aplikasi selepasnya (${susun})`);
       // zon dengan nama kawasan paling panjang (KTN01, 97 aksara): baris kawasan dibalut, tiada limpahan
       const panjang = await pg.evaluate(async () => { const asal = T.zon; T.zon = 'KTN01'; simpanT(); lukisSemula(); await new Promise(r => setTimeout(r, 120));
         const e = $('.jam-waktu .jw-zon .jz-tx'), r = {tx: e ? e.textContent : '', baris: e ? Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) : 0, penuh: e ? e.scrollHeight <= e.clientHeight + 1 : false, limpah: document.documentElement.scrollWidth > innerWidth};
@@ -457,6 +460,17 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
       await pg.click('.ahli-kad .ib >> nth=0'); await pg.waitForTimeout(150); await pg.click('.pilih-watak .ahli-b >> text=Baba'); await pg.click('.helai .btn.utama'); await pg.waitForTimeout(250);
       semak(await pg.evaluate(() => { const k = keluarga(); return k.ahli[0].watak === 'baba' && !k.ahli[0].gambar && k.ahli.filter(a => a.watak === 'baba').length === 1; }) && (await pg.textContent('#roti')).includes('dipindahkan'), 'Watak: satu watak untuk satu profil (dipindahkan, gambar diganti)');
       await pg.evaluate(() => roti('Ujian', 'syabas')); semak(await pg.locator('#roti .pelekat-roti').count() === 1, 'Watak: pose syabas dalam mesej kejayaan');
+      await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(300);
+      const plJam = await pg.evaluate(() => { const p = $('.pelekat-jam'), b = $('.jam-badan'); if (!p || !b) return null; const r = p.getBoundingClientRect(), k = b.getBoundingClientRect(), am = $('.jam .ampm').getBoundingClientRect();
+        return {jarak: Math.round(r.left - k.right), tinggi: Math.round(r.height), kanan: Math.round(innerWidth - r.right), jam: Math.round(r.left - am.right), limpah: document.documentElement.scrollWidth > innerWidth}; });
+      semak(plJam && plJam.jarak >= 0 && plJam.jarak <= 12 && plJam.tinggi >= 170 && plJam.kanan >= 0 && plJam.jam >= 0 && !plJam.limpah,
+        `Watak: pelekat di Utama berdiri rapat di sebelah jam (jarak ${plJam && plJam.jarak}px, tinggi ${plJam && plJam.tinggi}px), dalam skrin`);
+      const bulanPl = await pg.evaluate(async () => { const asal = T.gaya; T.gaya = 'sinematik'; simpanT(); pasangTema(); lukisSemula(); await new Promise(r => setTimeout(r, 150));
+        const b = $('.langit.berpelekat .langit-bulan'), p = $('.pelekat-jam'), j = $('.jam .jj'); let r = null;
+        if (b && p && j) { const x = b.getBoundingClientRect(), y = p.getBoundingClientRect(), z = j.getBoundingClientRect(); scrollTo(0, 300); await new Promise(q => setTimeout(q, 450));
+          r = {bebas: x.right <= y.left + 24 && x.left >= z.right - 2, pudar: getComputedStyle(b).opacity === '0'}; scrollTo(0, 0); }
+        T.gaya = asal; simpanT(); pasangTema(); lukisSemula(); return r; });
+      semak(bulanPl && bulanPl.bebas && bulanPl.pudar, 'Watak: bulan tema pemandangan tidak terlindung di belakang pelekat, dan pudar apabila ditatal');
       await pg.evaluate(() => { location.hash = '#/diari'; }); await pg.waitForTimeout(300);
       semak(await pg.locator('.kad-ngaji .pelekat-ngaji').count() === 1, 'Watak: pose menulis dalam Diari');
       // tempat tambahan: Cari (gambar konteks 'cari'), Nota (pose baca → asal), Waktu Solat (pose ingat), papan Keluarga (konteks 'syabas')
@@ -659,9 +673,9 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
     semak(hj.rejabMsr === '1 Rejab 1448H' && hj.rejabMy === '1 Rejab 1448H' && hj.syawal === '1 Syawal 1448H' && hj.ramadanMy === 9 && hj.puasaMsr === false && hj.puasaMy === true,
       `Mesir: permulaan bulan ikut Mesir (Rejab 10 Dis, Syawal 9 Mac 2027); Malaysia kekal (Rejab 11 Dis, 9 Mac masih Ramadan)`);
     await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(250);
-    const widget = await pg.evaluate(() => ({pil: $('.jam-solat') ? $('.jam-solat').textContent : '', zon: $('.jam-waktu .jw-zon') ? $('.jam-waktu .jw-zon').textContent : ''}));
-    semak(/waktu Mesir/.test(widget.pil) && widget.zon === 'Kaherah dan Giza, Mesir' && !/MSR|[\u0600-\u06FF]/.test(widget.pil + widget.zon),
-      `Utama: pil menyebut waktu Mesir; kawasan "${widget.zon}" di bawah jalur waktu`);
+    const widget = await pg.evaluate(() => { const t = q => $(q) ? $(q).textContent : ''; return {pil: t('.jam-solat'), zon: t('.jam-waktu .jz-tx'), sumber: t('.jam-waktu .jz-sumber')}; });
+    semak(/waktu Mesir/.test(widget.pil) && widget.zon === 'Kaherah dan Giza, Mesir' && widget.sumber === 'Dikira ikut kaedah rasmi Mesir (ESA)' && !/MSR|[\u0600-\u06FF]/.test(widget.pil + widget.zon),
+      `Utama: pil menyebut waktu Mesir; kawasan "${widget.zon}" dan sumber "${widget.sumber}" di bawah jalur waktu`);
     // kalendar telefon
     await pg.evaluate(() => { location.hash = '#/solat'; }); await pg.waitForTimeout(250);
     const [muat] = await Promise.all([pg.waitForEvent('download'), pg.click('text=Tambah ke kalendar telefon')]);
@@ -749,9 +763,11 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
         for (const fasa of ['malam', 'fajar', 'siang', 'senja']) {
           const kotak = await pg.evaluate(fasa => {
             $('.langit').dataset.fasa = fasa;
-            const el = [...$$('.grid-apl .apl-l'), ...$$('.jam-tarikh span'), ...$$('.jam-waktu .jz-tx'), $('.jam .jj'), ...$$('.kh-nama b, .kh-makna')].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.top >= 0 && b.bottom <= innerHeight; });
+            const PILIH = '.grid-apl .apl-l, .jam-tarikh span, .jam-waktu .jz-tx, .jam-waktu .jz-sumber, .jam .jj, .kh-nama b, .kh-makna';
+            const el = [...$$(PILIH)].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.top >= 0 && b.bottom <= innerHeight; });
             const r = el.map(e => { const b = e.getBoundingClientRect(); return {x: b.x, y: b.y, w: b.width, h: b.height, had: e.matches('.jj') ? 3 : 4.5, n: e.textContent.trim().slice(0, 14), warna: getComputedStyle(e).color}; });
-            el.forEach(e => { e.style.visibility = 'hidden'; });
+            // sorok teks melalui helaian gaya, bukan gaya sebaris: jam, tarikh dan jalur waktu dilukis semula setiap minit, dan unsur baharu mesti kekal tersorok
+            if (!$('#uji-sorok')) document.head.append(Object.assign(document.createElement('style'), {id: 'uji-sorok', textContent: PILIH + '{visibility:hidden!important}'}));
             return r;
           }, fasa);
           await pg.waitForTimeout(60);
@@ -773,7 +789,7 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
       }
       semak(!lemahPd.length, `${pdTema.length} pemandangan x 4 fasa: teks Utama jelas atas latar sebenar (label >= 4.5, jam >= 3), jam Fraunces` + (lemahPd.length ? ': ' + lemahPd.slice(0, 5).join(' | ') : ''));
       await pg.emulateMedia({reducedMotion: null});
-      await pg.evaluate(() => { T.gaya = 'sinematik'; simpanT(); pasangTema(); });
+      await pg.evaluate(() => { const g = $('#uji-sorok'); if (g) g.remove(); T.gaya = 'sinematik'; simpanT(); pasangTema(); });
       await pg.emulateMedia({reducedMotion: 'reduce'}); await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(200);
       semak(await pg.evaluate(() => getComputedStyle($('.langit .bintang')).animationName === 'none' && getComputedStyle($('.langit-awan')).animationName === 'none'), 'Sinematik: bintang dan awan tidak bergerak jika telefon meminta kurangkan gerakan');
       await pg.emulateMedia({reducedMotion: null, media: 'print'});

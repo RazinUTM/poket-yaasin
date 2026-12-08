@@ -2,7 +2,7 @@
    Data: window.PY_DATA daripada docs/data/kandungan.js (dijana oleh tools/bina.py; JANGAN edit terus).
    Storan telefon: localStorage berawalan "poket-" (tetapan, bintang, doa-saya, majlis-saya, arwah, terakhir). */
 'use strict';
-const APP_VERSION='2026-12-08a';
+const APP_VERSION='2026-12-08b';
 const REPO = 'RazinUTM/poket-yaasin';   // butang "Lapor" membuka GitHub Issues repo ini
 const D = window.PY_DATA || {doa: [], ayat: {}, surah: {}, susunan: [], majlis: [], kalendar: [], nota: [], kat: {}, templat: {}, hijri: {}};
 
@@ -345,6 +345,8 @@ function waktuHari(tarikh = new Date(), zon = T.zon) {
 }
 /* Label sumber untuk paparan dan fail kalendar */
 const SUMBER_WAKTU = {jakim: 'e-Solat JAKIM', anggaran: 'anggaran kiraan', esa: 'kaedah rasmi Mesir (ESA)'};
+/* Sumber waktu solat dalam satu baris pendek, di bawah nama kawasan (jalur waktu skrin Utama dan Cari) */
+const SUMBER_RINGKAS = {jakim: 'Sumber: e-Solat JAKIM', esa: 'Dikira ikut kaedah rasmi Mesir (ESA)', anggaran: 'Anggaran kiraan, belum dapat data JAKIM'};
 /* Solat seterusnya (fardu sahaja) mulai sekarang: {k, t: Date} */
 function solatSeterusnya(kini = new Date()) {
   for (let i = 0; i < 2; i++) {
@@ -1577,6 +1579,11 @@ function skrinUtama(skrin) {
   if (T.zon && navigator.onLine) segarWaktu();
 
   const kt = konteksAktif(kini), HAD = 2, lebih = Math.max(0, kt.length - HAD), peribadi = barisPeribadi(), plJam = pose(ahliAktif(), 'sapa', 'pelekat-jam');
+  if (langitEl && plJam) {   // bulan/planet beralih dari belakang pelekat ke atas "PM" (CSS) dan pudar apabila ditatal
+    langitEl.classList.add('berpelekat');
+    const tatal = () => langitEl.classList.toggle('tatal', scrollY > 48);
+    addEventListener('scroll', tatal, {passive: true}); bersihSkrin.push(() => removeEventListener('scroll', tatal)); tatal();
+  }
   const widget = (kt.length || a > 1 || peribadi.length) ? h('section', {class: 'widget', 'aria-labelledby': 'w-tajuk'},
     h('h2', {id: 'w-tajuk'}, 'Untuk saat ini'),
     a > 1 ? h('a', {class: 'w-sambung', href: `#/yaasin/${a}`},
@@ -1593,8 +1600,8 @@ function skrinUtama(skrin) {
     h('section', {class: 'widget-jam' + (plJam ? ' ada-pelekat' : ''), 'aria-label': 'Masa, tarikh dan waktu solat'}, barisKeluarga(), h('div', {class: 'jam-badan'}, jam, tarikhEl, solatEl, plJam), waktuEl),
     h('a', {class: 'cari-rumah', href: '#/cari?fokus=1', html: ikon('cari') + '<span>Cari doa, zikir, amalan atau waktu solat</span>'}),
     bannerPasang(),
+    widgetKhat(),   // zikir/selawat hari ini terus di bawah carian; ikon aplikasi selepasnya (permintaan pemilik, 8 Dis 2026)
     h('nav', {class: 'grid-apl', 'aria-label': 'Aplikasi'}, GRID_APL.map(aplIkon)),
-    widgetKhat(),
     fotoKeluarga(),
     widget,
     h('p', {class: 'kaki-rumah'}, 'Usrati: Yaasin, Tahlil & Doa. Himpunan peribadi, bukan terbitan rasmi. ',
@@ -1633,20 +1640,21 @@ function widgetKhat() {
   lukis(); return el;
 }
 /* Jalur waktu solat hari itu di bawah peringatan: solat seterusnya ditonjolkan; selepas Isyak, waktu esok. Dalam Ramadan, Imsak menggantikan Syuruk.
-   Baris bawah (.jw-zon, merentang enam lajur) menyebut kawasan yang dirujuk, supaya mudah disemak. */
+   Baris bawah (.jw-zon, merentang enam lajur) menyebut kawasan yang dirujuk dan sumber waktu (SUMBER_RINGKAS), supaya mudah disemak. */
 function lukisJalurWaktu(el, s, kini, serlah) {
   const w = T.zon ? waktuHari(s ? s.t : kini) : null;
   el.hidden = !w; el.replaceChildren(); if (!w) return;
   const esok = s && bahagianZon(s.t).d !== bahagianZon(kini).d;
   const kunci = ['fajr', hijri(kini).m === 9 && w.t.imsak ? 'imsak' : 'syuruk', 'dhuhr', 'asr', 'maghrib', 'isha'];
   if (kunci[1] === 'imsak') kunci.unshift(kunci.splice(1, 1)[0]);
-  const kawasan = kawasanZon();
-  el.setAttribute('aria-label', `Waktu solat ${esok ? 'esok' : 'hari ini'} bagi ${kawasan}${w.sumber === 'anggaran' ? ', anggaran' : ''}. Buka skrin waktu solat`);
+  const kawasan = kawasanZon(), sumber = SUMBER_RINGKAS[w.sumber] || '';
+  el.setAttribute('aria-label', `Waktu solat ${esok ? 'esok' : 'hari ini'} bagi ${kawasan}. ${sumber}. Buka skrin waktu solat`);
   tambah(el, kunci.map(k => {
     const t = w.t[k], kelas = 'jw' + (k === (serlah || (s && s.k)) ? ' kini' : '') + (!esok && t && t <= kini ? ' lalu' : '');
     const [jm, ap] = t ? fmtWaktu(t).split(' ') : ['--:--', ''];
     return h('span', {class: kelas, 'aria-hidden': 'true'}, h('span', {class: 'jw-n'}, NAMA_SOLAT[k]), h('span', {class: 'jw-t'}, jm, ap ? h('small', null, ap) : null));
-  }), h('span', {class: 'jw-zon', 'aria-hidden': 'true'}, h('span', {class: 'jz-ik', html: ikon('lokasi')}), h('span', {class: 'jz-tx'}, kawasan)));
+  }), h('span', {class: 'jw-zon', 'aria-hidden': 'true'}, h('span', {class: 'jz-ik', html: ikon('lokasi')}),
+    h('span', {class: 'jz-b'}, h('span', {class: 'jz-tx'}, kawasan), sumber ? h('span', {class: 'jz-sumber'}, sumber) : null)));
 }
 
 /* ================================================================ Tasbih: pengira zikir dengan sasaran daripada doa dalam app */
