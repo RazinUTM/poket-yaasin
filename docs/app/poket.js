@@ -2,7 +2,7 @@
    Data: window.PY_DATA daripada docs/data/kandungan.js (dijana oleh tools/bina.py; JANGAN edit terus).
    Storan telefon: localStorage berawalan "poket-" (tetapan, bintang, doa-saya, majlis-saya, arwah, terakhir). */
 'use strict';
-const APP_VERSION='2026-12-05c';
+const APP_VERSION='2026-12-08a';
 const REPO = 'RazinUTM/poket-yaasin';   // butang "Lapor" membuka GitHub Issues repo ini
 const D = window.PY_DATA || {doa: [], ayat: {}, surah: {}, susunan: [], majlis: [], kalendar: [], nota: [], kat: {}, templat: {}, hijri: {}};
 
@@ -248,6 +248,13 @@ const TZ_MY = 'Asia/Kuala_Lumpur';
 const tzZon = (zon = T.zon) => (ZON.get(zon) || {}).tz || TZ_MY;           // zon masa tempatan zon waktu solat
 const zonLuar = (zon = T.zon) => !!(ZON.get(zon) || {}).negara;              // zon di luar Malaysia (bukan JAKIM)
 const labelZon = (zon = T.zon) => { const z = ZON.get(zon); return z && z.negara ? z.ringkas : zon; };   // "WLY01" atau "Kaherah"
+/* Kawasan yang dirujuk oleh waktu solat, untuk paparan ringkas (format sama dengan skrin Waktu Solat, nama Arab dibuang):
+   "Zon JHR02: Johor Bahru, Kota Tinggi, Mersing, Kulai" atau "Kaherah dan Giza, Mesir". */
+const kawasanZon = (zon = T.zon) => {
+  const z = ZON.get(zon); if (!z) return zon ? `Zon ${zon}` : '';
+  const d = z.daerah.replace(/\s*\([^)]*[؀-ۿ][^)]*\)/g, '').trim();
+  return z.negara ? `${d}, ${z.negara}` : `Zon ${z.kod}: ${d}`;
+};
 const FMT_TZ = new Map();
 function bahagianZon(dt, tz = tzZon()) {
   let f = FMT_TZ.get(tz);
@@ -1556,7 +1563,7 @@ function skrinUtama(skrin) {
     tarikhEl.replaceChildren(); tambah(tarikhEl, h('span', null, fmtTarikh(n)), h('span', {class: 'hj'}, fmtHijri(hijri(n))));
     const s = T.zon ? solatSeterusnya(n) : null;
     solatEl.replaceChildren(); tambah(solatEl, h('span', {class: 'js-ik', html: ikon('solat')}),
-      s ? h('span', {class: 'js-tx'}, h('b', null, `${NAMA_SOLAT[s.k]} ${fmtWaktu(s.t)}`), h('span', null, `lagi ${bakiMasa(s.t - n)}, ${zonLuar() ? '' : 'zon '}${labelZon()}${s.sumber === 'anggaran' ? ' (anggaran)' : ''}${bukanTzZon() ? `, ${namaWaktuZon().replace(/ \(.*\)$/, '')}` : ''}`))
+      s ? h('span', {class: 'js-tx'}, h('b', null, `${NAMA_SOLAT[s.k]} ${fmtWaktu(s.t)}`), h('span', null, `lagi ${bakiMasa(s.t - n)}${s.sumber === 'anggaran' ? ' (anggaran)' : ''}${bukanTzZon() ? `, ${namaWaktuZon().replace(/ \(.*\)$/, '')}` : ''}`))   // kawasan: baris bawah jalur waktu
         : h('span', {class: 'js-tx'}, h('b', null, 'Waktu solat'), h('span', null, 'Pilih zon untuk waktu dan peringatan')));
     lukisJalurWaktu(waktuEl, s, n);
     if (langitEl) langitEl.kemas(n);
@@ -1625,19 +1632,21 @@ function widgetKhat() {
   }
   lukis(); return el;
 }
-/* Jalur waktu solat hari itu di bawah peringatan: solat seterusnya ditonjolkan; selepas Isyak, waktu esok. Dalam Ramadan, Imsak menggantikan Syuruk. */
+/* Jalur waktu solat hari itu di bawah peringatan: solat seterusnya ditonjolkan; selepas Isyak, waktu esok. Dalam Ramadan, Imsak menggantikan Syuruk.
+   Baris bawah (.jw-zon, merentang enam lajur) menyebut kawasan yang dirujuk, supaya mudah disemak. */
 function lukisJalurWaktu(el, s, kini, serlah) {
   const w = T.zon ? waktuHari(s ? s.t : kini) : null;
   el.hidden = !w; el.replaceChildren(); if (!w) return;
   const esok = s && bahagianZon(s.t).d !== bahagianZon(kini).d;
   const kunci = ['fajr', hijri(kini).m === 9 && w.t.imsak ? 'imsak' : 'syuruk', 'dhuhr', 'asr', 'maghrib', 'isha'];
   if (kunci[1] === 'imsak') kunci.unshift(kunci.splice(1, 1)[0]);
-  el.setAttribute('aria-label', `Waktu solat ${esok ? 'esok' : 'hari ini'}, zon ${T.zon}${w.sumber === 'anggaran' ? ', anggaran' : ''}. Buka skrin waktu solat`);
+  const kawasan = kawasanZon();
+  el.setAttribute('aria-label', `Waktu solat ${esok ? 'esok' : 'hari ini'} bagi ${kawasan}${w.sumber === 'anggaran' ? ', anggaran' : ''}. Buka skrin waktu solat`);
   tambah(el, kunci.map(k => {
     const t = w.t[k], kelas = 'jw' + (k === (serlah || (s && s.k)) ? ' kini' : '') + (!esok && t && t <= kini ? ' lalu' : '');
     const [jm, ap] = t ? fmtWaktu(t).split(' ') : ['--:--', ''];
     return h('span', {class: kelas, 'aria-hidden': 'true'}, h('span', {class: 'jw-n'}, NAMA_SOLAT[k]), h('span', {class: 'jw-t'}, jm, ap ? h('small', null, ap) : null));
-  }));
+  }), h('span', {class: 'jw-zon', 'aria-hidden': 'true'}, h('span', {class: 'jz-ik', html: ikon('lokasi')}), h('span', {class: 'jz-tx'}, kawasan)));
 }
 
 /* ================================================================ Tasbih: pengira zikir dengan sasaran daripada doa dalam app */
@@ -2459,7 +2468,7 @@ function jawapanPantas(f, kini = new Date()) {
       const w = waktuHari(kini), s = solatSeterusnya(kini), k = solatK || (s && s.k), t = w && k && w.t[k];
       const jalur = h('div', {class: 'jam-waktu jw-kad'}); lukisJalurWaktu(jalur, null, kini, k);
       out.push(h('a', {class: 'kad jp', href: '#/solat'},
-        h('span', {class: 'jp-l'}, `Waktu solat hari ini, zon ${T.zon}${w && w.sumber === 'anggaran' ? ' (anggaran)' : ''}`),
+        h('span', {class: 'jp-l'}, `Waktu solat hari ini${w && w.sumber === 'anggaran' ? ' (anggaran)' : ''}`),   // kawasan: baris bawah jalur
         t ? h('b', {class: 'jp-besar'}, `${NAMA_SOLAT[k]} ${fmtWaktu(t)}`) : null,
         t && t > kini ? h('span', {class: 'jp-sub'}, `lagi ${bakiMasa(t - kini)}`) : t ? h('span', {class: 'jp-sub'}, 'sudah masuk') : null,
         jalur));

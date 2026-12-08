@@ -763,6 +763,10 @@ body[data-skrin="utama"] .roti,body[data-skrin="utama"] .kemaskini{bottom:calc(1
 .jam-waktu .jw.kini .jw-n{color:var(--atas-dinding)}
 .jam-waktu .jw.lalu{opacity:.55}
 @media (max-width:359px){.jam-waktu .jw-t small{display:none}}
+.jam-waktu .jw-zon{grid-column:1/-1;display:flex;align-items:flex-start;justify-content:center;gap:5px;margin:2px 8px 0;padding:6px 0 4px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;line-height:1.35;color:var(--atas-dinding);text-align:left}
+.jam-waktu .jz-ik{flex:none;display:grid;width:15px;height:18px;place-items:center}
+.jam-waktu .jz-ik svg{width:15px;height:15px;stroke-width:2}
+.jam-waktu .jz-tx{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 
 /* ------------------------------------------------ Carian pintar */
 .faham{margin:-4px 0 8px}
@@ -781,7 +785,8 @@ body[data-skrin="utama"] .roti,body[data-skrin="utama"] .kemaskini{bottom:calc(1
 .jp-senarai{margin:8px 0 10px;padding-left:18px}
 .jp-senarai li{margin:2px 0}
 .jw-kad{margin-top:10px;background:var(--hijau-lembut);color:var(--dakwat)}
-.jw-kad .jw-n,.jw-kad .jw-t small{color:var(--kabur)}
+.jw-kad .jw-n,.jw-kad .jw-t small,.jw-kad .jw-zon{color:var(--kabur)}
+.jw-kad .jw-zon{border-top-color:var(--garis)}
 .jw-kad .jw.kini{background:var(--muka);box-shadow:inset 0 0 0 1.5px var(--hijau)}
 .jw-kad .jw.kini .jw-n{color:var(--dakwat)}
 .laman-rasmi{margin:4px 0 14px}

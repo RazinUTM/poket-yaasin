@@ -30,6 +30,7 @@ const audioTiruan = ctx => ctx.route(/everyayah\.com|verses\.quran\.com|audio\.q
 
 /* API waktu solat tidak dapat dicapai dari persekitaran ujian: jawapan tiruan dengan waktu tetap (bentuk sama seperti api.waktusolat.app/v2). */
 const pad = n => String(n).padStart(2, '0');
+const ZON_WLY01 = 'Kuala Lumpur, Putrajaya';   // kandungan/zon-solat.yaml
 function bulanTiruan(zon, y, m) {
   const hari = new Date(Date.UTC(y, m, 0)).getUTCDate(), ts = (d, j, mn) => Math.floor(Date.UTC(y, m - 1, d, j - 8, mn) / 1000);
   const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC'});
@@ -136,7 +137,14 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
       const hjApp = await pg.evaluate(() => { const x = hijri(new Date()); return `${x.y}-${String(x.m).padStart(2, '0')}-${String(x.d).padStart(2, '0')}`; });
       semak(hjTiruan && hjApp === hjTiruan, `Tarikh Hijri diambil daripada takwim JAKIM (${hjApp})`);
       await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(250);
-      semak((await pg.textContent('.jam-solat')).includes('WLY01'), 'Utama: widget memaparkan solat seterusnya bagi zon');
+      const zonW = await pg.evaluate(() => ({pil: $('.jam-solat').textContent, zon: $('.jam-waktu .jw-zon') ? $('.jam-waktu .jw-zon').textContent : '', aria: $('.jam-waktu').getAttribute('aria-label')}));
+      semak(/lagi /.test(zonW.pil) && !/WLY01/.test(zonW.pil) && zonW.zon === 'Zon WLY01: ' + ZON_WLY01 && zonW.aria.includes(ZON_WLY01),
+        `Utama: solat seterusnya dalam pil; kawasan zon ditulis di bawah jalur waktu (${zonW.zon})`);
+      // zon dengan nama kawasan paling panjang (KTN01, 97 aksara): baris kawasan dibalut, tiada limpahan
+      const panjang = await pg.evaluate(async () => { const asal = T.zon; T.zon = 'KTN01'; simpanT(); lukisSemula(); await new Promise(r => setTimeout(r, 120));
+        const e = $('.jam-waktu .jw-zon .jz-tx'), r = {tx: e ? e.textContent : '', baris: e ? Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) : 0, penuh: e ? e.scrollHeight <= e.clientHeight + 1 : false, limpah: document.documentElement.scrollWidth > innerWidth};
+        T.zon = asal; simpanT(); lukisSemula(); return r; });
+      semak(panjang.tx.endsWith('Mukim Chiku') && panjang.baris <= 3 && panjang.penuh && !panjang.limpah, `Utama: nama kawasan panjang muat dalam ${panjang.baris} baris tanpa dipotong`);
       // peringatan: waktu tiruan 5 minit dari sekarang
       await pg.evaluate(() => {
         const n = new Date(), o = bulanSimpan('WLY01', n.getFullYear(), n.getMonth() + 1), t = Math.floor(Date.now() / 1000) + 300;
@@ -651,8 +659,9 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
     semak(hj.rejabMsr === '1 Rejab 1448H' && hj.rejabMy === '1 Rejab 1448H' && hj.syawal === '1 Syawal 1448H' && hj.ramadanMy === 9 && hj.puasaMsr === false && hj.puasaMy === true,
       `Mesir: permulaan bulan ikut Mesir (Rejab 10 Dis, Syawal 9 Mac 2027); Malaysia kekal (Rejab 11 Dis, 9 Mac masih Ramadan)`);
     await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(250);
-    const widget = await pg.evaluate(() => $('.jam-solat') ? $('.jam-solat').textContent : '');
-    semak(/Kaherah/.test(widget) && /waktu Mesir/.test(widget) && !/zon MSR/.test(widget), `Utama: widget menyebut Kaherah dan waktu Mesir (${widget.trim().slice(0, 70)})`);
+    const widget = await pg.evaluate(() => ({pil: $('.jam-solat') ? $('.jam-solat').textContent : '', zon: $('.jam-waktu .jw-zon') ? $('.jam-waktu .jw-zon').textContent : ''}));
+    semak(/waktu Mesir/.test(widget.pil) && widget.zon === 'Kaherah dan Giza, Mesir' && !/MSR|[\u0600-\u06FF]/.test(widget.pil + widget.zon),
+      `Utama: pil menyebut waktu Mesir; kawasan "${widget.zon}" di bawah jalur waktu`);
     // kalendar telefon
     await pg.evaluate(() => { location.hash = '#/solat'; }); await pg.waitForTimeout(250);
     const [muat] = await Promise.all([pg.waitForEvent('download'), pg.click('text=Tambah ke kalendar telefon')]);
@@ -740,7 +749,7 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
         for (const fasa of ['malam', 'fajar', 'siang', 'senja']) {
           const kotak = await pg.evaluate(fasa => {
             $('.langit').dataset.fasa = fasa;
-            const el = [...$$('.grid-apl .apl-l'), ...$$('.jam-tarikh span'), $('.jam .jj'), ...$$('.kh-nama b, .kh-makna')].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.top >= 0 && b.bottom <= innerHeight; });
+            const el = [...$$('.grid-apl .apl-l'), ...$$('.jam-tarikh span'), ...$$('.jam-waktu .jz-tx'), $('.jam .jj'), ...$$('.kh-nama b, .kh-makna')].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.top >= 0 && b.bottom <= innerHeight; });
             const r = el.map(e => { const b = e.getBoundingClientRect(); return {x: b.x, y: b.y, w: b.width, h: b.height, had: e.matches('.jj') ? 3 : 4.5, n: e.textContent.trim().slice(0, 14), warna: getComputedStyle(e).color}; });
             el.forEach(e => { e.style.visibility = 'hidden'; });
             return r;
