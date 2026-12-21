@@ -2,7 +2,7 @@
    Data: window.PY_DATA daripada docs/data/kandungan.js (dijana oleh tools/bina.py; JANGAN edit terus).
    Storan telefon: localStorage berawalan "poket-" (tetapan, bintang, doa-saya, majlis-saya, arwah, terakhir). */
 'use strict';
-const APP_VERSION='2026-12-21a';
+const APP_VERSION='2026-12-21b';
 const REPO = 'RazinUTM/poket-yaasin';   // butang "Lapor" membuka GitHub Issues repo ini
 const D = window.PY_DATA || {doa: [], ayat: {}, surah: {}, susunan: [], majlis: [], kalendar: [], nota: [], kat: {}, templat: {}, hijri: {}};
 
@@ -73,6 +73,7 @@ const IK = {
   hurufB: '<path d="M3.5 18 8 6h1l4.5 12M5.1 14h6.8"/><path d="M15.5 12.5h5M18 10v5"/>',
   solat: '<path d="M3.5 20.5h17"/><path d="M6.4 20.5v-5.8a5.6 5.6 0 0 1 11.2 0v5.8"/><path d="M10.3 20.5v-2.6a1.7 1.7 0 0 1 3.4 0v2.6"/><path d="M12 9.1V7.3"/><path d="M12.9 3.2a2.1 2.1 0 1 0 1 3.6 1.7 1.7 0 0 1-1-3.6z"/>',
   tasbih: '<circle cx="12" cy="13.6" r="7.2"/><path d="M12 6.4V3.6M10.2 3.6h3.6"/><rect x="8.4" y="11.6" width="7.2" height="3.8" rx=".9"/><path d="M10.6 11.6v3.8M13.4 11.6v3.8"/>',
+  bulan: '<path d="M19.6 14.6A8 8 0 1 1 9.4 4.4a6.4 6.4 0 0 0 10.2 10.2z"/>',
   pagipetang: '<path d="M3 18.5h18M7.5 21.5h9"/><path d="M6.6 18.5a5.4 5.4 0 0 1 10.8 0"/><path d="M12 5v2.6M5.4 8.4l1.8 1.8M18.6 8.4l-1.8 1.8M2.9 13.9h2.3M18.8 13.9h2.3"/>',
   rujukan: '<path d="M4.5 4.5h3.8v15H4.5zM8.3 4.5h3.8v15H8.3z"/><path d="m13.5 6.2 3.7-1 3.9 14.5-3.7 1z"/><path d="M4.5 8.2h7.6M4.5 15.8h7.6"/>',
   lokasi: '<path d="M12 21s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/>',
@@ -101,7 +102,7 @@ const SIMPAN = {
   buang(k) { try { localStorage.removeItem('poket-' + k); } catch (e) {} },
 };
 const T = Object.assign({tema: 'auto', gaya: 'asal', skala: 1, rumi: true, frasa: true, makna: true, perkata: false, qari: 'Alafasy_128kbps', hijri: 0, ikut: true,
-  zon: '', peringatan: true, minitAwal: 10, bunyi: false, nyala: false}, SIMPAN.baca('tetapan', {}));
+  zon: '', peringatan: true, minitAwal: 10, bunyi: false, nyala: false, amalanIngat: true, tidur: '22:00', amalan: {}}, SIMPAN.baca('tetapan', {}));
 const simpanT = () => SIMPAN.tulis('tetapan', T);
 /* TEMA:MULA (dijana oleh tools/tema.py daripada kandungan/tema.yaml; jangan edit di sini) */
 const TEMA = [{"id":"asal","nama":"Asal","ket":"Hijau dan kertas, seperti biasa","k":"warna"},{"id":"sinematik","nama":"Sinematik","ket":"Langit ikut waktu solat","k":"pemandangan","pd":"langit"},{"id":"lazuardi","nama":"Lazuardi","ket":"Biru dan emas mushaf klasik","k":"warna"},{"id":"kertas-lama","nama":"Kertas Lama","ket":"Warna mushaf lama","k":"warna"},{"id":"zaitun","nama":"Zaitun","ket":"Hijau zaitun yang tenang","k":"warna"},{"id":"mawar","nama":"Mawar","ket":"Ungu mawar yang lembut","k":"warna"},{"id":"kontras","nama":"Kontras Tinggi","ket":"Paling jelas untuk mata","k":"warna"},{"id":"angkasa","nama":"Angkasa","ket":"Bintang, nebula dan planet","k":"pemandangan","pd":"angkasa"},{"id":"pantai","nama":"Pantai","ket":"Laut, pasir dan pokok kelapa","k":"pemandangan","pd":"pantai"},{"id":"air-terjun","nama":"Air Terjun","ket":"Air jatuh dan kabus","k":"pemandangan","pd":"air-terjun"},{"id":"hutan","nama":"Hutan","ket":"Daun pakis dan kelip-kelip","k":"pemandangan","pd":"hutan"},{"id":"sawah","nama":"Sawah","ket":"Bendang padi kampung","k":"pemandangan","pd":"sawah"},{"id":"gunung","nama":"Gunung","ket":"Banjaran dan kabus","k":"pemandangan","pd":"gunung"},{"id":"padang-pasir","nama":"Padang Pasir","ket":"Bukit pasir dan bintang","k":"pemandangan","pd":"gurun"}];
@@ -770,6 +771,7 @@ function skrinSolat(skrin) {
         'Notification' in window && Notification.permission === 'granted' ? h('p', {class: 'kecil'}, 'Notifikasi telefon dibenarkan. Ia dihantar ketika app dibuka atau baru ditutup.') : null,
         h('button', {class: 'btn penuh utama', type: 'button', html: ikon('kalendar') + ' Tambah ke kalendar telefon', onclick: () => muatTurunKalendar(30)}),
         h('p', {class: 'kecil'}, 'Waktu fardu 30 hari dimuat turun sebagai fail kalendar (.ics), supaya kalendar telefon memberi peringatan walaupun app ditutup. Kalendar iPhone mengekalkan penggera dalam fail; sesetengah kalendar Android (contohnya Google Calendar) memakai tetapan peringatan lalai, jadi semak selepas menambah. Ulang setiap bulan.'))),
+    h('a', {class: 'nota-k am-pautan-k', href: '#/amalan'}, h('b', null, 'Amalan harian'), h('span', null, 'Peringatan lembut selepas Subuh, selepas Asar dan sebelum tidur: zikir, Al-Mulk, Al-Kahfi pada hari Jumaat dan lain-lain')),
     h('h2', {class: 'sek'}, z.negara ? 'Bandar' : 'Zon'),
     h('div', {class: 'kad'}, h('p', {class: 'kecil'}, z.negara ? `${z.daerah}, ${z.negara}` : `${z.kod}: ${z.daerah}`), pilihZon(() => { lukis(); segarWaktu(); })),
     jadualBulan());
@@ -1353,6 +1355,7 @@ function hala(opt) {
     else if (p[0] === 'nota') { skrinSenaraiNota(skrin); tab = ''; }
     else if (p[0] === 'tazkirah' && p[1]) { skrinTazkirah(skrin, p[1]); tab = ''; }
     else if (p[0] === 'tazkirah') { skrinSenaraiTazkirah(skrin); tab = ''; }
+    else if (p[0] === 'amalan') { skrinAmalan(skrin, q); tab = ''; }
     else if (p[0] === 'tetapan') { skrinTetapan(skrin, q); tab = ''; }
     else if (p[0] === 'solat') { skrinSolat(skrin); tab = ''; }
     else if (p[0] === 'tasbih') { skrinTasbih(skrin, q); tab = ''; }
@@ -1561,6 +1564,7 @@ function skrinUtama(skrin) {
   const kini = new Date(), terakhir = SIMPAN.baca('terakhir', {}), a = +terakhir.yaasin || 0;
   const jam = h('div', {class: 'jam'}), tarikhEl = h('div', {class: 'jam-tarikh'}), solatEl = h('a', {class: 'jam-solat', href: '#/solat'});
   const waktuEl = h('a', {class: 'jam-waktu', href: '#/solat', hidden: true});
+  const amalanEl = h('a', {class: 'jam-amalan', href: '#/amalan', hidden: true});
   function kemas() {
     const n = new Date(), j = n.getHours();
     jam.replaceChildren(); tambah(jam, h('span', {class: 'jj'}, `${(j % 12) || 12}:${pad(n.getMinutes())}`), h('span', {class: 'ampm'}, j < 12 ? 'AM' : 'PM'));
@@ -1570,6 +1574,7 @@ function skrinUtama(skrin) {
       s ? h('span', {class: 'js-tx'}, h('b', null, `${NAMA_SOLAT[s.k]} ${fmtWaktu(s.t)}`), h('span', null, `lagi ${bakiMasa(s.t - n)}${s.sumber === 'anggaran' ? ' (anggaran)' : ''}${bukanTzZon() ? `, ${namaWaktuZon().replace(/ \(.*\)$/, '')}` : ''}`))   // kawasan: baris bawah jalur waktu
         : h('span', {class: 'js-tx'}, h('b', null, 'Waktu solat'), h('span', null, 'Pilih zon untuk waktu dan peringatan')));
     lukisJalurWaktu(waktuEl, s, n);
+    lukisBarisAmalan(amalanEl, n);
     if (langitEl) langitEl.kemas(n);
   }
   kemas();
@@ -1599,7 +1604,7 @@ function skrinUtama(skrin) {
     lebih ? h('button', {class: 'w-lagi', type: 'button', onclick: e => { $$('.w-kt[hidden]').forEach(x => { x.hidden = false; }); e.currentTarget.remove(); }}, `Tunjuk ${lebih} lagi`) : null) : null;
 
   tambah(skrin, h('div', {class: 'rumah'}, langitEl,
-    h('section', {class: 'widget-jam' + (plJam ? ' ada-pelekat' : ''), 'aria-label': 'Masa, tarikh dan waktu solat'}, barisKeluarga(), h('div', {class: 'jam-badan'}, jam, tarikhEl, solatEl, plJam), waktuEl),
+    h('section', {class: 'widget-jam' + (plJam ? ' ada-pelekat' : ''), 'aria-label': 'Masa, tarikh dan waktu solat'}, barisKeluarga(), h('div', {class: 'jam-badan'}, jam, tarikhEl, solatEl, plJam), waktuEl, amalanEl),
     h('a', {class: 'cari-rumah', href: '#/cari?fokus=1', html: ikon('cari') + '<span>Cari doa, zikir, amalan atau waktu solat</span>'}),
     bannerPasang(),
     widgetKhat(),   // zikir/selawat hari ini terus di bawah carian; ikon aplikasi selepasnya (permintaan pemilik, 8 Dis 2026)
@@ -1717,6 +1722,270 @@ function skrinTazkirah(skrin, id) {
       h('button', {class: 'btn utama', type: 'button', html: ikon('kongsi') + ' Kongsi', onclick: () => kongsiTazkirah(t)}),
       lain !== t ? h('a', {class: 'btn', href: '#/tazkirah/' + lain.id}, 'Tazkirah lain') : null),
     notaTazkirah()));
+}
+/* ================================================================ Amalan harian (kandungan/amalan.yaml → D.amalan)
+   Peringatan lembut pada waktu tertentu (permintaan pemilik, 21 Dis 2026): zikir pagi dan 10 ayat Al-Kahfi selepas Subuh, zikir
+   petang selepas Asar, Al-Mulk dan bacaan sebelum tidur selepas Isyak, Yaasin malam Jumaat, Al-Kahfi dan selawat hari Jumaat.
+   Tempoh dikira daripada waktu solat zon (JAKIM, kaedah Mesir atau anggaran; tanpa zon: anggaran Kuala Lumpur). "Sudah" direkod
+   dalam diari ahli aktif pada tarikh dan jam telefon ketika ditanda (hari[iso].am = {id: [minit]}); satu amalan selesai dalam satu
+   tempoh jika ada tanda di antara mula dan akhir tempoh itu. Teks surah tidak dimuatkan (Akta 326): pautan ke Smart Quran.
+   Tajuk gabungan (Pagi Jumaat, Sebelum tidur malam Jumaat) memakai id waktu pagi, petang, malam, malam-jumaat, jumaat, petang-jumaat. */
+const AM = D.amalan || {waktu: [], senarai: []};
+const AM_PETA = new Map(AM.senarai.map(a => [a.id, a]));
+const AM_SOLAT = ['fajr', 'syuruk', 'dhuhr', 'asr', 'maghrib', 'isha'];
+const AM_TANPA_ZON = 'WLY01';   // tanpa zon: anggaran Kuala Lumpur (ditanda "anggaran")
+const AM_STATUS = {sahih: ['Hadis sahih', 'b-sahih'], hasan: ['Hadis hasan', 'b-hasan'], daif: ["Hadis da'if", 'b-dhaif'], umum: ['Dalil umum', 'b-ulama']};
+const PILIH_TIDUR = ['20:30', '21:00', '21:30', '22:00', '22:30', '23:00', '23:30', '00:00', '00:30', '01:00'];
+const isoCampur = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+const hariIso = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
+const labelJam = v => { const [j, mn] = v.split(':').map(Number); return `${(j % 12) || 12}:${pad(mn)} ${j < 12 ? 'AM' : 'PM'}`; };
+const jamTelefon = t => labelJam(`${pad(t.getHours())}:${pad(t.getMinutes())}`);   // masa tanda "sudah" (jam telefon)
+function masaZon(iso, j, mn) {   // Date bagi jam dinding j:mn pada tarikh iso dalam zon masa zon waktu solat
+  const [y, m, d] = iso.split('-').map(Number), teka = Date.UTC(y, m - 1, d, j, mn), b = bahagianZon(new Date(teka));
+  return new Date(teka - (Date.UTC(b.y, b.m - 1, b.d, b.j, b.mn) - teka));
+}
+function waktuAmalan(iso) {   // waktu solat bagi tarikh zon iso: {sumber, t}; tanpa data: anggaran kiraan
+  const [y, m, d] = iso.split('-').map(Number), z = ZON.get(T.zon);
+  const w = z ? waktuHari(new Date(Date.UTC(y, m - 1, d, 12))) : null;   // 12:00 UTC = tarikh yang sama di Malaysia dan Mesir
+  if (w && AM_SOLAT.every(k => w.t[k])) return w;
+  const zz = z || ZON.get(AM_TANPA_ZON);
+  return zz ? {sumber: 'anggaran', tanpaZon: !z, t: kiraWaktu({y, m, d}, zz.lat, zz.lon, zz.kaedah === 'esa' ? 'esa' : 'jakim')} : null;
+}
+function tempohAmalan(w, iso) {   // tempoh waktu w yang bermula pada tarikh zon iso: {w, iso, mula, akhir, sumber, t} atau null
+  if (w.hari != null && hariIso(iso) !== w.hari) return null;
+  const a = waktuAmalan(iso), b = w.esok ? waktuAmalan(isoCampur(iso, 1)) : a;
+  if (!a || !b || !a.t[w.dari] || !b.t[w.hingga]) return null;
+  return {w, iso, mula: a.t[w.dari], akhir: b.t[w.hingga], sumber: a.sumber, tanpaZon: !!a.tanpaZon, t: a.t};
+}
+function tempohAktif(kini = new Date()) {
+  const hari = isoZon(kini), out = [];
+  for (const iso of [isoCampur(hari, -1), hari]) for (const w of AM.waktu) { const p = tempohAmalan(w, iso); if (p && p.mula <= kini && kini < p.akhir) out.push(p); }
+  return out.sort((x, y) => (y.w.hari != null) - (x.w.hari != null));   // waktu khusus (Jumaat) dahulu
+}
+function tempohBerikut(w, kini = new Date()) {   // tempoh w yang sedang berjalan, atau yang seterusnya (hingga 8 hari)
+  const hari = isoZon(kini);
+  for (let i = -1; i <= 8; i++) { const p = tempohAmalan(w, isoCampur(hari, i)); if (p && kini < p.akhir) return p; }
+  return null;
+}
+const amalanDipilih = a => { const x = objek_(T.amalan) ? T.amalan[a.id] : undefined; return typeof x === 'boolean' ? x : a.lalai !== false; };
+const amalanBagi = (p, semua) => AM.senarai.filter(a => a.waktu === p.w.id && (semua || amalanDipilih(a)));
+function tandaDalam(id, p) {   // tanda "sudah" bagi amalan id dalam tempoh p: {iso, m, t} atau null (diari ahli aktif, jam telefon)
+  const dh = diari().hari;
+  for (const t0 = tarikhIso(isoTarikh(p.mula)); t0 < p.akhir; t0.setDate(t0.getDate() + 1)) {
+    const iso = isoTarikh(t0);
+    for (const m of ((dh[iso] || {}).am || {})[id] || []) { const t = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate(), 0, m); if (t >= p.mula && t < p.akhir) return {iso, m, t}; }
+  }
+  return null;
+}
+function selesaiAmalan(a, p) {   // termasuk amalan yang merangkuminya (cth. Al-Kahfi penuh pada hari Jumaat merangkumi 10 ayat awal dan akhir)
+  const x = tandaDalam(a.id, p); if (x) return x;
+  for (const b of AM.senarai) if ((b.rangkum || []).includes(a.id)) { const y = tandaDalam(b.id, p); if (y) return Object.assign({oleh: b}, y); }
+  return null;
+}
+function tandaAmalan(a, p, sudah) {   // sudah: tanda pada jam ini; tidak: buang tanda dalam tempoh p. false jika storan gagal
+  if (sudah) {
+    const n = new Date(), iso = isoTarikh(n), r = rekodHari(iso), lama = (r.am || {})[a.id] || [];
+    r.am = Object.assign({}, r.am, {[a.id]: [...new Set([...lama, n.getHours() * 60 + n.getMinutes()])].sort((x, y) => x - y)});
+    return kemasHari(iso);
+  }
+  const x = tandaDalam(a.id, p); if (!x) return true;
+  const r = diari().hari[x.iso]; r.am[a.id] = r.am[a.id].filter(m => m !== x.m); if (!r.am[a.id].length) delete r.am[a.id];
+  return kemasHari(x.iso);
+}
+function tajukTempoh(ids) {
+  if (ids.has('malam-jumaat')) return ids.has('malam') ? 'Sebelum tidur, malam Jumaat' : 'Malam Jumaat';
+  if (ids.has('jumaat') || ids.has('petang-jumaat')) return ids.has('pagi') ? 'Pagi Jumaat' : ids.has('petang') || ids.has('petang-jumaat') ? 'Petang Jumaat' : 'Hari Jumaat';
+  const w = AM.waktu.find(x => ids.has(x.id)); return w ? w.nama : 'Amalan harian';
+}
+function ringkasAmalan(kini = new Date(), abaiSelesai) {   // amalan dipilih dalam semua tempoh yang aktif pada masa kini
+  const aktif = tempohAktif(kini), semua = aktif.flatMap(p => amalanBagi(p).map(a => ({a, p})));
+  const belum = abaiSelesai ? semua : semua.filter(x => !selesaiAmalan(x.a, x.p));
+  return {tajuk: tajukTempoh(new Set(aktif.map(p => p.w.id))), aktif, semua, belum: belum.map(x => x.a)};
+}
+function senaraiPendek(xs, had = 2) {   // "Al-Mulk, Ayat al-Kursi dan 4 lagi"
+  const n = xs.map(a => a.pendek);
+  if (n.length <= had + 1) return n.length > 1 ? `${n.slice(0, -1).join(', ')} dan ${n[n.length - 1]}` : n[0] || '';
+  return `${n.slice(0, had).join(', ')} dan ${n.length - had} lagi`;
+}
+function masaIngat(p) {   // masa peringatan bagi tempoh p (Date) atau null
+  const g = p.w.ingat; if (!g) return null;
+  let t;
+  if (g === 'tidur') {   // waktu tidur pilihan (PM = tarikh tempoh bermula, AM = esoknya), sekurang-kurangnya 15 minit selepas mula (Isyak)
+    const [j, mn] = (PILIH_TIDUR.includes(T.tidur) ? T.tidur : '22:00').split(':').map(Number), min = new Date(p.mula.getTime() + 15 * 60000);
+    t = masaZon(j < 12 ? isoCampur(p.iso, 1) : p.iso, j, mn); if (t < min) t = min;
+  } else t = p.t[g[0]] ? new Date(p.t[g[0]].getTime() + g[1] * 60000) : null;
+  return t && t >= p.mula && t < p.akhir ? t : null;
+}
+/* Baris Amalan dalam widget jam skrin Utama (dikemas kini setiap minit bersama jam) */
+function lukisBarisAmalan(el, kini = new Date()) {
+  el.replaceChildren(); el.hidden = !AM.senarai.length; if (el.hidden) return;
+  const r = ringkasAmalan(kini), w = waktuAmalan(isoZon(kini)), malam = !!w && (kini >= w.t.maghrib || kini < w.t.fajr);
+  let b, s, selesai = false;
+  if (r.semua.length) { b = r.tajuk; selesai = !r.belum.length; s = selesai ? 'Semua sudah dibaca. Alhamdulillah.' : senaraiPendek(r.belum); }
+  else {
+    const n = AM.waktu.map(x => tempohBerikut(x, kini)).filter(p => p && p.mula > kini && amalanBagi(p).length).sort((x, y) => x.mula - y.mula)[0];
+    b = n ? `Selepas ${NAMA_SOLAT[n.w.dari]}, ${fmtWaktu(n.mula)}${n.sumber === 'anggaran' ? ' (anggaran)' : ''}` : 'Amalan harian';
+    s = n ? `${n.w.nama}: ${senaraiPendek(amalanBagi(n))}` : 'Pilih amalan untuk diingatkan';
+  }
+  el.classList.toggle('selesai', selesai);
+  el.setAttribute('aria-label', `Amalan harian. ${b}. ${s}`);
+  tambah(el, h('span', {class: 'ja-ik', 'aria-hidden': 'true', html: ikon(selesai ? 'semak' : malam ? 'bulan' : 'pagipetang')}),
+    h('span', {class: 'ja-tx'}, h('b', null, b), h('span', null, s)), h('span', {class: 'ja-anak', 'aria-hidden': 'true', html: ikon('kanan')}));
+}
+/* Peringatan lembut: sekali bagi setiap tempoh yang ada masa ingat, dalam 30 minit selepas masa itu, hanya jika masih ada amalan
+   dipilih yang belum ditanda dalam tempoh yang aktif. App di skrin: kad kecil; di latar: notifikasi senyap. Tiada bunyi. */
+let dahAmalan = null;
+function semakAmalan(kini = new Date()) {
+  if (!T.amalanIngat || !ZON.has(T.zon) || !AM.waktu.length) return;
+  const dah = dahAmalan || SIMPAN.baca('amalan-dah', {}), hari = isoZon(kini), had = isoCampur(hari, -2), simpan = {};
+  for (const [k, v] of Object.entries(objek_(dah) ? dah : {})) if (k >= had) simpan[k] = v;
+  for (const iso of [isoCampur(hari, -1), hari]) for (const w of AM.waktu) {
+    if (!w.ingat) continue;
+    const p = tempohAmalan(w, iso), t = p && masaIngat(p), id = `${iso}:${w.id}`;
+    if (!t || simpan[id] || kini < t || kini - t > 30 * 60000) continue;
+    simpan[id] = 1;
+    const r = ringkasAmalan(kini); if (r.belum.length) beritahuAmalan(r.tajuk, `${senaraiPendek(r.belum, 3)}.`);
+  }
+  dahAmalan = simpan; SIMPAN.tulis('amalan-dah', simpan);
+}
+async function beritahuAmalan(tajuk, isi) {
+  if (document.visibilityState === 'visible') { if (!String(hashKini).startsWith('#/amalan')) bannerAmalan(tajuk, isi); return; }   // senarai sudah di skrin: tiada kad
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
+    const opt = {body: isi + ' Sentuh untuk buka senarai.', icon: 'img/icon-192.png', badge: 'img/icon-192.png', tag: 'poket-amalan', silent: true, data: {url: '#/amalan'}};
+    if (reg) await reg.showNotification(tajuk, opt); else new Notification(tajuk, opt);
+  } catch (e) {}
+}
+function bannerAmalan(tajuk, isi) {
+  let b = $('#banner-amalan');
+  if (!b) { b = h('div', {id: 'banner-amalan', class: 'banner-amalan', role: 'status'}); document.body.append(b); }
+  b.replaceChildren(); tambah(b,
+    h('a', {href: '#/amalan', class: 'bs-teks', onclick: () => b.remove()}, h('b', null, tajuk), h('span', null, isi)),
+    h('button', {class: 'ib', type: 'button', 'aria-label': 'Tutup peringatan amalan', html: ikon('tutup'), onclick: () => b.remove()}));
+  clearTimeout(bannerAmalan.t); bannerAmalan.t = setTimeout(() => b.remove(), 10 * 60000);
+}
+/* Fail kalendar (.ics): 30 hari peringatan amalan yang dipilih, pada masa ingat setiap tempoh (penggera kalendar telefon). */
+const escIcs = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+async function muatTurunAmalan(hari = 30) {
+  if (!ZON.has(T.zon)) return roti('Pilih zon waktu solat dahulu, supaya waktu amalan tepat.');
+  const mula = new Date(), h0 = isoZon(mula), bulan = new Map();
+  for (let i = 0; i <= hari; i++) { const [y, m] = isoCampur(h0, i).split('-').map(Number); bulan.set(`${y}-${m}`, [y, m]); }
+  if (!zonLuar()) for (const [y, m] of bulan.values()) if (!bulanSimpan(T.zon, y, m)) { try { await ambilBulan(T.zon, y, m); } catch (e) {} }
+  const utc = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z'), stamp = utc(new Date());
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Usrati//Amalan Harian//MS', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Amalan harian (Usrati)'];
+  let n = 0, anggaran = 0;
+  for (let i = 0; i < hari; i++) {
+    const iso = isoCampur(h0, i);
+    for (const w of AM.waktu) {
+      if (!w.ingat) continue;
+      const p = tempohAmalan(w, iso), t = p && masaIngat(p); if (!t || t < mula) continue;
+      const r = ringkasAmalan(new Date(t.getTime() + 1000), true); if (!r.belum.length) continue;
+      if (p.sumber === 'anggaran') anggaran++;
+      L.push('BEGIN:VEVENT', `UID:amalan-${iso}-${w.id}@poket-yaasin`, `DTSTAMP:${stamp}`, `DTSTART:${utc(t)}`, 'DURATION:PT15M',
+        `SUMMARY:${escIcs(`${r.tajuk}: ${senaraiPendek(r.belum)}`)}`,
+        `DESCRIPTION:${escIcs(`${r.belum.map(a => a.tajuk).join('; ')}.${p.sumber === 'anggaran' ? ' Waktu anggaran.' : ''} Senarai dan dalil: ${URL_ASAS()}#/amalan`)}`,
+        'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escIcs(r.tajuk)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+      n++;
+    }
+  }
+  L.push('END:VCALENDAR');
+  if (!n) return roti('Tiada amalan dipilih untuk diingatkan.');
+  const blob = new Blob([L.map(lipatIcs).join('\r\n') + '\r\n'], {type: 'text/calendar;charset=utf-8'});
+  const a = h('a', {href: URL.createObjectURL(blob), download: `amalan-harian-${h0}.ics`});
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  roti(`${n} peringatan amalan dimuat turun${anggaran ? ' (sebahagian waktu anggaran)' : ''}. Buka fail itu untuk tambah ke kalendar.`);
+}
+/* Skrin #/amalan: tempoh yang aktif dahulu (bertanda Sekarang), kemudian ikut masa mula. ?a={id} menyerlahkan satu amalan. */
+function butangBacaAmalan([j, v, label]) {
+  if (j === 'doa') { const d = cariDoa(v); return d ? h('a', {class: 'btn kecil', href: '#/doa/' + v}, label || d.tj) : null; }
+  if (j === 'nota') { const n = NOTA.get(v); return n ? h('a', {class: 'btn kecil', href: '#/nota/' + v}, label || 'Nota: ' + n.tajuk) : null; }
+  if (j === 'laluan') return h('a', {class: 'btn kecil', href: v}, label);
+  if (j !== 'hafalan') return null;
+  const x = cariHafalan(v); if (!x) return null;
+  return audioHafal(x) ? h('a', {class: 'btn kecil', href: '#/hafalan/' + v, html: ikon('dengar') + ' Dengar dalam Hafalan'})
+    : frag(h('a', {class: 'btn kecil', href: SMART_QURAN, target: '_blank', rel: 'noopener'}, 'Baca dalam Smart Quran'), h('a', {class: 'btn kecil', href: '#/hafalan/' + v}, 'Rekod hafalan'));
+}
+function hariLabel(t, kini) {
+  const a = isoZon(t), b = isoZon(kini);
+  return a === b ? 'hari ini' : a === isoCampur(b, 1) ? 'esok' : a === isoCampur(b, -1) ? 'semalam' : HARI[hariIso(a)];
+}
+function masaTempoh(p, kini) {
+  const a = hariLabel(p.mula, kini), b = hariLabel(p.akhir, kini);
+  const julat = a === b ? `${fmtWaktu(p.mula)} hingga ${fmtWaktu(p.akhir)}, ${a}` : `${fmtWaktu(p.mula)} ${a} hingga ${fmtWaktu(p.akhir)} ${b}`;
+  return `${julat} (${NAMA_SOLAT[p.w.dari]} hingga ${NAMA_SOLAT[p.w.hingga]}${p.sumber === 'anggaran' ? ', anggaran' : ''})`;
+}
+function skrinAmalan(skrin, q) {
+  bar({tajuk: 'Amalan harian', kembali: '#/'});
+  const bn = $('#banner-amalan'); if (bn) bn.remove();   // senarai sudah di skrin: kad peringatan tidak perlu lagi
+  const sorot = q && q.get('a'), isi = h('div', {class: 'am-skrin'}), pl = pose(ahliAktif(), 'ingat', 'pelekat-nota');
+  let kunci = '';
+  const keadaan = kini => tempohAktif(kini).map(p => p.w.id + p.iso).join() + '|' + isoZon(kini) + '|' + ((waktuAmalan(isoZon(kini)) || {}).sumber || '');
+  function tukarSudah(a, p, sudah) {
+    if (!tandaAmalan(a, p, sudah)) return;
+    if (sudah) { const r = ringkasAmalan(), siap = r.semua.length && !r.belum.length; roti(siap ? `${r.tajuk}: semua sudah dibaca. Alhamdulillah.` : 'Alhamdulillah. Direkod dalam Diari.', siap ? 'syabas' : undefined); }
+    lukis();
+  }
+  function kadAmalan(a, p, aktif) {
+    const s = aktif ? selesaiAmalan(a, p) : null, pilih = amalanDipilih(a), [lbl, kls] = AM_STATUS[a.status] || AM_STATUS.umum;
+    const awas = a.catatan && (a.status === 'daif' || a.status === 'umum');   // catatan darjat dipaparkan terus, bukan dalam lipatan
+    return h('article', {class: 'am-kad' + (s ? ' sudah' : '') + (pilih ? '' : ' tak-dipilih') + (sorot === a.id ? ' sorot' : ''), id: 'am-' + a.id},
+      h('div', {class: 'am-atas'}, h('h3', null, a.tajuk), h('span', {class: 'lencana ' + kls}, lbl)),
+      h('p', {class: 'am-ringkas'}, a.ringkas),
+      awas ? h('p', {class: 'am-awas ' + a.status}, a.catatan) : null,
+      h('div', {class: 'am-pautan'}, a.baca.map(butangBacaAmalan)),
+      aktif ? (s && s.oleh ? h('p', {class: 'am-oleh'}, `Sudah, bersama ${s.oleh.pendek} (${jamTelefon(s.t)}).`)
+        : h('button', {class: 'btn penuh am-sudah', type: 'button', 'aria-pressed': String(!!s), html: ikon('semak') + (s ? ` Sudah dibaca, ${jamTelefon(s.t)}` : ' Tanda sudah dibaca'), onclick: () => tukarSudah(a, p, !s)})) : null,
+      h('details', {class: 'det am-dalil'}, h('summary', null, a.catatan && !awas ? 'Dalil dan catatan' : 'Dalil'),
+        a.catatan && !awas ? h('p', {class: 'am-catatan'}, a.catatan) : null,
+        h('ul', {class: 'rujuk'}, a.ruj.map(r => h('li', null, r.u ? h('a', {href: r.u, target: '_blank', rel: 'noopener'}, r.t) : r.t, r.p ? `. ${r.p}.` : '')))),
+      h('label', {class: 'am-ingat'}, h('input', {type: 'checkbox', checked: pilih, onchange: e => {
+        T.amalan = Object.assign({}, objek_(T.amalan) ? T.amalan : {}, {[a.id]: e.target.checked}); simpanT(); lukis();
+      }}), h('span', null, 'Ingatkan saya')));
+  }
+  function lukis() {
+    const kini = new Date(), aktif = tempohAktif(kini), ids = new Set(aktif.map(p => p.w.id)), w0 = waktuAmalan(isoZon(kini)), z = ZON.get(T.zon);
+    kunci = keadaan(kini);
+    const kump = AM.waktu.map(w => ({w, p: aktif.find(p => p.w.id === w.id) || tempohBerikut(w, kini)})).filter(x => x.p)
+      .sort((x, y) => (ids.has(y.w.id) - ids.has(x.w.id)) || (x.p.mula - y.p.mula));
+    const izin = 'Notification' in window ? Notification.permission : 'tiada';
+    isi.replaceChildren(); tambah(isi,
+      h('div', {class: 'nota-atas' + (pl ? ' ada-pelekat' : '')}, h('div', null,
+        h('p', {class: 'kecil pengenalan'}, 'Peringatan lembut untuk zikir dan bacaan yang disarankan pada waktu tertentu, dengan dalil dan pandangan mufti. Tanda sudah dibaca; rekodnya masuk ke Diari.'),
+        h('p', {class: 'kecil'}, z ? `Waktu ikut waktu solat ${z.negara ? labelZon() : 'zon ' + z.kod} (${SUMBER_WAKTU[w0 ? w0.sumber : 'anggaran']}).` : 'Belum pilih zon: waktu di bawah ialah anggaran bagi Kuala Lumpur. ',
+          z ? null : h('a', {href: '#/solat'}, 'Pilih zon waktu solat'), z ? null : '.')), pl),
+      kump.map(({w, p}) => {
+        const ak = ids.has(w.id), t = ak || p.mula - kini < 864e5 ? masaIngat(p) : null;
+        return h('section', {class: 'am-sek' + (ak ? ' aktif' : ''), 'aria-labelledby': 'amw-' + w.id},
+          h('div', {class: 'am-sek-atas'}, h('h2', {class: 'sek', id: 'amw-' + w.id}, w.nama), ak ? h('span', {class: 'am-kini'}, 'Sekarang') : null),
+          h('p', {class: 'kecil am-masa'}, masaTempoh(p, kini), T.amalanIngat && z && t && t > kini ? `. Diingatkan ${fmtWaktu(t)}.` : ''),
+          amalanBagi(p, true).map(a => kadAmalan(a, p, ak)));
+      }),
+      h('h2', {class: 'sek'}, 'Peringatan'),
+      h('div', {class: 'kad kad-tetapan'},
+        h('label', {class: 'set'}, h('span', {class: 'tx'}, h('b', null, 'Peringatan lembut'),
+          h('span', null, z ? 'Kad kecil ketika app dibuka, atau notifikasi senyap jika dibenarkan. Tiada bunyi.' : 'Pilih zon waktu solat dahulu.')),
+          h('input', {type: 'checkbox', class: 'suis', checked: !!T.amalanIngat && !!z, disabled: !z, onchange: async e => {
+            T.amalanIngat = e.target.checked; simpanT(); if (T.amalanIngat) semakAmalan(); lukis();
+          }})),
+        h('div', {class: 'set'}, h('span', {class: 'tx'}, h('b', null, 'Waktu tidur'), h('span', null, 'Peringatan sebelum tidur pada waktu ini, sekurang-kurangnya 15 minit selepas Isyak')),
+          h('select', {class: 'medan medan-kecil', 'aria-label': 'Waktu tidur', onchange: e => { T.tidur = e.target.value; simpanT(); lukis(); }},
+            PILIH_TIDUR.map(v => h('option', {value: v, selected: v === (PILIH_TIDUR.includes(T.tidur) ? T.tidur : '22:00')}, labelJam(v))))),
+        h('div', {class: 'senarai-tindakan'},
+          izin === 'default' && z ? h('button', {class: 'btn penuh', type: 'button', html: ikon('loceng') + ' Benarkan notifikasi telefon', onclick: async () => { await mohonNotifikasi(); lukis(); }}) : null,
+          h('button', {class: 'btn penuh utama', type: 'button', html: ikon('kalendar') + ' Tambah ke kalendar telefon', onclick: () => muatTurunAmalan(30)}),
+          h('p', {class: 'kecil'}, 'Peringatan app web hanya muncul ketika app dibuka atau baru ditutup. Untuk peringatan setiap hari walaupun app ditutup, tambah ke kalendar telefon: 30 hari amalan yang dipilih, pada masa peringatan di atas. Ulang setiap bulan, atau selepas menukar pilihan.'))),
+      h('p', {class: 'kecil am-nota'}, "Teks Surah Al-Mulk, Al-Kahfi dan Al-Waqi'ah tidak dimuatkan dalam app ini (Akta 326). Baca dalam mushaf atau aplikasi Smart Quran yang diperakui KDN. ",
+        h('a', {href: '#/nota/akta-326'}, 'Sebabnya'), '.'),
+      h('p', {class: 'kecil am-nota'}, `Ringkasan dengan kata-kata sendiri. Nombor hadis ikut sunnah.com dan darjat seperti dalam sumber; pandangan Pejabat Mufti Wilayah Persekutuan dipautkan. Rujukan disemak pada ${fmtIso(AM.disemak)}. `,
+        AM.guru ? `Disemak oleh ${AM.guru.nama} pada ${fmtIso(AM.guru.tarikh)}.` : 'Draf: belum disemak oleh guru agama.'));
+  }
+  lukis();
+  tambah(skrin, isi);
+  if (sorot) setTimeout(() => { const el = $('#am-' + CSS.escape(sorot)); if (el) el.scrollIntoView({block: 'center'}); }, 60);
+  const pemasa = setInterval(() => { if (!helaiAktif && keadaan(new Date()) !== kunci) lukis(); }, 30000);   // tempoh bertukar: lukis semula
+  bersihSkrin.push(() => clearInterval(pemasa));
+  if (ZON.has(T.zon) && navigator.onLine) segarWaktu();
 }
 /* Jalur waktu solat hari itu di bawah peringatan: solat seterusnya ditonjolkan; selepas Isyak, waktu esok. Dalam Ramadan, Imsak menggantikan Syuruk.
    Baris bawah (.jw-zon, merentang enam lajur) menyebut kawasan yang dirujuk dan sumber waktu (SUMBER_RINGKAS), supaya mudah disemak. */
@@ -2404,6 +2673,7 @@ const APL_CARI = [
   ['Waktu Solat', '#/solat', 'Jadual hari ini, zon JAKIM dan peringatan', 'waktu solat jadual azan peringatan zon imsak syuruk subuh zohor asar maghrib isyak kalendar telefon bunyi loceng selawat takbir rakam nada'],
   ['Tasbih', '#/tasbih', 'Pengira zikir dengan sasaran', 'tasbih pengira kira zikir counter selawat'],
   ['Tazkirah', '#/tazkirah', 'Tazkirah harian: sedekah, sucikan hati, sangka baik, keluarga', 'tazkirah nasihat renungan pesanan harian sedekah hati sangka silaturahim akhlak'],
+  ['Amalan harian', '#/amalan', 'Peringatan lembut: zikir pagi dan petang, Al-Mulk sebelum tidur, Al-Kahfi hari Jumaat', 'amalan harian peringatan lembut rutin wirid sebelum tidur selepas subuh selepas asar malam jumaat hari jumaat mulk tabarak kahfi waqiah yaasin ayat kursi witir dhuha'],
   ['Diari', '#/diari', 'Kalendar puasa, rekod mengaji dan khatam', 'diari puasa ganti qada mengaji khatam bacaan catatan kalendar puasa sunat'],
   ['Hafalan', '#/hafalan', 'Hafal dan murajaah surah', 'hafalan hafal murajaah surah lazim juz amma ulang'],
   ['Keluarga', '#/keluarga', 'Profil ahli dan kemajuan bersama', 'keluarga profil anak ahli avatar pek watak'],
@@ -2442,6 +2712,11 @@ function binaIndeks() {
   }
   for (const t of TZ.senarai) dok.push({jenis: 'tazkirah', id: 'tz-' + t.id, t, href: '#/tazkirah/' + t.id, tajuk: t.tajuk, ringkas: t.isi,
     medan: [medan(6, t.tajuk), medan(4, 'tazkirah ' + namaTemaTz(t.tema)), medan(1.2, [t.isi, t.amalan].join(' ')), medan(1, t.ruj.map(r => r.t).join(' '))]});
+  for (const a of AM.senarai) {
+    const w = AM.waktu.find(x => x.id === a.waktu);
+    dok.push({jenis: 'amalan', id: 'am-' + a.id, a, href: '#/amalan?a=' + a.id, tajuk: a.tajuk, ringkas: a.ringkas,
+      medan: [medan(6, [a.tajuk, a.pendek].join(' ')), medan(4, ['amalan harian', w ? w.nama : ''].join(' ')), medan(1.2, [a.ringkas, a.catatan || ''].join(' ')), medan(1, a.ruj.map(r => r.t).join(' '))]});
+  }
   const NAMA_K = {pilihan: 'Surah pilihan', asas: 'Bacaan asas', lazim: 'Surah lazim'};
   for (const x of D.hafalan || []) {
     const s = x.s && (D.meta.surah[x.s - 1] || []);
@@ -2605,11 +2880,12 @@ function petikan(unit, f) {   // ~170 aksara di sekitar padanan pertama
   const mula = Math.max(0, i - 60), akhir = Math.min(t.length, mula + 170);
   return (mula > 0 ? '…' : '') + t.slice(mula, akhir).trim() + (akhir < t.length ? '…' : '');
 }
-const NAMA_JENIS = {doa: 'Doa, zikir dan selawat', nota: 'Nota dan amalan', tazkirah: 'Tazkirah', surah: 'Surah dan bacaan', majlis: 'Majlis', apl: 'Dalam app'};
+const NAMA_JENIS = {doa: 'Doa, zikir dan selawat', nota: 'Nota dan amalan', amalan: 'Amalan harian', tazkirah: 'Tazkirah', surah: 'Surah dan bacaan', majlis: 'Majlis', apl: 'Dalam app'};
 function kadHasil(r, f) {
   const x = r.x;
   if (x.jenis === 'doa') return kadDoa(x.d);
   if (x.jenis === 'tazkirah') return h('a', {class: 'kad hasil-k', href: x.href}, h('b', null, sorot(x.tajuk, f)), h('p', null, sorot(petikan(x.t.isi, f), f)), h('span', {class: 'kecil'}, 'Tazkirah: ' + namaTemaTz(x.t.tema)));
+  if (x.jenis === 'amalan') return h('a', {class: 'kad hasil-k', href: x.href}, h('b', null, sorot(x.tajuk, f)), h('p', null, sorot(petikan(x.a.ringkas, f), f)), h('span', {class: 'kecil'}, 'Amalan harian: ' + ((AM.waktu.find(w => w.id === x.a.waktu) || {}).nama || '')));
   if (x.jenis === 'nota') {
     const href = x.href + (r.blok >= 0 ? `?b=${r.blok}` : '');
     return h('a', {class: 'kad hasil-k', href}, h('b', null, sorot(x.tajuk, f)), h('p', null, sorot(r.blok >= 0 ? petikan(x.unit[r.blok], f) : x.ringkas || '', f)), h('span', {class: 'kecil'}, 'Nota'));
@@ -2900,7 +3176,7 @@ function labelJulat(g1, g2) {
 const pilihSurah = (id, nilai) => h('select', {class: 'medan', id}, META.surah.map((x, i) => h('option', {value: i + 1, selected: i + 1 === nilai}, `${i + 1}. ${x[0]}`)));
 
 /* ================================================================ Diari peribadi (disimpan dalam telefon sahaja)
-   diari = {hari: {'YYYY-MM-DD': {p: jenis puasa, ng: [[g1, g2]...] bacaan, hf: [...] hafalan & murajaah, n: catatan}},
+   diari = {hari: {'YYYY-MM-DD': {p: jenis puasa, ng: [[g1, g2]...] bacaan, hf: [...] hafalan & murajaah, n: catatan, am: {id: [minit]} amalan harian}},
             ngaji: {pos: ayat global seterusnya, khatam: bilangan}, hafal: {id: {a: [ayat], st, t, n, j}}, tambahan: [...], sasaran, sandaran} */
 let DIARI = null;
 const objek_ = v => v && typeof v === 'object' && !Array.isArray(v);
@@ -2913,6 +3189,14 @@ function normalDiari(x) {   // pastikan bentuk data betul (data lama, sandaran r
     if (Array.isArray(v.ng)) { const ng = v.ng.filter(z => Array.isArray(z) && z[0] >= 1 && z[1] >= z[0] && z[1] <= JUM_AYAT); if (ng.length) r.ng = ng; }
     if (Array.isArray(v.hf)) { const hf = v.hf.filter(z => objek_(z) && typeof z.id === 'string'); if (hf.length) r.hf = hf; }
     if (typeof v.n === 'string' && v.n.trim()) r.n = v.n;
+    if (objek_(v.am)) {   // am: amalan harian yang ditanda "sudah": {id: [minit sejak tengah malam, ...]} ikut jam telefon
+      const am = {};
+      for (const [id, ms] of Object.entries(v.am)) if (/^[a-z0-9-]{1,40}$/.test(id) && Array.isArray(ms)) {
+        const m = [...new Set(ms.filter(n => Number.isInteger(n) && n >= 0 && n < 1440))].sort((a, b) => a - b).slice(0, 12);
+        if (m.length) am[id] = m;
+      }
+      if (Object.keys(am).length) r.am = am;
+    }
     if (Object.keys(r).length) hari[k] = r;
   }
   const ng = objek_(x.ngaji) ? x.ngaji : {}, pos = Math.trunc(+ng.pos);
@@ -2936,7 +3220,8 @@ function simpanDiari() {   // false jika storan gagal: pemanggil tidak memaparka
 function rekodHari(iso) { const d = diari(); return d.hari[iso] || (d.hari[iso] = {}); }
 function kemasHari(iso) {
   const d = diari(), x = d.hari[iso];
-  if (x && !x.p && !(x.ng || []).length && !(x.hf || []).length && !x.n) delete d.hari[iso];
+  if (x && x.am && !Object.keys(x.am).length) delete x.am;
+  if (x && !x.p && !(x.ng || []).length && !(x.hf || []).length && !x.n && !x.am) delete d.hari[iso];
   return simpanDiari();
 }
 const hariIniIso = () => isoTarikh(new Date());
@@ -3291,18 +3576,18 @@ function skrinDiari(skrin, bulanTeks) {
     const grid = h('div', {class: 'kal-grid'});
     HARI_PENDEK.forEach((n, i) => tambah(grid, h('div', {class: 'kal-hari' + (i === 1 || i === 4 ? ' sunat' : ''), 'aria-hidden': 'true'}, n)));
     for (let i = 0; i < pertama.getDay(); i++) tambah(grid, h('div', {class: 'kal-sel kosong', 'aria-hidden': 'true'}));
-    let bPuasa = 0, bNgaji = 0, bHafal = 0, jakim = true;
+    let bPuasa = 0, bNgaji = 0, bHafal = 0, bAmalan = 0, jakim = true;
     for (let t = 1; t <= bil; t++) {
       const tarikh = new Date(y, m - 1, t), iso = isoTarikh(tarikh), x = d.hari[iso] || {}, sp = statusPuasa(tarikh);
       if (!sp.hj.jakim) jakim = false;
-      const ng = (x.ng || []).length, hf = (x.hf || []).length;
-      if (x.p) bPuasa++; if (ng) bNgaji++; if (hf) bHafal++;
+      const ng = (x.ng || []).length, hf = (x.hf || []).length, am = x.am ? Object.keys(x.am).length : 0;
+      if (x.p) bPuasa++; if (ng) bNgaji++; if (hf) bHafal++; if (am) bAmalan++;
       const khas = sp.sunat.some(z => z !== 'Isnin' && z !== 'Khamis' && z !== 'Syawal');
       const label = [fmtTarikh(tarikh), fmtHijri(sp.hj), sp.larang ? `Dilarang berpuasa: ${sp.larang}` : '', sp.ramadan ? 'Ramadan' : '', sp.sunat.length ? `Sunat berpuasa: ${sp.sunat.join(', ')}` : '',
-        x.p ? 'Berpuasa' : '', ng ? 'Mengaji' : '', hf ? 'Hafalan' : '', x.n ? 'Ada catatan' : ''].filter(Boolean).join('. ');
+        x.p ? 'Berpuasa' : '', ng ? 'Mengaji' : '', hf ? 'Hafalan' : '', am ? 'Amalan harian' : '', x.n ? 'Ada catatan' : ''].filter(Boolean).join('. ');
       tambah(grid, h('button', {class: ['kal-sel', iso === hariIni ? 'hari-ini' : '', sp.larang ? 'larang' : '', khas ? 'khas' : '', sp.ramadan ? 'ramadan' : ''].filter(Boolean).join(' '), type: 'button', 'aria-label': label, 'data-iso': iso, onclick: () => bukaHari(iso)},
         h('span', {class: 'tm'}, t), h('span', {class: 'th' + (sp.hj.d === 1 ? ' awal' : '')}, sp.hj.d),
-        h('span', {class: 'titik', 'aria-hidden': 'true'}, x.p ? h('i', {class: 't-puasa'}) : null, ng ? h('i', {class: 't-ngaji'}) : null, hf ? h('i', {class: 't-hafal'}) : null, x.n ? h('i', {class: 't-nota'}) : null)));
+        h('span', {class: 'titik', 'aria-hidden': 'true'}, x.p ? h('i', {class: 't-puasa'}) : null, ng ? h('i', {class: 't-ngaji'}) : null, hf ? h('i', {class: 't-hafal'}) : null, am ? h('i', {class: 't-amalan'}) : null, x.n ? h('i', {class: 't-nota'}) : null)));
     }
     kal.replaceChildren(); tambah(kal,
       h('div', {class: 'kal-kepala'}, ib('kembali', 'Bulan sebelum', () => ubahBulan(-1)),
@@ -3310,9 +3595,9 @@ function skrinDiari(skrin, bulanTeks) {
         ib('kanan', 'Bulan berikut', () => ubahBulan(1))),
       grid,
       h('div', {class: 'kal-petunjuk'},
-        h('span', null, h('i', {class: 't-puasa'}), 'Puasa'), h('span', null, h('i', {class: 't-ngaji'}), 'Mengaji'), h('span', null, h('i', {class: 't-hafal'}), 'Hafalan'), h('span', null, h('i', {class: 't-nota'}), 'Catatan'),
+        h('span', null, h('i', {class: 't-puasa'}), 'Puasa'), h('span', null, h('i', {class: 't-ngaji'}), 'Mengaji'), h('span', null, h('i', {class: 't-hafal'}), 'Hafalan'), h('span', null, h('i', {class: 't-amalan'}), 'Amalan'), h('span', null, h('i', {class: 't-nota'}), 'Catatan'),
         h('span', null, h('b', {class: 'p-khas'}), 'Hari sunat khas'), h('span', null, h('b', {class: 'p-larang'}), 'Dilarang berpuasa')),
-      h('p', {class: 'kecil'}, `Bulan ini: puasa ${bPuasa} hari, mengaji ${bNgaji} hari, hafalan ${bHafal} hari. Isnin dan Khamis bertanda hijau. Tarikh Hijri ${jakim ? 'ikut takwim JAKIM' : kawasanHijri() === 'mesir' ? 'ikut permulaan bulan di Mesir (Dar al-Ifta; bulan akan datang ialah jangkaan)' : 'ialah anggaran; laraskan dalam Tetapan jika perlu'}. `,
+      h('p', {class: 'kecil'}, `Bulan ini: puasa ${bPuasa} hari, mengaji ${bNgaji} hari, hafalan ${bHafal} hari, amalan harian ${bAmalan} hari. Isnin dan Khamis bertanda hijau. Tarikh Hijri ${jakim ? 'ikut takwim JAKIM' : kawasanHijri() === 'mesir' ? 'ikut permulaan bulan di Mesir (Dar al-Ifta; bulan akan datang ialah jangkaan)' : 'ialah anggaran; laraskan dalam Tetapan jika perlu'}. `,
         h('a', {href: '#/nota/puasa-sunat'}, 'Hari puasa sunat'), '.'),
       (y !== kini.getFullYear() || m !== kini.getMonth() + 1) ? h('button', {class: 'btn kecil', type: 'button', onclick: () => { y = kini.getFullYear(); m = kini.getMonth() + 1; ubahBulan(0); }}, 'Kembali ke bulan ini') : null);
   }
@@ -3381,6 +3666,16 @@ function bukaHari(iso) {
   const hf = rekod().hf || [];
   const hafalan = hf.length ? h('ul', {class: 'senarai-hari'}, hf.map(z => { const x = cariHafalan(z.id); const t = x ? x.tajuk : z.id;
     return h('li', null, z.j === 'baru' ? `Hafalan baharu: ${t}, ayat ${(z.a || []).join(', ')}` : `Murajaah ${t}: ${z.h === 'lancar' ? 'lancar' : 'kurang lancar'}`); })) : h('p', {class: 'kecil'}, 'Tiada rekod hafalan. Hafalan direkod daripada skrin Hafalan.');
+  const amalanEl = h('div');
+  const lukisAmalanHari = () => {   // amalan harian yang ditanda "sudah" (dari skrin Amalan harian), boleh dipadam satu per satu
+    const am = rekod().am || {}, baris = Object.entries(am).flatMap(([id, ms]) => ms.map(m => [id, m])).sort((x, y) => x[1] - y[1]);
+    amalanEl.replaceChildren(); tambah(amalanEl, baris.length ? h('ul', {class: 'senarai-hari'}, baris.map(([id, m]) => h('li', null,
+      h('span', null, `${(AM_PETA.get(id) || {}).tajuk || id}, ${labelJam(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`)}`),
+      ib('buang', 'Padam rekod amalan ini', () => {
+        const r = rekodHari(iso); r.am[id] = r.am[id].filter(z => z !== m); if (!r.am[id].length) delete r.am[id]; lepas(); lukisAmalanHari();
+      })))) : h('p', {class: 'kecil'}, 'Tiada rekod. ', h('a', {href: '#/amalan'}, 'Amalan harian'), ' merekod di sini apabila ditanda sudah dibaca.'));
+  };
+  lukisAmalanHari();
   let pemasa = 0;
   const simpanCatatan = () => { clearTimeout(pemasa); const r = rekodHari(iso), v = catatan.value.trim(); if (v) r.n = catatan.value; else delete r.n; lepas(); };
   const catatan = h('textarea', {class: 'medan', rows: 3, id: 'catatan-hari', placeholder: 'Contohnya: tadarus bersama keluarga, niat esok puasa ganti',
@@ -3391,6 +3686,7 @@ function bukaHari(iso) {
     h('h3', {class: 'sek-kecil'}, 'Puasa'), puasa, nasihat,
     h('h3', {class: 'sek-kecil'}, 'Mengaji'), ngaji,
     h('h3', {class: 'sek-kecil'}, 'Hafalan'), hafalan,
+    h('h3', {class: 'sek-kecil'}, 'Amalan harian'), amalanEl,
     h('label', {class: 'lbl', for: 'catatan-hari'}, 'Catatan'), catatan), {kelas: 'helai-tinggi', onTutup: simpanCatatan});
 }
 function bukaRekodNgaji(iso, selepas) {
@@ -3946,6 +4242,7 @@ function skrinTetapan(skrin, q) {
     h('h2', {class: 'sek'}, 'Waktu solat'),
     h('a', {class: 'nota-k', href: '#/solat'}, h('b', null, T.zon && ZON.has(T.zon) ? (zonLuar() ? `${labelZon()}, ${ZON.get(T.zon).negara}` : `Zon ${T.zon}, ${ZON.get(T.zon).negeri}`) : 'Pilih zon waktu solat'),
       h('span', null, T.zon && ZON.has(T.zon) ? `${ZON.get(T.zon).daerah}. Peringatan ${T.peringatan ? `${+T.minitAwal || 10} minit sebelum waktu` : 'dimatikan'}.` : 'Untuk waktu solat JAKIM (atau bandar di Mesir) dan peringatan sebelum masuk waktu.')),
+    h('a', {class: 'nota-k am-pautan-k', href: '#/amalan'}, h('b', null, 'Amalan harian'), h('span', null, `Zikir pagi dan petang, Al-Mulk sebelum tidur, Al-Kahfi hari Jumaat. Peringatan lembut ${T.amalanIngat && ZON.has(T.zon) ? `dihidupkan, sebelum tidur ${labelJam(PILIH_TIDUR.includes(T.tidur) ? T.tidur : '22:00')}` : 'dimatikan'}.`)),
     urlAI() ? setAI() : null,
     h('h2', {class: 'sek'}, 'App'),
     h('div', {class: 'senarai-tindakan'},
@@ -4008,10 +4305,10 @@ function mula() {
   window.addEventListener('hashchange', hala);
   hala();
   setTimeout(semakVersi, 4000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { semakVersi(); segarWaktu(); semakPeringatan(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { semakVersi(); segarWaktu(); semakPeringatan(); semakAmalan(); } });
   window.addEventListener('online', () => segarWaktu());
-  setTimeout(() => { segarWaktu(); semakPeringatan(); }, 1500);
-  setInterval(semakPeringatan, 30000);
+  setTimeout(() => { segarWaktu(); semakPeringatan(); semakAmalan(); }, 1500);
+  setInterval(() => { semakPeringatan(); semakAmalan(); }, 30000);
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && typeof e.data.ke === 'string' && e.data.ke.startsWith('#/')) location.hash = e.data.ke; });

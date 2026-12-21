@@ -2,6 +2,7 @@
 #   hari: [0-6] (0 = Ahad) | dari/hingga: "HH:MM" (boleh melintasi tengah malam)
 #   hijri: {bulan: n, hari: [a, b]} | tarikh: ["YYYY-MM-DD", "YYYY-MM-DD"] | sentiasa: true
 # cadang: doa:id | susunan:id | majlis:id     jenis: waktu | amalan | musim | semasa
+# Zikir pagi, zikir petang dan bacaan sebelum tidur kini dalam kandungan/amalan.yaml (Amalan harian, 21 Dis 2026).
 - id: malam-jumaat
   tajuk: Malam Jumaat
   jenis: amalan
@@ -14,21 +15,6 @@
   bila: [{hari: [5], dari: "05:45", hingga: "19:15"}]
   pesan: "Jumaat ialah hari raya mingguan umat Islam (Sunan Ibn Majah no. 1098). Padanya ada satu saat yang doa seorang Muslim diperkenankan (Sahih al-Bukhari no. 935). Perbanyakkan selawat (Sunan Abi Dawud no. 1047). [[waktu-mustajab|Waktu doa mustajab]], [[amalan-harian|amalan harian]]"
   cadang: [hafalan:kahfi, doa:selawat-ibrahimiyah, doa:q-rabbana-atina, doa:sayyidul-istighfar]
-- id: pagi
-  tajuk: Zikir pagi
-  jenis: waktu
-  bila: [{dari: "05:45", hingga: "11:00"}]
-  cadang: [doa:pagi-petang-bika, doa:la-yadurru, doa:afwa-afiah, doa:afiat-badan, doa:ya-hayyu, doa:sayyidul-istighfar]
-- id: petang
-  tajuk: Zikir petang
-  jenis: waktu
-  bila: [{dari: "16:00", hingga: "19:30"}]
-  cadang: [doa:pagi-petang-amsaina, doa:kalimat-tammat, doa:la-yadurru, doa:q-tiga-qul, doa:sayyidul-istighfar]
-- id: tidur
-  tajuk: Sebelum tidur
-  jenis: waktu
-  bila: [{dari: "21:30", hingga: "02:00"}]
-  cadang: [doa:q-ayat-kursi, doa:q-la-tuakhidzna, doa:q-tiga-qul, doa:tidur-aslamtu, doa:tidur]
 - id: sepertiga-malam
   tajuk: Sepertiga akhir malam
   jenis: waktu

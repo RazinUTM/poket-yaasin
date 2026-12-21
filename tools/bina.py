@@ -227,19 +227,56 @@ RE_TZ_AYAT = re.compile(r'ayat (\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?')
 RE_TZ_ARAB = re.compile('[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdf9\ufdfb-\ufdff\ufe70-\ufeff]')   # ﷺ (U+FDFA) dibenarkan
 TZ_HAD = {'tajuk': 9, 'isi': 70, 'amalan': 30}   # had perkataan (kad Utama mesti ringkas)
 
-def bina_tazkirah(doa_peta, nota_ids, laman):
+def pembaca_penerbit(laman):
+    """Fungsi u -> nama penerbit bagi URL bacaan lanjut (domain dalam laman.yaml atau sunnah.com), None jika tidak dibenarkan."""
     import urllib.parse
+    penerbit = {str(x['domain']): str(x['nama']) for x in laman}
+    penerbit['sunnah.com'] = 'sunnah.com'
+    def bagi(u):
+        if not str(u).startswith('https://'): return None
+        hos = (urllib.parse.urlparse(u).hostname or '').lower()
+        return next((n for d, n in penerbit.items() if hos == d or hos.endswith('.' + d)), None)
+    return bagi
+
+def urai_rujukan(r, tag, re_hadis, kol, penerbit_bagi, darjat_wajib=True):
+    """Satu rujukan tazkirah/amalan -> {'j': hadis|ayat|baca, 't', 'u', ('p')} atau None (RALAT dicatat)."""
+    if isinstance(r, dict):
+        u, t = str(r.get('u') or ''), str(r.get('t') or '').strip()
+        pb = penerbit_bagi(u)
+        if not t or not pb: RALAT(f'{tag}: bacaan lanjut perlu u (https, domain dalam laman.yaml atau sunnah.com) dan t: {r}'); return None
+        return {'j': 'baca', 't': t, 'u': u, 'p': pb}
+    r = str(r).strip()
+    m = re_hadis.fullmatch(r)
+    if m:
+        k, no, huruf, darjat = m.group(1), m.group(2), m.group(3), m.group(4)
+        if darjat_wajib and k not in ('Sahih al-Bukhari', 'Sahih Muslim') and not darjat:
+            RALAT(f'{tag}: {r}: hadis selain Sahihain perlu darjat, cth. "(hasan menurut Darussalam)"')
+        return {'j': 'hadis', 't': r, 'u': f'https://sunnah.com/{kol[k]}:{no}{huruf}'}
+    m = RE_TZ_AYAT.fullmatch(r)
+    if m:
+        s_, a_, b_ = int(m.group(1)), int(m.group(2)), int(m.group(3)) if m.group(3) else None
+        if s_ not in SURAH or not 1 <= a_ <= SURAH[s_][2] or (b_ and not a_ < b_ <= SURAH[s_][2]): RALAT(f'{tag}: rujukan ayat tidak sah: {r}'); return None
+        lab = f'Surah {SURAH[s_][0]}, ayat {a_}' + ('' if not b_ else f' dan {b_}' if b_ == a_ + 1 else f' hingga {b_}')
+        return {'j': 'ayat', 't': lab, 'u': ''}
+    RALAT(f'{tag}: rujukan tidak dikenali: {r!r} (format: "Sahih Muslim 2588", "Jami\' at-Tirmizi 1956 (hasan menurut Darussalam)", "ayat 49:12")')
+    return None
+
+def semak_teks_bm(tag, k, t, had):
+    """Teks BM tazkirah/amalan: had perkataan, tiada tulisan Arab (kecuali ﷺ), tiada {{ }} atau [[ ]], tiada tanda petik, tiada 'pasti'."""
+    if len(t.split()) > had: RALAT(f'{tag}: {k} {len(t.split())} perkataan (had {had}); ringkaskan')
+    if RE_TZ_ARAB.search(t): RALAT(f'{tag}: {k} ada tulisan Arab; ditulis dalam BM sahaja (teks ayat/hadis hanya dari sumber diperakui)')
+    if '{{' in t or '[[' in t: RALAT(f'{tag}: {k}: guna medan doa/nota/baca/rujukan, bukan {{{{s:a}}}} atau [[nota]]')
+    if re.search('["\u201c\u201d\u00ab\u00bb]', t): RALAT(f'{tag}: {k} ada tanda petik; tulis semula dengan kata-kata sendiri (bukan petikan terjemahan)')
+    if re.search(r'(?<!kenal )\bpasti\b', t, re.I): RALAT(f'{tag}: {k}: jangan janjikan "pasti"; guna insya-Allah')   # "kenal pasti" (kenal) dibenarkan
+
+def bina_tazkirah(doa_peta, nota_ids, laman):
     p = KAND / 'tazkirah.yaml'
     if not p.exists(): return {'tema': [], 'senarai': []}
     raw = yaml.safe_load(p.read_text(encoding='utf-8')) or {}
     tema = raw.get('tema') or []
     tema_ids = [str(t.get('id')) for t in tema]
     if not tema or len(set(tema_ids)) != len(tema_ids) or not all(t.get('nama') for t in tema): RALAT('tazkirah.yaml: tema perlu id unik dan nama')
-    penerbit = {str(x['domain']): str(x['nama']) for x in laman}
-    penerbit['sunnah.com'] = 'sunnah.com'
-    def penerbit_bagi(u):
-        hos = (urllib.parse.urlparse(u).hostname or '').lower()
-        return next((n for d, n in penerbit.items() if hos == d or hos.endswith('.' + d)), None)
+    penerbit_bagi = pembaca_penerbit(laman)
     keluar, ids = [], set()
     for x in raw.get('senarai') or []:
         tag = f'tazkirah {x.get("id")}'
@@ -249,34 +286,10 @@ def bina_tazkirah(doa_peta, nota_ids, laman):
         if x.get('tema') not in tema_ids: RALAT(f'{tag}: tema {x.get("tema")!r} tiada dalam senarai tema')
         teks = {k: re.sub(r'\s+', ' ', str(x.get(k) or '')).strip() for k in TZ_HAD}
         for k, had in TZ_HAD.items():
-            t = teks[k]
-            if not t: RALAT(f'{tag}: {k} kosong'); continue
-            if len(t.split()) > had: RALAT(f'{tag}: {k} {len(t.split())} perkataan (had {had}); ringkaskan untuk kad Utama')
-            if RE_TZ_ARAB.search(t): RALAT(f'{tag}: {k} ada tulisan Arab; tazkirah ditulis dalam BM sahaja (teks ayat/hadis hanya dari sumber diperakui)')
-            if '{{' in t or '[[' in t: RALAT(f'{tag}: {k}: guna medan doa/nota/rujukan, bukan {{{{s:a}}}} atau [[nota]]')
-            if re.search('["\u201c\u201d\u00ab\u00bb]', t): RALAT(f'{tag}: {k} ada tanda petik; tulis semula dengan kata-kata sendiri (bukan petikan terjemahan)')
-            if re.search(r'(?<!kenal )\bpasti\b', t, re.I): RALAT(f'{tag}: {k}: jangan janjikan "pasti"; guna insya-Allah')   # "kenal pasti" (kenal) dibenarkan
-        ruj, ada_dalil = [], False
-        for r in x.get('rujukan') or []:
-            if isinstance(r, dict):
-                u, t = str(r.get('u') or ''), str(r.get('t') or '').strip()
-                pb = penerbit_bagi(u) if u.startswith('https://') else None
-                if not t or not pb: RALAT(f'{tag}: bacaan lanjut perlu u (https, domain dalam laman.yaml atau sunnah.com) dan t: {r}'); continue
-                ruj.append({'j': 'baca', 't': t, 'u': u, 'p': pb}); continue
-            r = str(r).strip()
-            m = RE_TZ_HADIS.fullmatch(r)
-            if m:
-                kol, no, huruf, darjat = m.group(1), m.group(2), m.group(3), m.group(4)
-                if kol not in ('Sahih al-Bukhari', 'Sahih Muslim') and not darjat:
-                    RALAT(f'{tag}: {r}: hadis selain Sahihain perlu darjat, cth. "(hasan menurut Darussalam)"')
-                ruj.append({'j': 'hadis', 't': r, 'u': f'https://sunnah.com/{TZ_KOL[kol]}:{no}{huruf}'}); ada_dalil = True; continue
-            m = RE_TZ_AYAT.fullmatch(r)
-            if m:
-                s_, a_, b_ = int(m.group(1)), int(m.group(2)), int(m.group(3)) if m.group(3) else None
-                if s_ not in SURAH or not 1 <= a_ <= SURAH[s_][2] or (b_ and not a_ < b_ <= SURAH[s_][2]): RALAT(f'{tag}: rujukan ayat tidak sah: {r}'); continue
-                lab = f'Surah {SURAH[s_][0]}, ayat {a_}' + ('' if not b_ else f' dan {b_}' if b_ == a_ + 1 else f' hingga {b_}')
-                ruj.append({'j': 'ayat', 't': lab, 'u': ''}); ada_dalil = True; continue
-            RALAT(f'{tag}: rujukan tidak dikenali: {r!r} (format: "Sahih Muslim 2588", "Jami\' at-Tirmizi 1956 (hasan menurut Darussalam)", "ayat 49:12")')
+            if not teks[k]: RALAT(f'{tag}: {k} kosong'); continue
+            semak_teks_bm(tag, k, teks[k], had)
+        ruj = [z for z in (urai_rujukan(r, tag, RE_TZ_HADIS, TZ_KOL, penerbit_bagi) for r in x.get('rujukan') or []) if z]
+        ada_dalil = any(z['j'] != 'baca' for z in ruj)
         if not ada_dalil: RALAT(f'{tag}: perlu sekurang-kurangnya satu rujukan hadis atau ayat')
         if x.get('doa') and x['doa'] not in doa_peta: RALAT(f'{tag}: doa {x["doa"]} tiada')
         if x.get('nota') and x['nota'] not in nota_ids: RALAT(f'{tag}: nota {x["nota"]} tiada')
@@ -305,6 +318,86 @@ def bina_tazkirah(doa_peta, nota_ids, laman):
     if guru is not None and not (isinstance(guru, dict) and guru.get('nama') and guru.get('tarikh')): RALAT('tazkirah.yaml: guru mesti null atau {nama, tarikh}')
     return {'disemak': str(raw.get('disemak')), 'mula': str(raw.get('mula')), 'guru': guru,
             'tema': [{'id': str(t['id']), 'nama': str(t['nama'])} for t in tema], 'senarai': giliran}
+
+# ---------------- Amalan harian (kandungan/amalan.yaml): peringatan lembut ikut waktu solat. BM sahaja; teks surah tidak dimuatkan
+# (pautan Hafalan memaparkan kad Smart Quran), jadi tidak menambah kiraan juzuk Akta 326.
+AM_KOL = dict(TZ_KOL, **{'Mishkat al-Masabih': 'mishkat'})
+RE_AM_HADIS = re.compile(r'(' + '|'.join(re.escape(k) for k in AM_KOL) + r") (\d+)([a-z]?)(?: \(((?:sahih|hasan|da'if)(?: sahih)?) menurut (Darussalam|al-Albani)\))?")
+AM_SOLAT = ['fajr', 'syuruk', 'dhuhr', 'asr', 'maghrib', 'isha']   # susunan dalam sehari (kunci data waktu solat)
+AM_STATUS = ('sahih', 'hasan', 'daif', 'umum')
+AM_HAD = {'tajuk': 9, 'pendek': 4, 'ringkas': 60, 'catatan': 90}
+
+def bina_amalan(doa_peta, nota_ids, laman, hafalan_ids):
+    p = KAND / 'amalan.yaml'
+    if not p.exists(): return {'waktu': [], 'senarai': []}
+    raw = yaml.safe_load(p.read_text(encoding='utf-8')) or {}
+    penerbit_bagi = pembaca_penerbit(laman)
+    waktu, wids = [], set()
+    for w in raw.get('waktu') or []:
+        tag = f'amalan.yaml waktu {w.get("id")}'
+        wid = str(w.get('id') or '')
+        if not re.fullmatch(r'[a-z]+(-[a-z]+)*', wid) or wid in wids: RALAT(f'{tag}: id mesti unik, huruf kecil dan sengkang'); continue
+        wids.add(wid)
+        if w.get('dari') not in AM_SOLAT or w.get('hingga') not in AM_SOLAT: RALAT(f'{tag}: dari/hingga mesti salah satu {AM_SOLAT}'); continue
+        hari = w.get('hari')
+        if hari is not None and hari not in range(7): RALAT(f'{tag}: hari mesti 0 (Ahad) hingga 6 (Sabtu)')
+        ingat = w.get('ingat')
+        if ingat is not None and ingat != 'tidur' and not (isinstance(ingat, dict) and ingat.get('selepas') in AM_SOLAT and isinstance(ingat.get('minit'), int) and 0 <= ingat['minit'] <= 180):
+            RALAT(f'{tag}: ingat mesti tidur atau {{selepas: waktu solat, minit: 0..180}}')
+        waktu.append({'id': wid, 'nama': str(w.get('nama') or '').strip(), 'dari': w['dari'], 'hingga': w['hingga'],
+                      'esok': int(AM_SOLAT.index(w['hingga']) <= AM_SOLAT.index(w['dari'])), 'hari': hari,
+                      'ingat': ingat if ingat == 'tidur' or ingat is None else [ingat['selepas'], ingat['minit']]})
+        if not waktu[-1]['nama']: RALAT(f'{tag}: nama kosong')
+    senarai, ids = [], set()
+    for x in raw.get('senarai') or []:
+        tag = f'amalan {x.get("id")}'
+        if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', str(x.get('id') or '')) or x['id'] in ids: RALAT(f'{tag}: id mesti unik, huruf kecil dan sengkang'); continue
+        ids.add(x['id'])
+        if x.get('waktu') not in wids: RALAT(f'{tag}: waktu {x.get("waktu")!r} tiada dalam senarai waktu')
+        status = x.get('status')
+        if status not in AM_STATUS: RALAT(f'{tag}: status mesti salah satu {AM_STATUS}')
+        teks = {k: re.sub(r'\s+', ' ', str(x.get(k) or '')).strip() for k in AM_HAD}
+        for k, had in AM_HAD.items():
+            if not teks[k]:
+                if k != 'catatan' or status in ('daif', 'umum'): RALAT(f'{tag}: {k} kosong' + (' (wajib bagi status daif/umum: terangkan darjat dan pandangan ulama)' if k == 'catatan' else ''))
+                continue
+            semak_teks_bm(tag, k, teks[k], had)
+        baca = []
+        for b in x.get('baca') or []:
+            if isinstance(b, dict):
+                label = re.sub(r'\s+', ' ', str(b.get('label') or '')).strip()
+                if not label: RALAT(f'{tag}: baca {b!r}: label kosong'); continue
+                semak_teks_bm(tag, 'label', label, 6)
+                if 'ke' in b:
+                    ke = str(b.get('ke') or '')
+                    if not re.fullmatch(r'#/[a-z0-9/?=&.-]*', ke): RALAT(f'{tag}: baca {b!r}: ke mesti laluan #/...'); continue
+                    baca.append(['laluan', ke, label]); continue
+                j = next((k for k in ('doa', 'hafalan', 'nota') if k in b), None)
+                nilai = str(b.get(j) or '') if j else ''
+                if not j or nilai not in {'doa': doa_peta, 'hafalan': hafalan_ids, 'nota': nota_ids}[j]: RALAT(f'{tag}: baca {b!r}: perlu ke, doa, hafalan atau nota yang wujud'); continue
+                baca.append([j, nilai, label]); continue
+            j, _, nilai = str(b).partition(':')
+            ok = (j == 'doa' and nilai in doa_peta) or (j == 'hafalan' and nilai in hafalan_ids) or (j == 'nota' and nilai in nota_ids)
+            if not ok: RALAT(f'{tag}: baca {b!r} tidak sah (doa:id, hafalan:id, nota:id atau {{ke: "#/laluan", label: ...}})'); continue
+            baca.append([j, nilai])
+        if not baca: RALAT(f'{tag}: perlu sekurang-kurangnya satu pautan baca')
+        ruj = [z for z in (urai_rujukan(r, tag, RE_AM_HADIS, AM_KOL, penerbit_bagi, darjat_wajib=status in ('sahih', 'hasan')) for r in x.get('rujukan') or []) if z]
+        if status in ('sahih', 'hasan') and not any(z['j'] != 'baca' for z in ruj): RALAT(f'{tag}: status {status} perlu sekurang-kurangnya satu rujukan hadis atau ayat')
+        if not ruj: RALAT(f'{tag}: rujukan kosong')
+        if 'lalai' in x and not isinstance(x['lalai'], bool): RALAT(f'{tag}: lalai mesti true atau false')
+        rangkum = [str(z) for z in (x.get('rangkum') or [])]
+        senarai.append({'id': x['id'], 'waktu': x.get('waktu'), 'tajuk': teks['tajuk'], 'pendek': teks['pendek'], 'status': status,
+                        'ringkas': teks['ringkas'], 'catatan': teks['catatan'] or None, 'baca': baca, 'ruj': ruj, 'lalai': x.get('lalai', True), 'rangkum': rangkum})
+    for a in senarai:
+        for z in a['rangkum']:
+            if z not in ids or z == a['id']: RALAT(f'amalan {a["id"]}: rangkum {z!r} bukan id amalan lain')
+    for w in waktu:
+        if not any(a['waktu'] == w['id'] for a in senarai): AMARAN(f'amalan.yaml: waktu {w["id"]} tiada amalan')
+    try: datetime.date.fromisoformat(str(raw.get('disemak')))
+    except ValueError: RALAT('amalan.yaml: disemak mesti tarikh YYYY-MM-DD')
+    guru = raw.get('guru')
+    if guru is not None and not (isinstance(guru, dict) and guru.get('nama') and guru.get('tarikh')): RALAT('amalan.yaml: guru mesti null atau {nama, tarikh}')
+    return {'disemak': str(raw.get('disemak')), 'guru': guru, 'waktu': waktu, 'senarai': senarai}
 
 def bina(tulis=True):
     print('• Memuat sumber Quran')
@@ -683,6 +776,7 @@ def bina(tulis=True):
     for n_ in nota:
         if n_.get('kata') is not None and not (isinstance(n_['kata'], list) and all(isinstance(t, str) and t for t in n_['kata'])): RALAT(f'nota {n_["id"]}: kata mesti senarai teks')
     tazkirah = bina_tazkirah(doa_peta, nota_ids, laman)
+    amalan = bina_amalan(doa_peta, nota_ids, laman, {str(x['id']) for x in hafalan})
     data = {
         'dibina': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M'),
         'surah': surah, 'ayat': ayat, 'doa': doa, 'templat': templat, 'susunan': susunan,
@@ -691,6 +785,7 @@ def bina(tulis=True):
                  'audio': {'ayat': len(perlu | rujuk | audio_sahaja), 'perkataan': jumlah_a, 'juzuk': round(nisbah_a, 3)}},
         'dasar': {'modSelamat': mod_selamat, 'ai': ringkasan_ai}, 'sinonim': sinonim, 'laman': laman, 'khat': khat,
         'tazkirah': tazkirah,
+        'amalan': amalan,
     }
     js = json.dumps(data, ensure_ascii=False, separators=(',', ':'), default=str)  # default=str: tarikh YAML → 'YYYY-MM-DD'
     kod = hashlib.sha256(js.encode()).hexdigest()[:12]
@@ -700,6 +795,7 @@ def bina(tulis=True):
     print(f'• Mod Selamat {"AKTIF" if mod_selamat else "tidak aktif"}: teks + audio {jumlah_a} perkataan ≈ {nisbah_a:.3f} juzuk; {sum(1 for x in hafalan if not x["audio"])} surah hafalan dijejak sahaja (audio dalam Smart Quran)')
     print(f'• {len(zon)} zon waktu solat; {len(hafalan)} bacaan hafalan (audio sahaja); {len(avatar["watak"])} watak avatar')
     print(f'• {len(tazkirah["senarai"])} tazkirah (' + ', '.join(f'{t["id"]} {sum(1 for y in tazkirah["senarai"] if y["tema"] == t["id"])}' for t in tazkirah['tema']) + ')')
+    print(f'• {len(amalan["senarai"])} amalan harian dalam {len(amalan["waktu"])} waktu (' + ', '.join(f'{w["id"]} {sum(1 for a in amalan["senarai"] if a["waktu"] == w["id"])}' for w in amalan['waktu']) + ')')
     for m in amaran: print('  AMARAN:', m)
     # laporan petikan ayat untuk semakan guru/ustaz
     kira = {}

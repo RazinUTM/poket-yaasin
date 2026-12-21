@@ -95,23 +95,37 @@ def main():
         print('\nUntuk semakan manusia (mungkin variasi lafaz yang disengajakan — lihat nota doa):')
         for m in masalah: print(' -', m)
     if gagal_tz:
-        print('\nTAZKIRAH PERLU DIBETULKAN (rujukan mesti tepat kerana tiada teks hadis dipaparkan untuk dibandingkan):')
+        print('\nTAZKIRAH/AMALAN PERLU DIBETULKAN (rujukan mesti tepat kerana tiada teks hadis dipaparkan untuk dibandingkan):')
         for m in gagal_tz: print(' -', m)
         return 1
     return 0
 
-def semak_tazkirah(db):
-    """Setiap rujukan hadis dalam kandungan/tazkirah.yaml mesti (1) wujud dalam pangkalan, (2) memakai penomboran
-    sunnah.com (pangkalan kadang-kadang menyimpan nombor cetakan lain: rujukan Inggerisnya tidak bermula dengan
-    "Koleksi, nombor"), dan (3) jika darjat ditulis, sama dengan darjat dalam pangkalan (cth. "hasan menurut
-    Darussalam" = "Hasan (Darussalam)"). Hadis selain Sahihain wajib berdarjat (bina.py)."""
-    p = ROOT / 'kandungan' / 'tazkirah.yaml'
+def gred_pangkalan(db, urn, c13):
+    """Darjat pangkalan sebagai (gred, penilai) huruf kecil: darjat Inggeris (cth. "Hasan (Darussalam)"); jika kosong
+    (cth. Mishkat al-Masabih), darjat Arab (cth. "حسن (الألباني)" = hasan, al-albani). ('', '') jika tiada atau belum dinilai."""
+    en = (db.execute('select c7 from hadith_en_content where c0=?', (urn,)).fetchone() or ('',))[0] or ''
+    g = re.fullmatch(r'(.*?)\s*\((.*?)\)', en.strip())
+    if g: return g.group(1).strip().lower(), g.group(2).strip().lower()
+    ar = re.sub('[\u064b-\u065f\u0670]', '', c13 or '').replace('أ', 'ا').replace('إ', 'ا').strip()
+    g = re.fullmatch(r'(.*?)\s*\((.*?)\)', ar)
+    if not g: return '', ''
+    kata, penilai = g.group(1), g.group(2)
+    gred = 'hasan sahih' if 'حسن صحيح' in kata else 'sahih' if 'صحيح' in kata else 'hasan' if 'حسن' in kata else "da'if" if 'ضعيف' in kata else ''
+    nama = {'الالباني': 'al-albani', 'دار السلام': 'darussalam'}.get(penilai.strip(), penilai.strip())
+    return (gred, nama) if gred else ('', '')
+
+def semak_rujukan_fail(db, fail, label, darjat_wajib):
+    """Setiap rujukan hadis dalam kandungan/<fail> mesti (1) wujud dalam pangkalan, (2) memakai penomboran sunnah.com
+    (pangkalan kadang-kadang menyimpan nombor cetakan lain: rujukan Inggerisnya tidak bermula dengan "Koleksi, nombor"),
+    dan (3) jika darjat ditulis, sama dengan darjat dalam pangkalan (cth. "hasan menurut Darussalam" = "Hasan
+    (Darussalam)"; Mishkat: darjat Arab al-Albani). darjat_wajib(x): darjat wajib bagi hadis selain Sahihain."""
+    p = ROOT / 'kandungan' / fail
     if not p.exists(): return []
     data = yaml.safe_load(p.read_text(encoding='utf-8')) or {}
-    re_tz = re.compile(r'(' + '|'.join(re.escape(k) for k, _ in KOL) + r') (\d+)([a-z]?)(?: \((.+?) menurut (.+?)\))?')
+    re_ruj = re.compile(r'(' + '|'.join(re.escape(k) for k, _ in KOL) + r') (\d+)([a-z]?)(?: \((.+?) menurut (.+?)\))?')
     def baris(cid, no, huruf):   # padanan tepat sahaja: Muslim bernombor huruf mesti disertakan hurufnya
         for n in ([f'{no} {huruf}', f'{no}{huruf}'] if huruf else [no]):
-            r = db.execute("select c0, c4 from hadith_content where c1=? and (c4=? or c4 like ?)", (cid, n, n + ',%')).fetchone()
+            r = db.execute("select c0, c4, c13 from hadith_content where c1=? and (c4=? or c4 like ?)", (cid, n, n + ',%')).fetchone()
             if r: return r
         return None
     gagal, jumlah, sah = [], 0, 0
@@ -119,26 +133,32 @@ def semak_tazkirah(db):
         for r in x.get('rujukan') or []:
             if not isinstance(r, str) or r.startswith('ayat '): continue
             jumlah += 1
-            tag = f"{x.get('id')}: {r}"
-            m = re_tz.fullmatch(r.strip())
+            tag = f"{label} {x.get('id')}: {r}"
+            m = re_ruj.fullmatch(r.strip())
             if not m: gagal.append(f'{tag}: format tidak dikenali'); continue
             cid = dict(KOL)[m.group(1)]
             row = baris(cid, m.group(2), m.group(3))
             if not row: gagal.append(f'{tag}: tidak ditemui dalam pangkalan (Muslim: sertakan huruf, cth. 1016c)'); continue
-            urn, c4 = row
-            gred, ruj = db.execute('select c7, c8 from hadith_en_content where c0=?', (urn,)).fetchone() or ('', '')
-            gred, b1 = (gred or '').strip(), ((ruj or '').strip().splitlines() or [''])[0].strip()
+            urn, c4, c13 = row
+            ruj = (db.execute('select c8 from hadith_en_content where c0=?', (urn,)).fetchone() or ('',))[0] or ''
+            b1 = (ruj.strip().splitlines() or [''])[0].strip()
             if not re.fullmatch(r'[^,]+, ' + re.escape(c4), b1):
                 gagal.append(f'{tag}: nombor pangkalan "{c4}" bukan penomboran sunnah.com (rujukan: {b1!r}); cari nombor sunnah.com yang betul'); continue
+            gred, penilai = gred_pangkalan(db, urn, c13)
             if m.group(4):
-                g = re.fullmatch(r'(.*?)\s*\((.*?)\)', gred)
-                if not g or g.group(1).lower() != m.group(4).lower() or g.group(2).lower() != m.group(5).lower():
-                    gagal.append(f'{tag}: darjat berbeza dengan pangkalan ({gred or "tiada darjat"})'); continue
-            elif cid not in (1, 2):
-                gagal.append(f'{tag}: darjat tidak dinyatakan (pangkalan: {gred or "tiada"})'); continue
+                if gred != m.group(4).lower() or penilai != m.group(5).lower():
+                    gagal.append(f'{tag}: darjat berbeza dengan pangkalan ({f"{gred} menurut {penilai}" if gred else "tiada darjat"})'); continue
+            elif cid not in (1, 2) and darjat_wajib(x):
+                gagal.append(f'{tag}: darjat tidak dinyatakan (pangkalan: {f"{gred} menurut {penilai}" if gred else "tiada"})'); continue
             sah += 1
-    print(f'Rujukan hadis dalam tazkirah: {jumlah}, sah (wujud, penomboran sunnah.com, darjat): {sah}')
+    print(f'Rujukan hadis dalam {label}: {jumlah}, sah (wujud, penomboran sunnah.com, darjat): {sah}')
     return gagal
+
+def semak_tazkirah(db):
+    """Tazkirah (hadis sahih/hasan sahaja, darjat wajib selain Sahihain) dan amalan harian (darjat wajib bagi amalan
+    berstatus sahih/hasan; amalan daif/umum boleh merujuk riwayat tanpa penilaian dalam sumber, diterangkan dalam catatan)."""
+    return (semak_rujukan_fail(db, 'tazkirah.yaml', 'tazkirah', lambda x: True)
+            + semak_rujukan_fail(db, 'amalan.yaml', 'amalan', lambda x: x.get('status') in ('sahih', 'hasan')))
 
 if __name__ == '__main__':
     sys.exit(main())

@@ -34,6 +34,7 @@ python3 -I tools/semak_hadis.py   # semak lafaz doa hadis dengan teks hadis asal
 | `laman.yaml` | Laman rasmi (domain) untuk "Cari dalam laman rasmi"; `negeri` = awalan kod zon JAKIM |
 | `khat.yaml` | Senarai selawat dan zikir untuk kad khat harian di skrin Utama. Bukan petikan ayat al-Quran |
 | `tazkirah.yaml` | Tazkirah hari ini (kad Utama dan `#/tazkirah`): BM sahaja, rujukan hadis/ayat/mufti, giliran ikut tema |
+| `amalan.yaml` | Amalan harian (baris dalam widget jam Utama dan `#/amalan`): peringatan lembut ikut waktu solat, dalil dan darjat, rekod dalam Diari |
 | `mushaf.yaml` | Sempadan juz dan muka surat Mushaf Madinah (metadata, dijana sekali daripada quran-meta) |
 | `zon-solat.yaml` | 60 zon waktu solat JAKIM dengan titik tengah (untuk kiraan anggaran) |
 
@@ -103,6 +104,8 @@ Satu baris = satu ayat (atau julat perkataan), TAB, kemudian makna setiap perkat
 
 Syarat: `hari` (0 = Ahad), `dari`/`hingga` (24 jam, boleh melintasi tengah malam), `hijri: {bulan, hari: [a, b]}`, `tarikh: ["YYYY-MM-DD", "YYYY-MM-DD"]`, `sentiasa: true`. Kemas kini peristiwa `semasa` (monsun, peperiksaan, seruan solat hajat) setiap kali menerbit.
 
+Zikir pagi, zikir petang dan bacaan sebelum tidur tidak lagi dalam kalendar (dipindah ke `amalan.yaml`, 21 Dis 2026), supaya waktunya ikut waktu solat zon dan boleh ditanda sudah dibaca.
+
 ## Nota (`nota.yaml`)
 
 `id`, `kumpulan` (hukum | amalan | adab | kaedah), `tajuk`, `ringkas`, `kata` (pilihan: kata kunci carian, cth. ejaan lain dan frasa harian), `disemak` (tarikh), `isi` (perenggan, `- ` senarai, `**tebal**`, `{{s:a}}`, `[[id]]`), `sumber` (senarai `{t: tajuk, p: penerbit dan tarikh, u: URL}`). Ringkaskan sumber dengan kata-kata sendiri; jangan salin perenggan. Setiap perenggan dan butir senarai menjadi satu unit carian: hasil carian membuka nota pada butir yang sepadan, jadi satu butir = satu topik (cth. satu solat sunat).
@@ -138,3 +141,40 @@ Peraturan (bina.py gagal jika dilanggar):
 - Giliran dikira oleh bina.py: item ke-k daripada n dalam satu tema diletak pada (k + 0.5) / n, jadi tema berselang-seli, tema yang lebih banyak (sedekah) muncul lebih kerap, dan tiada dua hari berturut-turut dengan tema yang sama. Tambah tazkirah baharu di bawah temanya sahaja; menambah atau membuang tazkirah mengubah giliran hari seterusnya.
 - `disemak` = tarikh rujukan disemak. `guru: null` = draf (app memaparkan "belum disemak oleh guru agama"); selepas semakan, isi `guru: {nama: ..., tarikh: YYYY-MM-DD}`.
 
+## Amalan harian (`amalan.yaml`)
+
+Peringatan lembut pada waktu tertentu: satu baris dalam widget jam skrin Utama (di bawah jalur waktu), senarai penuh dengan dalil di `#/amalan`, kad kecil atau notifikasi senyap pada masa peringatan, dan fail kalendar (.ics) 30 hari. Pengguna menanda "sudah dibaca"; rekodnya masuk ke Diari ahli aktif (titik Amalan pada kalendar).
+
+```yaml
+waktu:                         # tempoh ikut waktu solat zon: fajr (Subuh), syuruk, dhuhr (Zohor), asr, maghrib, isha
+  - {id: pagi, nama: Pagi, dari: fajr, hingga: dhuhr, ingat: {selepas: fajr, minit: 20}}
+  - {id: malam, nama: Sebelum tidur, dari: isha, hingga: fajr, ingat: tidur}     # hingga tidak lebih lewat = esok
+  - {id: malam-jumaat, nama: Malam Jumaat, hari: 4, dari: maghrib, hingga: fajr, ingat: {selepas: maghrib, minit: 20}}
+senarai:
+  - id: mulk
+    waktu: malam
+    tajuk: Surah Al-Mulk         # ≤ 9 perkataan
+    pendek: Al-Mulk              # ≤ 4 perkataan: dalam baris Utama, notifikasi dan kalendar
+    status: hasan                # sahih | hasan | daif | umum (tiada dalil khusus bagi waktu itu)
+    ringkas: >-                  # ≤ 60 perkataan, kata-kata sendiri
+      Nabi ﷺ bersabda bahawa ada satu surah ...
+    catatan: >-                  # ≤ 90 perkataan; WAJIB bagi daif dan umum (dipaparkan terus, bukan dalam lipatan)
+      Riwayat bahawa Nabi ﷺ tidak tidur ... dinilai da'if oleh Darussalam.
+    baca: [hafalan:mulk]         # doa:id | hafalan:id | nota:id | {doa: id, label: ...} | {ke: "#/yaasin", label: Baca Yaasin}
+    rujukan:
+      - Jami' at-Tirmizi 2891 (hasan menurut Darussalam)
+      - Mishkat al-Masabih 2175 (hasan menurut al-Albani)   # Mishkat: darjat Arab al-Albani dalam pangkalan
+      - Mishkat al-Masabih 2181                             # tanpa darjat hanya bagi amalan daif/umum (diterangkan dalam catatan)
+      - {u: "https://muftiwp.gov.my/...", t: "Al-Kafi #990: ..."}
+    lalai: true                  # false = tidak diingatkan sehingga pengguna menanda "Ingatkan saya" (cth. Dhuha, Witir)
+    rangkum: [kahfi-sepuluh]     # pilihan: amalan lain yang termasuk dalam amalan ini (Al-Kahfi penuh pada pagi Jumaat)
+```
+
+Peraturan (bina.py dan semak_hadis.py gagal jika dilanggar):
+- Tulis dengan kata-kata sendiri, seperti tazkirah: tiada tulisan Arab (kecuali ﷺ), tiada tanda petik, tiada "pasti". Ayat dirujuk sebagai pengajaran, bukan terjemahan.
+- Teks surah (Al-Mulk, Al-Kahfi, Al-Waqi'ah) TIDAK dimuatkan (Akta 326, Mod Selamat): pautan `hafalan:` bagi surah `audio: false` memaparkan butang Smart Quran dan Rekod hafalan. Jangan tambah teks surah untuk ciri ini.
+- Status ikut darjat dalil yang paling kuat bagi amalan itu; jika dalil waktu khusus lebih lemah (cth. Al-Mulk sebelum tidur, Tirmizi 2892 da'if), sebut dalam `catatan`. Amalan `daif` mesti menerangkan darjat, penilai dan syarat beramal dengan hadis da'if dalam fadhilat (Irsyad al-Hadith Siri ke-6). Amalan `umum` (cth. Yaasin malam Jumaat) mesti menyebut pandangan berbeza secara adil.
+- Hadis selain Sahihain berdarjat bagi amalan `sahih`/`hasan`; darjat disemak dengan pangkalan (Mishkat memakai darjat Arab al-Albani). Nombor ikut sunnah.com.
+- Tajuk gabungan dalam app (Pagi Jumaat, Petang Jumaat, Sebelum tidur malam Jumaat) memakai id waktu `pagi`, `petang`, `malam`, `malam-jumaat`, `jumaat`, `petang-jumaat`; jika id ditukar, kemas kini `tajukTempoh` dalam `docs/app/poket.js`.
+- Tempoh tanpa `ingat` (cth. `jumaat`, `petang-jumaat`) diingatkan bersama tempoh lain yang aktif pada masa itu: peringatan pagi Jumaat merangkumi Al-Kahfi dan selawat.
+- `disemak` = tarikh rujukan disemak. `guru: null` = draf; selepas semakan, isi `guru: {nama: ..., tarikh: YYYY-MM-DD}`.

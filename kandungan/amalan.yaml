@@ -1,0 +1,265 @@
+# Amalan harian: peringatan lembut pada waktu tertentu (selepas Subuh, selepas Asar, sebelum tidur, malam dan hari Jumaat).
+# Dipaparkan sebagai satu baris dalam widget jam di skrin Utama dan di #/amalan; notifikasi pilihan dan fail kalendar (.ics).
+# Format dan peraturan: kandungan/BACA-SAYA.md (Amalan harian). Disemak oleh tools/bina.py dan tools/semak_hadis.py.
+#
+# waktu: tempoh berdasarkan waktu solat zon (fajr = Subuh, dhuhr = Zohor, asr, maghrib, isha). hingga yang tidak lebih lewat
+#   daripada dari = hari berikutnya (Isyak hingga Subuh esok). hari = hari tempoh bermula (0 Ahad ... 4 Khamis, 5 Jumaat).
+#   ingat = masa notifikasi: {selepas: waktu solat, minit: n} atau tidur (waktu tidur pilihan pengguna, sekurang-kurangnya
+#   15 minit selepas Isyak). Tempoh tanpa ingat diingatkan bersama tempoh lain yang aktif pada masa itu.
+# senarai: setiap amalan dalam satu waktu. status = sahih | hasan | daif | umum (tiada dalil khusus bagi waktu itu).
+#   catatan WAJIB bagi daif dan umum: terangkan darjat dan pandangan ulama secara adil. baca = pautan dalam app
+#   (doa:id, hafalan:id, nota:id, {doa: id, label: teks butang}, atau {ke: "#/laluan", label: teks butang}). lalai: false =
+#   tidak diingatkan sehingga
+#   pengguna memilihnya. rangkum: [id] = amalan lain yang termasuk dalam amalan ini (cth. Al-Kahfi penuh merangkumi
+#   10 ayat awal dan akhir): jika ini ditanda dalam tempoh amalan itu, amalan itu dikira selesai.
+# Teks surah (Al-Mulk, Al-Kahfi, Al-Waqi'ah) TIDAK dimuatkan (Akta 326, Mod Selamat): pautan hafalan memaparkan kad
+#   Smart Quran. Tiada tulisan Arab (kecuali ﷺ). Hadis: nombor sunnah.com; darjat ikut pangkalan (semak_hadis.py).
+disemak: 2026-12-21
+guru: null          # {nama: ..., tarikh: YYYY-MM-DD} selepas disemak guru; null = DRAF (dipaparkan dalam app)
+
+waktu:
+  - {id: pagi, nama: Pagi, dari: fajr, hingga: dhuhr, ingat: {selepas: fajr, minit: 20}}
+  - {id: petang, nama: Petang, dari: asr, hingga: maghrib, ingat: {selepas: asr, minit: 20}}
+  - {id: malam, nama: Sebelum tidur, dari: isha, hingga: fajr, ingat: tidur}
+  - {id: malam-jumaat, nama: Malam Jumaat, hari: 4, dari: maghrib, hingga: fajr, ingat: {selepas: maghrib, minit: 20}}
+  - {id: jumaat, nama: Malam dan hari Jumaat, hari: 4, dari: maghrib, hingga: maghrib}
+  - {id: petang-jumaat, nama: Petang Jumaat, hari: 5, dari: asr, hingga: maghrib}
+
+senarai:
+  # ------------------------------------------------------------------ pagi
+  - id: zikir-pagi
+    waktu: pagi
+    tajuk: Zikir pagi
+    pendek: Zikir pagi
+    status: sahih
+    ringkas: >-
+      Surah Al-Ahzab ayat 41 dan 42 menyuruh kita banyak mengingati Allah dan bertasbih pada waktu pagi dan petang.
+      Antara zikir pagi ialah Sayyidul Istighfar: sesiapa membacanya pada siang hari dengan yakin lalu meninggal dunia
+      sebelum petang, dia termasuk ahli syurga.
+    baca: [{ke: "#/doa?k=pagi-petang", label: Buka zikir pagi dan petang}]
+    rujukan:
+      - ayat 33:41-42
+      - Sahih al-Bukhari 6306
+
+  - id: kahfi-sepuluh
+    waktu: pagi
+    tajuk: Sepuluh ayat awal dan akhir Surah Al-Kahfi
+    pendek: 10 ayat Al-Kahfi
+    status: sahih
+    ringkas: >-
+      Nabi ﷺ bersabda bahawa sesiapa yang menghafal sepuluh ayat awal Surah Al-Kahfi dilindungi daripada Dajjal;
+      dalam satu riwayat lain, sepuluh ayat akhir. Bacalah setiap hari supaya terhafal.
+    catatan: >-
+      Hadis menyebut menghafal, bukan waktu tertentu; waktu pagi dipilih supaya mudah diamalkan. Teks surah tidak
+      dimuatkan dalam app (Akta 326): baca dalam mushaf atau aplikasi Smart Quran yang diperakui KDN.
+    baca: [hafalan:kahfi]
+    rujukan:
+      - Sahih Muslim 809a
+      - Sahih Muslim 809b
+      - {u: "https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/3329-al-kafi-1232-adakah-orang-yang-mendengar-al-quran-mendapat-fadhilat-yang-sama-dengan-orang-yang-membacanya", t: "Al-Kafi #1232: Adakah orang yang mendengar al-Quran mendapat fadhilat yang sama dengan orang yang membacanya?"}
+
+  - id: dhuha
+    waktu: pagi
+    lalai: false
+    tajuk: Solat Dhuha
+    pendek: Solat Dhuha
+    status: sahih
+    ringkas: >-
+      Nabi ﷺ berpesan kepada Abu Hurairah tiga perkara, antaranya solat dua rakaat Dhuha. Setiap sendi tubuh perlu
+      bersedekah setiap pagi, dan dua rakaat Dhuha mencukupi bagi semuanya.
+    catatan: Waktunya bermula apabila matahari naik kira-kira segalah dan berakhir sebelum masuk waktu Zohor (lihat nota Solat sunat).
+    baca: [nota:solat-sunat]
+    rujukan:
+      - Sahih al-Bukhari 1981
+      - Sahih Muslim 720
+
+  # ------------------------------------------------------------------ petang
+  - id: zikir-petang
+    waktu: petang
+    tajuk: Zikir petang
+    pendek: Zikir petang
+    status: sahih
+    ringkas: >-
+      Selepas Asar hingga Maghrib ialah waktu yang biasa diamalkan untuk zikir petang. Dalam hadis Sayyidul Istighfar,
+      sesiapa membacanya pada waktu malam dengan yakin lalu meninggal dunia sebelum pagi, dia juga termasuk ahli syurga.
+    baca: [{ke: "#/doa?k=pagi-petang", label: Buka zikir pagi dan petang}]
+    rujukan:
+      - ayat 33:41-42
+      - Sahih al-Bukhari 6306
+
+  - id: doa-petang-jumaat
+    waktu: petang-jumaat
+    tajuk: Doa pada akhir petang Jumaat
+    pendek: Doa petang Jumaat
+    status: sahih
+    ringkas: >-
+      Pada hari Jumaat ada satu saat yang doa seorang Muslim diperkenankan. Nabi ﷺ menyuruh mencarinya pada saat
+      terakhir selepas Asar. Luangkan sedikit masa sebelum Maghrib untuk berdoa bagi diri dan keluarga.
+    catatan: >-
+      Ada pendapat lain bahawa saat itu antara imam duduk di atas mimbar hingga selesai solat (Sahih Muslim 853).
+      Mufti Wilayah Persekutuan cenderung kepada selepas Asar hingga terbenam matahari.
+    baca: [nota:waktu-mustajab]
+    rujukan:
+      - Sunan Abi Dawud 1048 (sahih menurut al-Albani)
+      - Sahih Muslim 853
+      - {u: "https://muftiwp.gov.my/ms/artikel/irsyad-al-hadith/1456-irsyad-al-hadith-siri-ke-126-waktu-mustajab-pada-hari-jumaat", t: "Irsyad al-Hadith Siri ke-126: Waktu mustajab pada hari Jumaat"}
+
+  # ------------------------------------------------------------------ sebelum tidur
+  - id: mulk
+    waktu: malam
+    tajuk: Surah Al-Mulk
+    pendek: Al-Mulk
+    status: hasan
+    ringkas: >-
+      Nabi ﷺ bersabda bahawa ada satu surah dalam al-Quran sebanyak tiga puluh ayat yang memberi syafaat kepada
+      pembacanya sehingga dia diampunkan, iaitu Surah Al-Mulk. Mufti Wilayah Persekutuan menyebut kelebihannya
+      apabila dibaca setiap malam.
+    catatan: >-
+      Riwayat bahawa Nabi ﷺ tidak tidur sebelum membaca Surah As-Sajdah dan Al-Mulk (Jami' at-Tirmizi 2892)
+      dinilai da'if oleh Darussalam. Teks surah tidak dimuatkan dalam app (Akta 326): baca dalam mushaf atau
+      aplikasi Smart Quran yang diperakui KDN.
+    baca: [hafalan:mulk]
+    rujukan:
+      - Jami' at-Tirmizi 2891 (hasan menurut Darussalam)
+      - Sunan Abi Dawud 1400 (hasan menurut al-Albani)
+      - Jami' at-Tirmizi 2892 (da'if menurut Darussalam)
+      - {u: "https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/2932-al-kafi-990-baca-surah-al-mulk-untuk-si-mati", t: "Al-Kafi #990: Baca surah al-Mulk untuk si mati"}
+
+  - id: ayat-kursi
+    waktu: malam
+    tajuk: Ayat al-Kursi sebelum tidur
+    pendek: Ayat al-Kursi
+    status: sahih
+    ringkas: >-
+      Dalam kisah Abu Hurairah menjaga harta zakat, Nabi ﷺ membenarkan pesan bahawa sesiapa membaca Ayat al-Kursi
+      ketika hendak tidur, sentiasa ada penjaga daripada Allah dan syaitan tidak mendekatinya hingga pagi.
+    baca: [doa:q-ayat-kursi]
+    rujukan:
+      - Sahih al-Bukhari 2311
+
+  - id: akhir-baqarah
+    waktu: malam
+    tajuk: Dua ayat akhir Surah Al-Baqarah
+    pendek: 2 ayat akhir Al-Baqarah
+    status: sahih
+    ringkas: >-
+      Nabi ﷺ bersabda bahawa sesiapa membaca dua ayat terakhir Surah Al-Baqarah pada waktu malam, kedua-duanya
+      mencukupi baginya.
+    catatan: >-
+      Ulama menerangkan maksud mencukupi, antaranya mencukupi sebagai bacaan malam atau melindunginya daripada
+      keburukan malam itu. Dalam app, kedua-dua ayat ini boleh didengar dalam Hafalan; doa pada hujung ayat terakhir
+      boleh dibaca dalam senarai Doa.
+    baca: [hafalan:akhir-baqarah, {doa: q-la-tuakhidzna, label: Doa hujung ayat terakhir}]
+    rujukan:
+      - Sahih al-Bukhari 5009
+      - Sahih Muslim 808a
+
+  - id: tiga-qul
+    waktu: malam
+    tajuk: Tiga Qul sebelum tidur
+    pendek: Tiga Qul
+    status: sahih
+    ringkas: >-
+      Setiap malam sebelum tidur, Nabi ﷺ menadah kedua tapak tangan, meniup dan membaca padanya Surah Al-Ikhlas,
+      Al-Falaq dan An-Nas, lalu menyapu badan yang dapat dicapai bermula dengan kepala dan muka. Baginda
+      melakukannya tiga kali.
+    baca: [doa:q-tiga-qul]
+    rujukan:
+      - Sahih al-Bukhari 5017
+
+  - id: doa-tidur
+    waktu: malam
+    tajuk: Doa sebelum tidur
+    pendek: Doa tidur
+    status: sahih
+    ringkas: >-
+      Nabi ﷺ mengajar seorang sahabat supaya berwuduk seperti untuk solat, berbaring di sisi kanan, dan menjadikan
+      doa penyerahan diri kepada Allah sebagai ucapan terakhir sebelum tidur.
+    baca: [doa:tidur-aslamtu, {doa: tidur, label: Doa ringkas sebelum tidur}]
+    rujukan:
+      - Sahih al-Bukhari 6311
+      - Sahih al-Bukhari 6324
+      - {u: "https://muftiwp.gov.my/ms/artikel/irsyad-al-hadith/4437-irsyad-al-hadith-siri-ke-496-jangan-tidur-setelah-melakukan-4-perkara", t: "Irsyad al-Hadith Siri ke-496: Jangan tidur setelah melakukan 4 perkara"}
+
+  - id: waqiah
+    waktu: malam
+    tajuk: Surah Al-Waqi'ah
+    pendek: Al-Waqi'ah
+    status: daif
+    ringkas: >-
+      Dalam satu riwayat daripada Ibn Mas'ud, sesiapa membaca Surah Al-Waqi'ah setiap malam tidak akan ditimpa
+      kefakiran, dan beliau menyuruh anak-anak perempuannya membacanya setiap malam. Membaca al-Quran ialah ibadah
+      yang dituntut.
+    catatan: >-
+      Riwayat ini dinilai da'if oleh ulama hadis seperti al-Albani (Silsilah al-Ahadith ad-Da'ifah, no. 289), jadi
+      jangan diyakini sebagai sabda Nabi ﷺ yang sabit. Jumhur ulama membenarkan beramal dengan hadis da'if dalam
+      fadhilat amal dengan syarat ia tidak terlalu lemah, termasuk di bawah asas yang sabit, dan tidak diiktikadkan
+      sebagai sabda Nabi ﷺ. Mufti
+      Wilayah Persekutuan mengharuskan membaca Al-Waqi'ah untuk mendapat kelebihannya dengan niat ikhlas kerana Allah.
+      Teks surah tidak dimuatkan dalam app (Akta 326).
+    baca: [hafalan:waqiah]
+    rujukan:
+      - Mishkat al-Masabih 2181
+      - {u: "https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/3967-al-kafi-1517-bolehkah-membaca-al-quran-untuk-mendapat-habuan-dunia-semata-mata", t: "Al-Kafi #1517: Bolehkah membaca al-Quran untuk mendapat habuan dunia semata-mata?"}
+      - {u: "https://muftiwp.gov.my/ms/artikel/irsyad-al-hadith/1552-irsyad-al-hadith-siri-ke-6-hadith-dha-if-hukum-berhujah-dan-beramal-dengannya", t: "Irsyad al-Hadith Siri ke-6: Hadith da'if, hukum berhujah dan beramal dengannya"}
+
+  - id: witir
+    waktu: malam
+    lalai: false
+    tajuk: Solat Witir sebelum tidur
+    pendek: Witir
+    status: sahih
+    ringkas: >-
+      Nabi ﷺ berpesan kepada Abu Hurairah supaya solat Witir sebelum tidur. Sesiapa yang berharap dapat bangun pada
+      akhir malam, lebih utama dia melewatkan Witir hingga akhir malam.
+    baca: [nota:solat-sunat]
+    rujukan:
+      - Sahih al-Bukhari 1981
+      - Sahih Muslim 755a
+
+  # ------------------------------------------------------------------ malam dan hari Jumaat
+  - id: yaasin-jumaat
+    waktu: malam-jumaat
+    tajuk: Yaasin malam Jumaat
+    pendek: Yaasin
+    status: umum
+    ringkas: >-
+      Ramai keluarga di Malaysia membaca Yaasin dan bertahlil pada malam Jumaat. Pejabat Mufti Wilayah Persekutuan
+      menyatakan amalan ini harus berdasarkan dalil umum tentang galakan membaca al-Quran, bukan sunnah khusus.
+    catatan: >-
+      Hadis khusus tentang kelebihan Yaasin pada malam Jumaat sangat lemah, jadi jangan didakwa sebagai sunnah
+      khusus. Pandangan berbeza: garis panduan masjid dan surau Perlis (2020) tidak membenarkan bacaan khusus pada
+      waktu khusus tanpa dalil, termasuk Yaasin berjemaah malam Jumaat, di masjid dan surau negeri itu.
+    baca: [{ke: "#/yaasin", label: Baca Yaasin}, nota:yaasin-jumaat]
+    rujukan:
+      - {u: "https://muftiwp.gov.my/ms/artikel/irsyad-usul-fiqh/6228-irsyad-usul-fiqh-siri-ke-78-benarkah-asal-perkara-berkaitan-ibadah-adalah-haram", t: "Irsyad Usul Fiqh Siri ke-78: Benarkah asal perkara berkaitan ibadah adalah haram?"}
+
+  - id: kahfi-jumaat
+    waktu: jumaat
+    tajuk: Surah Al-Kahfi pada hari Jumaat
+    pendek: Al-Kahfi
+    status: hasan
+    rangkum: [kahfi-sepuluh]    # bacaan penuh pada pagi Jumaat juga dikira untuk 10 ayat awal dan akhir
+    ringkas: >-
+      Nabi ﷺ bersabda bahawa sesiapa membaca Surah Al-Kahfi pada hari Jumaat, cahaya meneranginya hingga Jumaat
+      berikutnya. Pejabat Mufti Wilayah Persekutuan, menukil al-Fiqh al-Manhaji, menyebut ia sunat dibaca pada malam
+      Jumaat dan siangnya.
+    catatan: >-
+      Teks surah tidak dimuatkan dalam app (Akta 326): baca dalam mushaf atau aplikasi Smart Quran yang diperakui KDN.
+    baca: [hafalan:kahfi]
+    rujukan:
+      - Mishkat al-Masabih 2175 (hasan menurut al-Albani)
+      - {u: "https://muftiwp.gov.my/en/artikel/al-kafi-li-al-fatawi/671-al-kafi-658-berdoa-semasa-khutbah", t: "Al-Kafi #658: Berdoa semasa khutbah (amalan sunat hari Jumaat)"}
+
+  - id: selawat-jumaat
+    waktu: jumaat
+    tajuk: Perbanyak selawat pada hari Jumaat
+    pendek: Selawat
+    status: sahih
+    ringkas: >-
+      Nabi ﷺ bersabda bahawa antara hari yang paling utama ialah hari Jumaat, maka perbanyakkanlah selawat ke atas
+      baginda pada hari itu, kerana selawat kita dibentangkan kepada baginda.
+    baca: [doa:selawat-ibrahimiyah, {ke: "#/tasbih?doa=selawat-pendek", label: Kira selawat dengan tasbih}]
+    rujukan:
+      - Sunan Abi Dawud 1047 (sahih menurut al-Albani)
+      - {u: "https://www.muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/2737-al-kafi-881-hukum-makmum-berselawat-semasa-khutbah-jumaat", t: "Al-Kafi #881: Hukum makmum berselawat semasa khutbah Jumaat"}

@@ -57,7 +57,7 @@ const LALUAN = ['#/', '#/yaasin', '#/tahlil', '#/susunan/tahlil-arwah', '#/susun
   '#/cari', '#/cari?q=anak%20demam', '#/cari?q=waktu%20asar', '#/cari?q=puasa%20sunat', '#/nota/puasa-sunat?b=3', '#/tasbih?doa=selawat-pendek',
   '#/nota/solat-sunat', '#/nota/amalan-harian', '#/nota/selawat', '#/doa/selawat-tafrijiyah', '#/tasbih?doa=selawat-tafrijiyah',
   '#/nota/puasa-nabi', '#/nota/puasa-adab', '#/nota/waktu-solat?b=9', '#/cari?q=puasa%20hari%20jumaat',
-  '#/tazkirah', '#/tazkirah/kisah-safiyyah', '#/tazkirah/tiada-id', '#/cari?q=buruk%20sangka'];
+  '#/tazkirah', '#/tazkirah/kisah-safiyyah', '#/tazkirah/tiada-id', '#/cari?q=buruk%20sangka', '#/amalan', '#/amalan?a=waqiah', '#/cari?q=al%20mulk'];
 
 let gagal = 0;
 const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++; console.log('  GAGAL', msg); } };
@@ -65,6 +65,10 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
 (async () => {
   const srv = await pelayan(); const URL = `http://127.0.0.1:${srv.address().port}/`;
   const b = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream']});   // mikrofon tiruan untuk ujian rakaman
+  // Peringatan lembut Amalan harian bergantung pada jam sebenar: dimatikan dalam setiap konteks (kecuali ujian Amalan menghidupkannya
+  // sendiri) supaya kadnya tidak menutup unsur lain jika ujian berjalan pada waktu peringatan.
+  const konteksAsal = b.newContext.bind(b);
+  b.newContext = async opt => { const c = await konteksAsal(opt); await c.addInitScript(() => { try { const t = JSON.parse(localStorage.getItem('poket-tetapan') || '{}'); if (!('amalanIngat' in t)) localStorage.setItem('poket-tetapan', JSON.stringify(Object.assign(t, {amalanIngat: false}))); } catch (e) {} }); return c; };
   if (GAMBAR) fs.mkdirSync(GAMBAR, {recursive: true});
   for (const skema of ['light', 'dark']) {
     console.log(`\n== ${skema === 'light' ? 'Mod cerah' : 'Mod gelap'}, 390 px`);
@@ -795,7 +799,7 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
         for (const fasa of ['malam', 'fajar', 'siang', 'senja']) {
           const kotak = await pg.evaluate(fasa => {
             $('.langit').dataset.fasa = fasa;
-            const PILIH = '.grid-apl .apl-l, .jam-tarikh span, .jam-waktu .jz-tx, .jam-waktu .jz-sumber, .jam .jj, .kh-nama b, .kh-makna, .tz-tajuk, .tz-isi, .tz-amalan';
+            const PILIH = '.grid-apl .apl-l, .jam-tarikh span, .jam-waktu .jz-tx, .jam-waktu .jz-sumber, .jam-amalan .ja-tx b, .jam-amalan .ja-tx span, .jam .jj, .kh-nama b, .kh-makna, .tz-tajuk, .tz-isi, .tz-amalan';
             const el = [...$$(PILIH)].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.top >= 0 && b.bottom <= innerHeight; });
             const r = el.map(e => { const b = e.getBoundingClientRect(); return {x: b.x, y: b.y, w: b.width, h: b.height, had: e.matches('.jj') ? 3 : 4.5, n: e.textContent.trim().slice(0, 14), warna: getComputedStyle(e).color}; });
             // sorok teks melalui helaian gaya, bukan gaya sebaris: jam, tarikh dan jalur waktu dilukis semula setiap minit, dan unsur baharu mesti kekal tersorok
@@ -829,6 +833,111 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
       await pg.emulateMedia({media: null});
     }
     semak(ralat.length === 0, `Tema (${mod}): tiada ralat JavaScript` + (ralat.length ? ': ' + ralat.slice(0, 3).join(' | ') : ''));
+    await ctx.close();
+  }
+  // Amalan harian (kandungan/amalan.yaml): tempoh ikut waktu solat zon, baris dalam widget jam, skrin #/amalan, tanda sudah
+  // (Diari), peringatan lembut (kad / notifikasi senyap), fail .ics, Jumaat, tanpa zon, Mesir, carian. Jam tiruan Playwright.
+  console.log('\n== Amalan harian');
+  {
+    const ctx = await b.newContext({viewport: {width: 390, height: 844}, locale: 'ms-MY', timezoneId: 'Asia/Kuala_Lumpur', serviceWorkers: 'block', acceptDownloads: true});
+    await apiTiruan(ctx); await ctx.addInitScript(() => { if (!localStorage.getItem('poket-penafian')) localStorage.setItem('poket-penafian', '"ujian"'); });
+    const pg = await ctx.newPage(); const ralat = [];
+    pg.on('pageerror', e => ralat.push(String(e))); pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) ralat.push(m.text()); });
+    const masa = s => new Date(s + ':00+08:00');
+    await pg.clock.install({time: masa('2026-12-21T22:05')});   // Isnin, selepas Isyak tiruan (8:09 PM) dan waktu tidur lalai (10:00 PM)
+    await pg.goto(URL + '#/'); await pg.waitForSelector('.jam-amalan');
+    await pg.evaluate(async () => { T.zon = 'WLY01'; T.amalanIngat = true; simpanT(); await pastikanWaktu('WLY01'); location.hash = '#/solat'; });
+    await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(200);
+    const baris = () => pg.evaluate(() => $('.jam-amalan').innerText.replace(/\s*\n\s*/g, ' | '));
+    let br = await baris();
+    semak(br.startsWith('Sebelum tidur | Al-Mulk, Ayat al-Kursi dan 4 lagi') && await pg.locator('.widget-jam > .jam-waktu + .jam-amalan[href="#/amalan"]').count() === 1, `Utama: baris amalan di bawah jalur waktu (${br})`);
+    semak(await pg.evaluate(() => !D.kalendar.some(k => ['pagi', 'petang', 'tidur'].includes(k.id)) && D.amalan.senarai.length >= 15), 'Zikir pagi, petang dan bacaan sebelum tidur dipindah daripada kalendar.yaml ke amalan.yaml');
+    const bn = await pg.evaluate(() => { dahAmalan = null; SIMPAN.buang('amalan-dah'); semakAmalan(); const e = $('#banner-amalan'); return e ? [e.getAttribute('role'), e.innerText] : null; });
+    semak(bn && bn[0] === 'status' && bn[1].includes('Sebelum tidur') && bn[1].includes('Al-Mulk') && !(await pg.locator('.banner-solat').count()), 'Peringatan lembut: kad kecil (bukan amaran solat) pada waktu tidur 10:00 PM');
+    semak(await pg.evaluate(() => { $('#banner-amalan').remove(); for (let i = 0; i < 4; i++) semakAmalan(); return !$('#banner-amalan'); }), 'Peringatan lembut: sekali sahaja bagi setiap tempoh');
+    const notif = await pg.evaluate(async () => {
+      const rekod = [], asalN = window.Notification;
+      Object.defineProperty(document, 'visibilityState', {configurable: true, get: () => 'hidden'});
+      window.Notification = function (t, o) { rekod.push([t, o]); }; window.Notification.permission = 'granted';
+      await beritahuAmalan('Pagi', 'Zikir pagi dan 10 ayat Al-Kahfi.');
+      delete document.visibilityState; window.Notification = asalN;
+      return rekod[0] ? {t: rekod[0][0], senyap: rekod[0][1].silent, tag: rekod[0][1].tag, url: rekod[0][1].data.url, kad: !!$('#banner-amalan')} : null;
+    });
+    semak(notif && notif.senyap === true && notif.tag === 'poket-amalan' && notif.url === '#/amalan' && !notif.kad, 'Peringatan lembut: notifikasi senyap apabila app di latar, sentuh membuka #/amalan');
+    const ingat = await pg.evaluate(() => { const w = AM.waktu.find(x => x.id === 'malam'), p = tempohAmalan(w, '2026-12-21'), r = []; for (const t of ['22:00', '00:30', '20:30']) { T.tidur = t; r.push(fmtWaktu(masaIngat(p)) + ' ' + isoZon(masaIngat(p))); } T.tidur = '22:00'; simpanT();
+      const pagi = masaIngat(tempohAmalan(AM.waktu.find(x => x.id === 'pagi'), '2026-12-22')); return [...r, fmtWaktu(pagi)].join(', '); });
+    semak(ingat === '10:00 PM 2026-12-21, 12:30 AM 2026-12-22, 8:30 PM 2026-12-21, 6:08 AM', `Masa peringatan: waktu tidur pilihan (selepas tengah malam = esok) dan 20 minit selepas Subuh (${ingat})`);
+    // skrin senarai
+    await pg.evaluate(() => { bannerAmalan('Sebelum tidur', 'Ujian.'); location.hash = '#/amalan'; }); await pg.waitForTimeout(250);
+    const sk = await pg.evaluate(() => ({kad: !!$('#banner-amalan'), sek: [...$$('.am-sek')].map(s => s.querySelector('h2').textContent + (s.classList.contains('aktif') ? '*' : '')), bil: $$('.am-sek.aktif .am-kad').length,
+      mulk: $('#am-mulk .lencana').textContent, sq: !!$('#am-mulk a[href*="smart-quran"], #am-mulk a[href*="madcatworld"]'), dengar: !!$('#am-akhir-baqarah a[href="#/hafalan/akhir-baqarah"]'),
+      waqiah: ($('#am-waqiah .am-awas') || {}).textContent || '', akta: $('.am-nota').textContent}));
+    semak(!sk.kad && sk.sek[0] === 'Sebelum tidur*' && sk.bil === 7 && sk.sek.length === 6, `Skrin Amalan: tempoh sekarang di atas, 7 amalan sebelum tidur, 6 tempoh (${sk.sek.join(', ')})`);
+    semak(sk.mulk === 'Hadis hasan' && sk.sq && sk.dengar && /da'if/.test(sk.waqiah) && /Silsilah/.test(sk.waqiah) && /Akta 326/.test(sk.akta), "Skrin Amalan: darjat, Smart Quran untuk Al-Mulk (teks tidak dimuatkan), audio Hafalan untuk Al-Baqarah, catatan da'if Al-Waqi'ah dipaparkan");
+    semak(await pg.evaluate(() => { dahAmalan = null; SIMPAN.buang('amalan-dah'); semakAmalan(); return !$('#banner-amalan') && !!SIMPAN.baca('amalan-dah', {})['2026-12-21:malam']; }), 'Peringatan lembut: tiada kad jika senarai Amalan sudah di skrin');
+    await pg.click('#am-mulk .am-sudah'); await pg.waitForTimeout(120);
+    const rek = await pg.evaluate(() => [$('#am-mulk .am-sudah').getAttribute('aria-pressed'), JSON.stringify(diari().hari['2026-12-21'] || {})]);
+    semak(rek[0] === 'true' && rek[1] === '{"am":{"mulk":[1325]}}', `Tanda sudah: direkod dalam Diari pada jam telefon (${rek[1]})`);
+    await pg.click('#am-waqiah .am-ingat input'); await pg.waitForTimeout(100);
+    semak(await pg.evaluate(() => T.amalan.waqiah === false && $('#am-waqiah').classList.contains('tak-dipilih')), 'Ingatkan saya: pilihan setiap amalan disimpan dalam tetapan');
+    await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(150); br = await baris();
+    semak(br === 'Sebelum tidur | Ayat al-Kursi, 2 ayat akhir Al-Baqarah dan 2 lagi', `Utama: amalan yang sudah ditanda atau tidak dipilih tidak disenaraikan (${br})`);
+    await pg.evaluate(() => { location.hash = '#/amalan'; }); await pg.waitForTimeout(150);
+    for (const id of ['ayat-kursi', 'akhir-baqarah', 'tiga-qul', 'doa-tidur']) { await pg.click(`#am-${id} .am-sudah`); await pg.waitForTimeout(60); }
+    const roti_ = await pg.textContent('#roti');
+    await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(150); br = await baris();
+    semak(br === 'Sebelum tidur | Semua sudah dibaca. Alhamdulillah.' && roti_.includes('semua sudah dibaca') && await pg.locator('.jam-amalan.selesai').count() === 1, `Semua ditanda: baris dan mesej Alhamdulillah (${br})`);
+    await pg.evaluate(() => { location.hash = '#/amalan'; }); await pg.waitForTimeout(150); await pg.click('#am-doa-tidur .am-sudah'); await pg.waitForTimeout(80);
+    semak(await pg.evaluate(() => $('#am-doa-tidur .am-sudah').getAttribute('aria-pressed') === 'false' && !(diari().hari['2026-12-21'].am || {})['doa-tidur']), 'Tanda sudah boleh dibatalkan');
+    const [fail] = await Promise.all([pg.waitForEvent('download'), pg.click('text=Tambah ke kalendar telefon')]);
+    const ics = fs.readFileSync(await fail.path(), 'utf8'), ev = ics.split('BEGIN:VEVENT').slice(1);
+    const tidur = ev.find(e => e.includes('UID:amalan-2026-12-22-malam@poket-yaasin')) || '', khamis = ev.find(e => e.includes('UID:amalan-2026-12-24-malam-jumaat@poket-yaasin')) || '';
+    semak(fail.suggestedFilename() === 'amalan-harian-2026-12-21.ics' && ev.length >= 85 && tidur.includes('DTSTART:20261222T140000Z') && tidur.includes('TRIGGER:PT0M') && /SUMMARY:Sebelum tidur: Al-Mulk\\, Ayat al-Kursi dan 3 lagi/.test(tidur.replace(/\r\n /g, '')) && !ics.includes("Al-Waqi'ah"),
+      `Fail kalendar: ${ev.length} peringatan 30 hari, waktu tidur 10:00 PM, koma di-escape, amalan tidak dipilih tiada`);
+    semak(/SUMMARY:Malam Jumaat: Yaasin\\, Al-Kahfi dan Selawat/.test(khamis.replace(/\r\n /g, '')) && khamis.includes('DTSTART:20261224T111800Z'), 'Fail kalendar: malam Jumaat 20 minit selepas Maghrib (7:18 PM)');
+    // Diari
+    await pg.evaluate(() => { location.hash = '#/diari/2026-12'; }); await pg.waitForTimeout(250);
+    const di = await pg.evaluate(() => [!!$('.kal-sel[data-iso="2026-12-21"] .t-amalan'), $('.kal-petunjuk').textContent.includes('Amalan'), $('.kal-sel[data-iso="2026-12-21"]').getAttribute('aria-label')]);
+    semak(di[0] && di[1] && di[2].includes('Amalan harian'), 'Diari: titik Amalan pada kalendar dan petunjuk');
+    await pg.click('.kal-sel[data-iso="2026-12-21"]'); await pg.waitForTimeout(200);
+    const lh = await pg.evaluate(() => [...$$('.helai .senarai-hari li')].map(x => x.textContent));
+    semak(lh.includes('Surah Al-Mulk, 10:05 PM') && lh.length === 4, `Diari: helaian hari menyenaraikan amalan yang ditanda (${lh.length})`);
+    await pg.click('.helai .senarai-hari li:has-text("Al-Mulk") .ib'); await pg.waitForTimeout(100);
+    semak(await pg.evaluate(() => !diari().hari['2026-12-21'].am.mulk), 'Diari: rekod amalan boleh dipadam'); await pg.keyboard.press('Escape');
+    // Khamis malam dan Jumaat
+    await pg.clock.setSystemTime(masa('2026-12-24T19:30')); await pg.evaluate(() => { location.hash = '#/doa'; }); await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(150); br = await baris();
+    semak(br === 'Malam Jumaat | Yaasin, Al-Kahfi dan Selawat', `Khamis selepas Maghrib: malam Jumaat (${br})`);
+    await pg.clock.setSystemTime(masa('2026-12-24T22:30')); await pg.evaluate(() => { location.hash = '#/doa'; }); await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(150); br = await baris();
+    semak(br.startsWith('Sebelum tidur, malam Jumaat | Yaasin, Al-Kahfi dan '), `Khamis sebelum tidur: tajuk gabungan (${br})`);
+    await pg.clock.setSystemTime(masa('2026-12-25T07:10')); await pg.evaluate(() => { location.hash = '#/amalan'; }); await pg.waitForTimeout(200);
+    await pg.click('#am-kahfi-jumaat .am-sudah'); await pg.waitForTimeout(100);
+    semak((await pg.textContent('#am-kahfi-sepuluh .am-oleh').catch(() => '')).includes('bersama Al-Kahfi'), 'Jumaat: Al-Kahfi penuh dikira untuk 10 ayat awal dan akhir pagi itu');
+    await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(150); br = await baris();
+    semak(br === 'Pagi Jumaat | Selawat dan Zikir pagi', `Pagi Jumaat (${br})`);
+    await pg.clock.setSystemTime(masa('2026-12-22T14:00')); await pg.evaluate(() => { location.hash = '#/doa'; }); await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(150); br = await baris();
+    semak(br === 'Selepas Asar, 4:20 PM | Petang: Zikir petang', `Antara tempoh: amalan seterusnya (${br})`);
+    // tanpa zon: anggaran Kuala Lumpur, tiada notifikasi; zon Mesir: waktu ESA
+    const tz = await pg.evaluate(() => { T.zon = ''; simpanT(); const n = new Date(); const r = [tempohAktif(n).length, waktuAmalan(isoZon(n)).sumber]; dahAmalan = null; SIMPAN.buang('amalan-dah'); semakAmalan(); return r; });
+    await pg.evaluate(() => { location.hash = '#/doa'; }); await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(150); br = await baris();
+    semak(tz[0] === 0 && tz[1] === 'anggaran' && br.startsWith('Selepas Asar, ') && br.includes('(anggaran)'), `Tanpa zon: waktu anggaran ditanda (${br})`);
+    await pg.evaluate(() => { location.hash = '#/amalan'; }); await pg.waitForTimeout(150);
+    semak(await pg.evaluate(() => $('.am-skrin').textContent.includes('Belum pilih zon') && $('.kad-tetapan .suis').disabled), 'Tanpa zon: skrin meminta pilih zon, peringatan dimatikan');
+    await pg.clock.setSystemTime(new Date('2026-12-21T20:30:00Z'));   // 10:30 PM Kaherah
+    const mesir = await pg.evaluate(() => { T.zon = 'MSR01'; simpanT(); const n = new Date(), p = tempohAktif(n).find(x => x.w.id === 'malam'); return p ? [p.sumber, fmtWaktu(p.mula), isoZon(n)] : null; });
+    semak(mesir && mesir[0] === 'esa' && mesir[2] === '2026-12-21', `Zon Mesir: tempoh malam ikut Isyak kiraan ESA (${mesir && mesir[1]}, waktu Mesir)`);
+    await pg.evaluate(() => { T.zon = 'WLY01'; simpanT(); });
+    // carian
+    await pg.evaluate(() => { location.hash = '#/cari?q=al%20mulk'; }); await pg.waitForTimeout(250);
+    const c1 = await pg.evaluate(() => [$('.kump-hasil h2').textContent, ($('.kump-hasil a.hasil-k') || {}).getAttribute?.('href')]);
+    semak(c1[0].startsWith('Amalan harian') && c1[1] === '#/amalan?a=mulk', `Cari "al mulk": Amalan harian di atas (${c1.join(', ')})`);
+    await pg.click('.kump-hasil a.hasil-k'); await pg.waitForTimeout(250);
+    semak(await pg.locator('#am-mulk.sorot').count() === 1, 'Hasil carian membuka skrin Amalan dan menyerlahkan amalan itu');
+    for (const [q, id] of [['surah waqiah', 'waqiah'], ['baca kahfi hari jumaat', 'kahfi-jumaat'], ['amalan sebelum tidur', '']]) {
+      await pg.evaluate(q => { location.hash = '#/cari?q=' + encodeURIComponent(q); }, q); await pg.waitForTimeout(250);
+      const hr = await pg.$$eval('a[href^="#/amalan"]', as => as.map(a => a.getAttribute('href')));
+      semak(id ? hr.includes('#/amalan?a=' + id) : hr.length > 0, `Cari "${q}": ${id ? 'amalan ' + id : 'skrin Amalan harian'} ditemui`);
+    }
+    semak(ralat.length === 0, 'Amalan harian: tiada ralat JavaScript' + (ralat.length ? ': ' + ralat.slice(0, 3).join(' | ') : ''));
     await ctx.close();
   }
   // luar talian (service worker)
