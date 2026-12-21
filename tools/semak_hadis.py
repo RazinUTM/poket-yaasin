@@ -90,10 +90,55 @@ def main():
             if t is None: masalah.append(f'{nama}: rujukan tidak ditemui dalam pangkalan: {m.group(0)}')
             else: rl += 1
     print(f'Rujukan hadis dalam nota dan kalendar: {rn}, ditemui: {rl}')
+    gagal_tz = semak_tazkirah(db)
     if masalah:
         print('\nUntuk semakan manusia (mungkin variasi lafaz yang disengajakan — lihat nota doa):')
         for m in masalah: print(' -', m)
+    if gagal_tz:
+        print('\nTAZKIRAH PERLU DIBETULKAN (rujukan mesti tepat kerana tiada teks hadis dipaparkan untuk dibandingkan):')
+        for m in gagal_tz: print(' -', m)
+        return 1
     return 0
+
+def semak_tazkirah(db):
+    """Setiap rujukan hadis dalam kandungan/tazkirah.yaml mesti (1) wujud dalam pangkalan, (2) memakai penomboran
+    sunnah.com (pangkalan kadang-kadang menyimpan nombor cetakan lain: rujukan Inggerisnya tidak bermula dengan
+    "Koleksi, nombor"), dan (3) jika darjat ditulis, sama dengan darjat dalam pangkalan (cth. "hasan menurut
+    Darussalam" = "Hasan (Darussalam)"). Hadis selain Sahihain wajib berdarjat (bina.py)."""
+    p = ROOT / 'kandungan' / 'tazkirah.yaml'
+    if not p.exists(): return []
+    data = yaml.safe_load(p.read_text(encoding='utf-8')) or {}
+    re_tz = re.compile(r'(' + '|'.join(re.escape(k) for k, _ in KOL) + r') (\d+)([a-z]?)(?: \((.+?) menurut (.+?)\))?')
+    def baris(cid, no, huruf):   # padanan tepat sahaja: Muslim bernombor huruf mesti disertakan hurufnya
+        for n in ([f'{no} {huruf}', f'{no}{huruf}'] if huruf else [no]):
+            r = db.execute("select c0, c4 from hadith_content where c1=? and (c4=? or c4 like ?)", (cid, n, n + ',%')).fetchone()
+            if r: return r
+        return None
+    gagal, jumlah, sah = [], 0, 0
+    for x in data.get('senarai') or []:
+        for r in x.get('rujukan') or []:
+            if not isinstance(r, str) or r.startswith('ayat '): continue
+            jumlah += 1
+            tag = f"{x.get('id')}: {r}"
+            m = re_tz.fullmatch(r.strip())
+            if not m: gagal.append(f'{tag}: format tidak dikenali'); continue
+            cid = dict(KOL)[m.group(1)]
+            row = baris(cid, m.group(2), m.group(3))
+            if not row: gagal.append(f'{tag}: tidak ditemui dalam pangkalan (Muslim: sertakan huruf, cth. 1016c)'); continue
+            urn, c4 = row
+            gred, ruj = db.execute('select c7, c8 from hadith_en_content where c0=?', (urn,)).fetchone() or ('', '')
+            gred, b1 = (gred or '').strip(), ((ruj or '').strip().splitlines() or [''])[0].strip()
+            if not re.fullmatch(r'[^,]+, ' + re.escape(c4), b1):
+                gagal.append(f'{tag}: nombor pangkalan "{c4}" bukan penomboran sunnah.com (rujukan: {b1!r}); cari nombor sunnah.com yang betul'); continue
+            if m.group(4):
+                g = re.fullmatch(r'(.*?)\s*\((.*?)\)', gred)
+                if not g or g.group(1).lower() != m.group(4).lower() or g.group(2).lower() != m.group(5).lower():
+                    gagal.append(f'{tag}: darjat berbeza dengan pangkalan ({gred or "tiada darjat"})'); continue
+            elif cid not in (1, 2):
+                gagal.append(f'{tag}: darjat tidak dinyatakan (pangkalan: {gred or "tiada"})'); continue
+            sah += 1
+    print(f'Rujukan hadis dalam tazkirah: {jumlah}, sah (wujud, penomboran sunnah.com, darjat): {sah}')
+    return gagal
 
 if __name__ == '__main__':
     sys.exit(main())

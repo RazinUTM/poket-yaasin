@@ -1,0 +1,865 @@
+# Tazkirah hari ini: satu peringatan ringkas sehari di skrin Utama (di bawah Zikir/Selawat hari ini),
+# bertukar ikut tarikh telefon. Senarai penuh di #/tazkirah. Format dan peraturan: kandungan/BACA-SAYA.md (Tazkirah).
+#
+# Peraturan kandungan (disemak oleh tools/bina.py dan tools/semak_hadis.py):
+# - Ditulis dengan kata-kata sendiri dalam BM mudah. TIADA tulisan Arab (kecuali ﷺ), tiada {{s:a}}, tiada petikan
+#   bertanda "…". Ayat al-Quran dirujuk sebagai pengajaran sahaja ("Surah X ayat N menyebut/mengingatkan…"), bukan
+#   terjemahan: terjemahan ayat perlu diluluskan JAKIM dan dipaparkan bersama teks Arab (garis panduan KDN).
+# - Hadis: hanya sahih atau hasan. Tulis "Koleksi nombor" ikut penomboran sunnah.com (Muslim dengan huruf, cth.
+#   "Sahih Muslim 1016c"). Hadis sunan WAJIB dengan darjat dan penilai: "(hasan menurut Darussalam)",
+#   "(sahih menurut al-Albani)". semak_hadis.py menyemak nombor, penomboran sunnah.com dan darjat dengan pangkalan.
+# - Ayat: "ayat S:A" atau "ayat S:A-B". Tiada teks ayat dimuatkan ke dalam app (tidak menambah kiraan juzuk).
+# - Bacaan lanjut: {u: URL, t: tajuk} daripada domain dalam laman.yaml (laman mufti/JAKIM) atau sunnah.com.
+# - Jangan janjikan pahala "pasti"; guna "insya-Allah". Jangan guna hadis da'if (cth. Abu Dawud 4903 tentang hasad)
+#   atau kata-kata ulama sebagai hadis (cth. "70 alasan bersangka baik", "berpagi-pagilah dengan sedekah").
+# - doa / nota (pilihan): id doa atau nota dalam app yang berkaitan.
+#
+# Susunan giliran dikira oleh bina.py: tema diselang-seli ikut bilangan (tema yang lebih banyak muncul lebih kerap),
+# jadi tambah tazkirah baharu di bawah temanya sahaja. Ditulis dengan bantuan AI (Claude) daripada hadis dan ayat
+# yang disemak; DRAF sehingga disemak guru (isi `guru` selepas semakan).
+disemak: 2026-12-21
+guru: null
+mula: 2026-12-21
+
+tema:
+  - {id: sedekah, nama: Sedekah}
+  - {id: hati, nama: Sucikan hati}
+  - {id: sangka, nama: Elak buruk sangka}
+  - {id: lidah, nama: Jaga lidah}
+  - {id: marah, nama: Sabar dan pemaaf}
+  - {id: syukur, nama: Syukur dan reda}
+  - {id: keluarga, nama: Keluarga dan silaturahim}
+
+senarai:
+  # ------------------------------------------------------------------ sedekah
+  - id: sedekah-tidak-kurang
+    tema: sedekah
+    tajuk: Sedekah tidak mengurangkan harta
+    isi: >-
+      Nabi ﷺ bersabda bahawa sedekah tidak mengurangkan harta. Ulama menerangkan: harta yang tinggal diberkati,
+      dan pahalanya lebih besar daripada apa yang diberi. Dalam hadis yang sama, orang yang memaafkan ditambah
+      kemuliaannya, dan orang yang merendah diri kerana Allah diangkat darjatnya.
+    amalan: Sedekah sedikit hari ini, walaupun RM1, dengan niat kerana Allah.
+    rujukan:
+      - Sahih Muslim 2588
+      - {u: "https://www.muftiwp.gov.my/ms/artikel/irsyad-hukum/edisi-ramadhan/1983-hikmah-dan-faedah-zakat", t: "Hikmah dan faedah zakat"}
+
+  - id: separuh-kurma
+    tema: sedekah
+    tajuk: Walau separuh biji kurma
+    isi: >-
+      Nabi ﷺ berpesan supaya kita melindungi diri daripada api neraka walaupun dengan bersedekah separuh biji
+      kurma. Dalam riwayat Muslim, sesiapa yang tiada apa-apa untuk diberi, bersedekahlah dengan kata-kata yang
+      baik. Jangan tunggu kaya untuk mula memberi.
+    amalan: "Beri sesuatu yang kecil hari ini: sebiji kuih, sebotol air, atau kata-kata yang menyenangkan hati."
+    rujukan:
+      - Sahih al-Bukhari 1417
+      - Sahih Muslim 1016c
+
+  - id: setiap-kebaikan-sedekah
+    tema: sedekah
+    tajuk: Setiap kebaikan ialah sedekah
+    isi: >-
+      Sedekah bukan wang semata-mata. Rasulullah ﷺ bersabda bahawa setiap kebaikan ialah sedekah. Membantu jiran,
+      mengajar anak membaca, atau menjawab soalan orang tua dengan sabar: semuanya kebaikan yang boleh menjadi
+      sedekah.
+    amalan: Buat satu kebaikan kecil untuk orang lain hari ini tanpa diminta.
+    rujukan:
+      - Sahih al-Bukhari 6021
+      - Sahih Muslim 1005
+
+  - id: senyum-sedekah
+    tema: sedekah
+    tajuk: Senyuman pun sedekah
+    isi: >-
+      Nabi ﷺ bersabda bahawa senyumanmu kepada saudaramu ialah sedekah. Begitu juga menyuruh kepada kebaikan dan
+      mencegah kemungkaran, menunjukkan jalan kepada orang yang sesat, dan mengalihkan batu atau duri dari laluan
+      orang.
+    amalan: Senyum kepada setiap orang yang anda temui hari ini, bermula dengan ahli keluarga sendiri.
+    rujukan:
+      - Jami' at-Tirmizi 1956 (hasan menurut Darussalam)
+
+  - id: tangan-atas
+    tema: sedekah
+    tajuk: Tangan yang memberi
+    isi: >-
+      Nabi ﷺ bersabda bahawa tangan yang di atas lebih baik daripada tangan yang di bawah. Tangan di atas ialah yang
+      memberi, dan tangan di bawah ialah yang meminta. Mulakan pemberian dengan orang di bawah tanggungan kita.
+      Sesiapa yang menjaga diri daripada meminta-minta, Allah akan mencukupkannya.
+    amalan: Bantu satu keperluan ahli keluarga hari ini dengan niat sedekah.
+    rujukan:
+      - Sahih al-Bukhari 1427
+      - Sahih Muslim 1033
+
+  - id: nafkah-keluarga
+    tema: sedekah
+    tajuk: Belanja untuk keluarga pun sedekah
+    isi: >-
+      Wang yang dibelanjakan untuk keluarga dengan mengharapkan pahala dikira sedekah. Nabi ﷺ menyebut bahawa antara
+      dinar yang kita belanjakan, yang paling besar pahalanya ialah yang dibelanjakan untuk keluarga. Malah suapan
+      makanan ke mulut isteri pun diberi pahala.
+    amalan: Ketika membeli barang dapur atau membayar bil hari ini, niatkan kerana Allah.
+    rujukan:
+      - Sahih al-Bukhari 55
+      - Sahih Muslim 995
+      - Sahih al-Bukhari 56
+
+  - id: tiga-amalan
+    tema: sedekah
+    tajuk: Tiga amalan yang tidak terputus
+    isi: >-
+      Nabi ﷺ bersabda bahawa apabila seseorang meninggal dunia, amalannya terputus kecuali tiga: sedekah jariah,
+      ilmu yang dimanfaatkan, dan anak soleh yang mendoakannya. Sedekah jariah ialah pemberian yang manfaatnya
+      berterusan, seperti wakaf, masjid atau telaga air.
+    amalan: Bincang dengan keluarga satu sedekah jariah yang boleh dibuat bersama, walaupun kecil.
+    rujukan:
+      - Sahih Muslim 1631
+      - {u: "https://muftiwp.gov.my/en/artikel/bayan-linnas/3560-bayan-linnas-siri-ke-194-konsep-sedekah-jariah-menjana-kesatuan-ummah", t: "Bayan Linnas Siri ke-194: Konsep sedekah jariah menjana kesatuan ummah"}
+      - {u: "https://www.muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/1377-al-kafi-li-al-fatawi-soalan-387-amalan-selepas-mati", t: "Al-Kafi li al-Fatawi #387: Amalan selepas mati"}
+
+  - id: sedekah-ketika-sihat
+    tema: sedekah
+    tajuk: Sedekah ketika masih sihat
+    isi: >-
+      Seorang sahabat bertanya sedekah apakah yang paling besar pahalanya. Nabi ﷺ menjawab: sedekah ketika kita
+      sihat dan masih sayangkan harta, takut miskin dan berharap menjadi kaya. Jangan tangguhkan sehingga nyawa
+      sampai di kerongkong, baru berpesan: ini untuk si fulan, itu untuk si fulan.
+    amalan: Jika ada niat untuk bersedekah, laksanakan hari ini, jangan tunggu esok.
+    rujukan:
+      - Sahih al-Bukhari 1419
+      - Sahih Muslim 1032a
+
+  - id: sedekah-rahsia
+    tema: sedekah
+    tajuk: Sedekah secara rahsia
+    isi: >-
+      Antara tujuh golongan yang mendapat naungan Allah pada hari tiada naungan selain naungan-Nya ialah orang yang
+      bersedekah secara rahsia, sehingga tangan kirinya tidak tahu apa yang diberi oleh tangan kanannya. Surah
+      Al-Baqarah ayat 271 juga memuji sedekah secara terang, namun menyebut sedekah yang disembunyikan untuk fakir
+      miskin sebagai lebih baik.
+    amalan: Beri satu sedekah hari ini tanpa memberitahu sesiapa.
+    rujukan:
+      - Sahih al-Bukhari 1423
+      - Sahih Muslim 1031a
+      - ayat 2:271
+
+  - id: sedekah-kerabat
+    tema: sedekah
+    tajuk: Sedekah kepada saudara, dua pahala
+    isi: >-
+      Nabi ﷺ bersabda bahawa sedekah kepada orang miskin ialah satu sedekah, manakala sedekah kepada saudara
+      sendiri mendapat dua: pahala sedekah dan pahala menyambung silaturahim. Jangan lupa saudara sendiri yang
+      sedang dalam kesusahan.
+    amalan: Tanya khabar seorang saudara hari ini; jika dia susah, bantu sekadar yang mampu.
+    rujukan:
+      - Sunan an-Nasa'i 2582 (sahih menurut Darussalam)
+      - Sunan Ibn Majah 1844 (sahih menurut Darussalam)
+
+  - id: dua-malaikat
+    tema: sedekah
+    tajuk: Doa dua malaikat setiap pagi
+    isi: >-
+      Nabi ﷺ menyebut bahawa setiap pagi dua malaikat turun. Seorang memohon kepada Allah supaya orang yang
+      berbelanja pada jalan kebaikan diberi ganti, dan seorang lagi memohon supaya orang yang bakhil ditimpa
+      kerugian.
+    amalan: Belanjakan sesuatu pada jalan kebaikan hari ini, tanpa takut harta berkurang.
+    rujukan:
+      - Sahih al-Bukhari 1442
+      - Sahih Muslim 1010
+
+  - id: sedekah-untuk-arwah
+    tema: sedekah
+    tajuk: Sedekah untuk ibu bapa yang telah tiada
+    isi: >-
+      Seorang lelaki memberitahu Nabi ﷺ bahawa ibunya meninggal dunia secara mengejut, dan dia yakin ibunya akan
+      bersedekah jika sempat berkata-kata. Dia bertanya, adakah ibunya mendapat pahala jika dia bersedekah bagi
+      pihak ibunya. Nabi ﷺ menjawab: Ya.
+    amalan: Sedekah sedikit hari ini dengan niat pahalanya untuk arwah yang kita sayangi.
+    rujukan:
+      - Sahih al-Bukhari 1388
+      - Sahih Muslim 1004a
+      - {u: "https://www.muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/2340-al-kafi-719-mayat-mendapat-manfaat-sedekah-orang-hidup", t: "Al-Kafi #719: Mayat mendapat manfaat sedekah orang hidup"}
+
+  - id: sedekah-halal
+    tema: sedekah
+    tajuk: Sedekah daripada pendapatan yang halal
+    isi: >-
+      Allah hanya menerima yang baik. Nabi ﷺ bersabda bahawa sesiapa yang bersedekah walau senilai sebiji kurma
+      daripada pendapatan yang halal, Allah menerimanya dan membesarkannya, seperti seseorang membela anak kudanya,
+      sehingga menjadi sebesar gunung.
+    amalan: Pastikan pendapatan kita bersih, dan bersedekahlah daripada yang terbaik.
+    rujukan:
+      - Sahih al-Bukhari 1410
+      - Sahih Muslim 1014a
+
+  - id: jangan-pandang-kecil
+    tema: sedekah
+    tajuk: Jangan pandang kecil kebaikan
+    isi: >-
+      Nabi ﷺ berpesan supaya jangan sekali-kali memandang kecil sebarang kebaikan, walaupun sekadar bertemu saudara
+      dengan wajah yang manis. Kebaikan yang kecil tetapi ikhlas tetap bernilai di sisi Allah.
+    amalan: Sambut ahli keluarga yang pulang hari ini dengan wajah yang manis.
+    rujukan:
+      - Sahih Muslim 2626
+
+  - id: tiada-harta
+    tema: sedekah
+    tajuk: Tiada harta pun boleh bersedekah
+    isi: >-
+      Nabi ﷺ bersabda bahawa setiap Muslim perlu bersedekah. Bagaimana jika tiada harta? Bekerjalah dengan tangan,
+      beri manfaat kepada diri dan bersedekah. Jika tidak mampu, bantu orang yang dalam kesusahan. Jika tidak mampu
+      juga, lakukan kebaikan dan tahan diri daripada keburukan; itu pun sedekah.
+    amalan: "Jika tiada wang, sedekahkan tenaga: bantu satu kerja orang lain hari ini."
+    rujukan:
+      - Sahih al-Bukhari 1445
+      - Sahih Muslim 1008a
+
+  - id: sedekah-padam-dosa
+    tema: sedekah
+    tajuk: Sedekah memadamkan kesalahan
+    isi: >-
+      Nabi ﷺ bersabda bahawa sedekah memadamkan kesalahan sebagaimana air memadamkan api. Apabila tersalah atau
+      terlanjur, segeralah bertaubat dan iringi dengan amal kebaikan.
+    amalan: Jika terlanjur hari ini, segera beristighfar dan iringi dengan satu sedekah.
+    doa: istighfar-100
+    rujukan:
+      - Jami' at-Tirmizi 2616 (hasan menurut Darussalam)
+
+  - id: sedekah-sendi
+    tema: sedekah
+    tajuk: Sedekah untuk setiap sendi
+    isi: >-
+      Nabi ﷺ menyebut bahawa setiap sendi tubuh perlu bersedekah setiap hari matahari terbit. Antaranya: berlaku
+      adil antara dua orang, membantu orang menaiki kenderaannya atau mengangkat barangnya, kata-kata yang baik,
+      setiap langkah menuju solat, dan mengalihkan halangan dari jalan.
+    amalan: Berjalan ke masjid atau surau untuk satu solat hari ini, atau bantu orang mengangkat barangnya.
+    rujukan:
+      - Sahih Muslim 1009
+      - Sahih al-Bukhari 2989
+
+  - id: jangan-mengungkit
+    tema: sedekah
+    tajuk: Jangan rosakkan sedekah dengan mengungkit
+    isi: >-
+      Surah Al-Baqarah ayat 263 dan 264 mengingatkan bahawa sedekah yang diungkit-ungkit atau diiringi kata-kata
+      yang menyakitkan boleh menghapuskan pahalanya. Kata-kata yang baik dan memaafkan lebih baik daripada
+      pemberian yang melukakan hati. Beri, kemudian lupakan.
+    amalan: Jika pernah mengungkit pemberian, mohon maaf kepada orang itu.
+    rujukan:
+      - ayat 2:263-264
+      - {u: "https://muftiwp.gov.my/en/artikel/irsyad-fatwa/irsyad-fatwa-umum-cat/6222-irsyad-hukum-siri-ke-897-bolehkah-tidak-menghalalkan-pemberian-yang-sudah-diberi", t: "Irsyad Hukum Siri ke-897: Bolehkah tidak menghalalkan pemberian yang sudah diberi?"}
+
+  - id: beri-yang-disayangi
+    tema: sedekah
+    tajuk: Beri daripada apa yang kita sayang
+    isi: >-
+      Surah Ali 'Imran ayat 92 mengaitkan kebajikan yang sempurna dengan membelanjakan sebahagian daripada apa yang
+      kita sayangi. Selepas ayat itu turun, Abu Talhah menyedekahkan kebun kesayangannya, Bairuha', dan atas
+      nasihat Nabi ﷺ dia membahagikannya kepada kaum kerabatnya.
+    amalan: Pilih satu barang yang masih elok dan kita sayang, kemudian berikan kepada yang memerlukan.
+    rujukan:
+      - ayat 3:92
+      - Sahih al-Bukhari 1461
+
+  - id: benih-tujuh-tangkai
+    tema: sedekah
+    tajuk: Seperti sebiji benih
+    isi: >-
+      Surah Al-Baqarah ayat 261 mengumpamakan harta yang dibelanjakan pada jalan Allah seperti sebiji benih yang
+      tumbuh menjadi tujuh tangkai, setiap tangkai penuh dengan biji. Pemberian kecil hari ini, insya-Allah,
+      dilipatgandakan oleh Allah bagi sesiapa yang Dia kehendaki.
+    amalan: Sedekah sedikit hari ini dan doakan semoga Allah menerimanya.
+    rujukan:
+      - ayat 2:261
+
+  # ------------------------------------------------------------------ sucikan hati
+  - id: segumpal-daging
+    tema: hati
+    tajuk: Segumpal daging bernama hati
+    isi: >-
+      Nabi ﷺ bersabda bahawa dalam tubuh ada segumpal daging. Jika ia baik, baiklah seluruh tubuh; jika ia rosak,
+      rosaklah seluruh tubuh. Itulah hati. Menjaga hati bermakna menjaga seluruh hidup kita.
+    amalan: "Luangkan dua minit sebelum tidur untuk bertanya: apa yang mengisi hati saya hari ini?"
+    rujukan:
+      - Sahih al-Bukhari 52
+      - Sahih Muslim 1599a
+
+  - id: allah-melihat-hati
+    tema: hati
+    tajuk: Allah melihat hati dan amalan
+    isi: >-
+      Nabi ﷺ bersabda bahawa Allah tidak melihat rupa paras dan harta kita, tetapi Dia melihat hati dan amalan
+      kita. Orang mungkin menilai pakaian dan kereta, tetapi di sisi Allah yang dikira ialah isi hati dan apa yang
+      kita lakukan.
+    amalan: Jangan menilai orang hari ini berdasarkan rupa atau hartanya.
+    rujukan:
+      - Sahih Muslim 2564c
+
+  - id: niat
+    tema: hati
+    tajuk: Semuanya bermula dengan niat
+    isi: >-
+      Nabi ﷺ bersabda bahawa setiap amalan bergantung pada niat, dan setiap orang mendapat apa yang diniatkannya.
+      Kerja harian seperti memasak, mencari rezeki dan menjaga orang tua boleh menjadi ibadah apabila diniatkan
+      kerana Allah.
+    amalan: Sebelum memulakan kerja hari ini, niatkan kerana Allah.
+    rujukan:
+      - Sahih al-Bukhari 1
+      - Sahih Muslim 1907a
+
+  - id: titik-hitam
+    tema: hati
+    tajuk: Hati yang bertompok hitam
+    isi: >-
+      Nabi ﷺ bersabda bahawa apabila seorang mukmin melakukan dosa, satu titik hitam terbentuk di hatinya. Jika
+      dia bertaubat, meninggalkan dosa itu dan beristighfar, hatinya kembali bersih. Jika dosanya bertambah, titik
+      itu pun bertambah.
+    amalan: Istighfar 100 kali hari ini, perlahan-lahan dengan hati.
+    doa: istighfar-100
+    rujukan:
+      - Jami' at-Tirmizi 3334 (hasan menurut Darussalam)
+      - Sunan Ibn Majah 4244 (hasan menurut Darussalam)
+      - {u: "https://muftiwp.gov.my/en/artikel/irsyad-al-hadith/6433-irsyad-al-hadith-siri-ke-573-kefahaman-hadis-satu-dosa-satu-titik-hitam-pada-hati", t: "Irsyad al-Hadith Siri ke-573: Kefahaman hadis satu dosa satu titik hitam pada hati"}
+
+  - id: istighfar-nabi
+    tema: hati
+    tajuk: Nabi ﷺ pun beristighfar setiap hari
+    isi: >-
+      Nabi ﷺ menyebut bahawa ada kalanya hati baginda terasa seperti diliputi, lalu baginda beristighfar kepada
+      Allah seratus kali sehari. Jika Nabi ﷺ yang maksum pun beristighfar setiap hari, kita lebih-lebih lagi
+      memerlukannya.
+    amalan: "Jadikan istighfar zikir ketika menunggu hari ini: dalam kereta, di klinik, atau sebelum tidur."
+    doa: istighfar-100
+    rujukan:
+      - Sahih Muslim 2702a
+
+  - id: hati-berbolak-balik
+    tema: hati
+    tajuk: Mohon hati tetap dalam ketaatan
+    isi: >-
+      Hati manusia mudah berbolak-balik. Nabi ﷺ menyebut bahawa Allah memalingkan hati manusia sebagaimana yang Dia
+      kehendaki, lalu baginda berdoa supaya Allah memalingkan hati kita kepada ketaatan kepada-Nya. Jangan terlalu
+      yakin dengan diri; mohonlah keteguhan hati setiap hari.
+    amalan: Baca doa memohon keteguhan hati selepas solat hari ini.
+    doa: muqallibal-qulub
+    rujukan:
+      - Sahih Muslim 2655
+
+  - id: jangan-dengki
+    tema: hati
+    tajuk: Jangan saling mendengki
+    isi: >-
+      Nabi ﷺ berpesan: jangan saling membenci, jangan saling mendengki, jangan saling membelakangi, dan jadilah
+      hamba-hamba Allah yang bersaudara. Dengki membuat hati sakit melihat nikmat orang lain, sedangkan nikmat itu
+      pemberian Allah.
+    amalan: Apabila melihat nikmat orang lain hari ini, doakan keberkatan untuknya.
+    rujukan:
+      - Sahih al-Bukhari 6065
+
+  - id: iri-yang-dibenarkan
+    tema: hati
+    tajuk: Iri hati yang dibenarkan
+    isi: >-
+      Nabi ﷺ bersabda bahawa tidak boleh iri hati kecuali dalam dua perkara: orang yang Allah beri harta lalu dia
+      membelanjakannya pada jalan kebenaran, dan orang yang Allah beri ilmu lalu dia beramal dan mengajarkannya.
+      Iri seperti ini tidak mahu nikmat orang hilang; ia mahu kita juga berbuat baik yang sama.
+    amalan: Pilih seorang yang kita kagumi kebaikannya, dan contohi satu amalannya hari ini.
+    rujukan:
+      - Sahih al-Bukhari 73
+      - Sahih Muslim 816
+
+  - id: ikhlas
+    tema: hati
+    tajuk: Ikhlas, bukan kerana pujian
+    isi: >-
+      Dalam satu hadis qudsi, Allah menyebut bahawa Dia paling tidak memerlukan sekutu. Sesiapa yang melakukan
+      amalan sambil menyekutukan sesuatu dengan Allah padanya, Allah tinggalkan amalan itu bersama sekutunya.
+      Ikhlas bermaksud beramal kerana Allah, bukan kerana pujian manusia.
+    amalan: Lakukan satu ibadah hari ini yang hanya Allah tahu.
+    rujukan:
+      - Sahih Muslim 2985
+
+  - id: kasih-saudara
+    tema: hati
+    tajuk: Kasihi saudara seperti diri sendiri
+    isi: >-
+      Nabi ﷺ bersabda bahawa tidak sempurna iman seseorang sehingga dia mengasihi untuk saudaranya apa yang dia
+      kasihi untuk dirinya sendiri. Baginda juga menyebut bahawa apabila kita mendoakan saudara tanpa
+      pengetahuannya, malaikat mendoakan perkara yang sama untuk kita.
+    amalan: Doakan kebaikan untuk tiga orang hari ini tanpa pengetahuan mereka.
+    rujukan:
+      - Sahih al-Bukhari 13
+      - Sahih Muslim 45a
+      - Sahih Muslim 2732a
+
+  - id: sombong
+    tema: hati
+    tajuk: Sebesar zarah kesombongan
+    isi: >-
+      Nabi ﷺ bersabda bahawa tidak akan masuk syurga sesiapa yang dalam hatinya ada kesombongan walaupun sebesar
+      zarah. Apabila ditanya tentang orang yang suka berpakaian cantik, baginda menjawab bahawa Allah itu indah dan
+      suka keindahan. Sombong ialah menolak kebenaran dan memandang rendah manusia.
+    amalan: Terima teguran hari ini dengan lapang dada, walaupun daripada orang yang lebih muda.
+    rujukan:
+      - Sahih Muslim 91a
+
+  - id: hati-sejahtera
+    tema: hati
+    tajuk: Hati yang sejahtera
+    isi: >-
+      Surah Asy-Syu'ara' ayat 88 dan 89 menyebut bahawa pada hari kiamat harta dan anak-anak tidak memberi
+      manfaat, kecuali kepada orang yang datang kepada Allah dengan hati yang sejahtera. Hati yang bersih daripada
+      syirik dan sifat-sifat yang buruk ialah bekalan yang sebenar.
+    amalan: Lepaskan satu dendam lama hari ini, supaya hati lebih ringan.
+    rujukan:
+      - ayat 26:88-89
+
+  - id: hati-tenang
+    tema: hati
+    tajuk: Hati tenang dengan mengingati Allah
+    isi: >-
+      Surah Ar-Ra'd ayat 28 mengaitkan ketenangan hati dengan mengingati Allah. Apabila hati gelisah, kembalilah
+      kepada zikir, solat dan doa sebelum mencari ketenangan di tempat lain.
+    amalan: Ambil masa lima minit hari ini untuk berzikir dengan tenang.
+    doa: zikir-empat-kalimah
+    rujukan:
+      - ayat 13:28
+
+  - id: sucikan-jiwa
+    tema: hati
+    tajuk: Beruntunglah yang menyucikan jiwa
+    isi: >-
+      Surah Asy-Syams ayat 9 dan 10 mengaitkan kejayaan seseorang dengan usahanya menyucikan jiwa, dan
+      kerugiannya dengan mengotori jiwa dengan maksiat. Menyucikan jiwa ialah kerja seumur hidup: sedikit demi
+      sedikit, setiap hari.
+    amalan: Tinggalkan satu tabiat buruk yang kecil mulai hari ini.
+    rujukan:
+      - ayat 91:9-10
+
+  # ------------------------------------------------------------------ elak buruk sangka
+  - id: jauhi-sangkaan
+    tema: sangka
+    tajuk: Jauhi sangkaan
+    isi: >-
+      Nabi ﷺ berpesan supaya berhati-hati dengan sangkaan, kerana sangkaan ialah sedusta-dusta percakapan. Jangan
+      mencari-cari keburukan orang, jangan mengintip, dan jadilah hamba Allah yang bersaudara.
+    amalan: Jika terlintas sangkaan buruk hari ini, cari tiga kemungkinan yang baik.
+    rujukan:
+      - Sahih al-Bukhari 6064
+      - Sahih Muslim 2563a
+
+  - id: tiga-larangan
+    tema: sangka
+    tajuk: Tiga larangan dalam satu ayat
+    isi: >-
+      Surah Al-Hujurat ayat 12 menyebut tiga larangan berturut-turut: banyak bersangka, mengintip keburukan orang,
+      dan mengumpat. Ayat itu mengumpamakan mengumpat seperti memakan daging saudara yang telah mati. Ketiga-tiganya
+      merosakkan persaudaraan.
+    amalan: "Apabila mendengar cerita tentang orang lain hari ini, tanya diri: perlukah saya tahu?"
+    rujukan:
+      - ayat 49:12
+
+  - id: tabayyun
+    tema: sangka
+    tajuk: Semak dahulu sebelum percaya
+    isi: >-
+      Surah Al-Hujurat ayat 6 mengajar kita menyemak berita yang dibawa oleh orang fasik, supaya kita tidak
+      menimpakan musibah kepada orang lain kerana tidak tahu, lalu menyesal. Hari ini berita sampai melalui
+      WhatsApp dalam sekelip mata; tabayyun lebih penting daripada sebelumnya.
+    amalan: Sebelum menekan butang kongsi hari ini, semak sumber berita itu dahulu.
+    rujukan:
+      - ayat 49:6
+      - {u: "https://muftiwp.gov.my/ms/artikel/bayan-linnas/3485-bayan-linnas-siri-ke-184-tabayyun-dalam-penerimaan-dan-penyampaian-berita", t: "Bayan Linnas Siri ke-184: Tabayyun dalam penerimaan dan penyampaian berita"}
+
+  - id: tidak-semua-dikongsi
+    tema: sangka
+    tajuk: Tidak semua yang didengar perlu dikongsi
+    isi: >-
+      Nabi ﷺ bersabda bahawa cukuplah seseorang itu berdosa apabila dia menceritakan semua yang dia dengar. Berita
+      yang belum disahkan, jika disebarkan, boleh menjadi fitnah yang merosakkan nama baik orang lain.
+    amalan: Hari ini, jangan sebarkan apa-apa berita yang belum kita sahkan.
+    rujukan:
+      - Sunan Abi Dawud 4992 (sahih menurut al-Albani)
+      - {u: "https://www.muftiwp.gov.my/ms/artikel/bayan-linnas/5768-bayan-linnas-siri-ke-277-tabayyun-ketika-menerima-atau-menyampaikan-berita", t: "Bayan Linnas Siri ke-277: Tabayyun ketika menerima atau menyampaikan berita"}
+
+  - id: sangka-baik-allah
+    tema: sangka
+    tajuk: Bersangka baik dengan Allah
+    isi: >-
+      Dalam satu hadis qudsi, Allah menyebut bahawa Dia mengikut sangkaan hamba-Nya terhadap-Nya, dan Dia
+      bersamanya apabila dia mengingati-Nya. Ketika diuji, yakinlah bahawa Allah Maha Penyayang dan ada hikmah di
+      sebalik setiap ketentuan-Nya.
+    amalan: Ketika berdoa hari ini, berdoalah dengan yakin bahawa Allah mendengar.
+    rujukan:
+      - Sahih al-Bukhari 7405
+      - Sahih Muslim 2675a
+      - {u: "https://www.muftiwp.gov.my/ms/artikel/irsyad-al-hadith/2935-irsyad-al-hadith-siri-ke-325-bersangka-baik-dengan-allah", t: "Irsyad al-Hadith Siri ke-325: Bersangka baik dengan Allah"}
+
+  - id: kisah-safiyyah
+    tema: sangka
+    tajuk: Nabi ﷺ menutup pintu salah sangka
+    isi: >-
+      Ketika Nabi ﷺ beriktikaf, isteri baginda Safiyyah datang menziarahi. Semasa baginda menghantarnya pulang, dua
+      orang sahabat lalu. Baginda segera menerangkan bahawa itu isteri baginda, kerana syaitan bergerak dalam diri
+      manusia seperti aliran darah, dan baginda bimbang ia mencampakkan sangkaan buruk ke dalam hati mereka.
+    amalan: Jika ada perkara yang mungkin disalah faham, terangkan awal-awal kepada keluarga.
+    rujukan:
+      - Sahih al-Bukhari 2035
+      - Sahih Muslim 2175a
+
+  - id: tutup-aib
+    tema: sangka
+    tajuk: Tutuplah aib saudaramu
+    isi: >-
+      Nabi ﷺ bersabda bahawa sesiapa yang menutup aib seorang Muslim, Allah akan menutup aibnya pada hari kiamat.
+      Apabila kita tahu kelemahan orang lain, simpanlah, nasihati dia secara peribadi, dan doakan dia.
+    amalan: Jika terdengar aib seseorang hari ini, biarlah ia berhenti di telinga kita.
+    rujukan:
+      - Sahih al-Bukhari 2442
+      - Sahih Muslim 2580
+      - {u: "https://muftiwp.gov.my/en/artikel/irsyad-fatwa/irsyad-fatwa-umum-cat/5686-irsyad-al-fatwa-siri-ke-786-membuka-aib-yang-dibenarkan-dalam-islam", t: "Irsyad al-Fatwa Siri ke-786: Membuka aib yang dibenarkan dalam Islam"}
+
+  - id: cari-aib
+    tema: sangka
+    tajuk: Jangan mencari-cari kesalahan orang
+    isi: >-
+      Nabi ﷺ memberi amaran: jangan mengumpat orang Islam dan jangan mencari-cari aib mereka. Sesiapa yang
+      mencari-cari aib saudaranya, Allah akan mencari aibnya, dan sesiapa yang Allah cari aibnya, Allah akan
+      mendedahkannya walaupun di dalam rumahnya sendiri.
+    amalan: Hari ini, sibukkan diri dengan memperbaiki kekurangan sendiri.
+    rujukan:
+      - Sunan Abi Dawud 4880 (hasan sahih menurut al-Albani)
+
+  - id: sangka-baik-fitnah
+    tema: sangka
+    tajuk: Sangka baik, benteng daripada fitnah
+    isi: >-
+      Ketika fitnah terhadap Aisyah tersebar, Surah An-Nur ayat 12 menegur orang beriman kerana tidak terus
+      bersangka baik terhadap saudara mereka sendiri dan menolak tuduhan itu sebagai dusta. Sangka baik ialah
+      benteng pertama daripada fitnah.
+    amalan: Apabila mendengar cerita buruk tentang seseorang hari ini, mulakan dengan sangka baik.
+    rujukan:
+      - ayat 24:12
+
+  # ------------------------------------------------------------------ jaga lidah
+  - id: berkata-baik
+    tema: lidah
+    tajuk: Berkata baik atau diam
+    isi: >-
+      Nabi ﷺ bersabda bahawa sesiapa yang beriman kepada Allah dan hari akhirat, hendaklah dia berkata yang baik
+      atau diam. Sebelum bercakap atau menaip, tanya diri: benarkah, perlukah, dan baikkah?
+    amalan: Hari ini, berhenti sejenak sebelum membalas mesej yang membuat kita marah.
+    rujukan:
+      - Sahih al-Bukhari 6018
+      - Sahih Muslim 47a
+
+  - id: apa-itu-mengumpat
+    tema: lidah
+    tajuk: Apa itu mengumpat?
+    isi: >-
+      Nabi ﷺ menerangkan bahawa mengumpat ialah menyebut tentang saudaramu sesuatu yang dia tidak suka. Jika apa
+      yang disebut itu benar, itulah mengumpat; jika tidak benar, itu lebih berat lagi, iaitu fitnah. Ulama
+      menyebut beberapa keadaan yang dibenarkan, seperti mengadu kezaliman atau meminta nasihat.
+    amalan: Jika perbualan hari ini mula menyebut keburukan orang, ubah topik dengan baik.
+    rujukan:
+      - Sahih Muslim 2589
+      - {u: "https://www.muftiwp.gov.my/ms/artikel/irsyad-al-hadith/3154-irsyad-al-hadith-siri-ke-346-mengumpat-yang-dibenarkan", t: "Irsyad al-Hadith Siri ke-346: Mengumpat yang dibenarkan"}
+
+  - id: selamat-dari-lidah
+    tema: lidah
+    tajuk: Orang lain selamat daripada lidah kita
+    isi: >-
+      Nabi ﷺ bersabda bahawa seorang Muslim ialah orang yang Muslim lain selamat daripada lidah dan tangannya.
+      Ukuran Islam kita bukan hanya ibadah, tetapi juga sejauh mana orang di sekeliling kita aman daripada
+      kata-kata dan perbuatan kita.
+    amalan: Elakkan satu kata-kata sindiran yang biasa kita ucapkan.
+    rujukan:
+      - Sahih al-Bukhari 10
+      - Sahih Muslim 40
+
+  - id: batu-api
+    tema: lidah
+    tajuk: Jangan menjadi batu api
+    isi: >-
+      Nabi ﷺ bersabda bahawa orang yang suka mengadu domba, iaitu membawa cerita untuk melaga-lagakan orang, tidak
+      akan masuk syurga. Jika seseorang membawa cerita buruk tentang orang lain kepada kita, berhentikan di situ
+      dan jangan sampaikan kepada orang ketiga.
+    amalan: Hari ini, jadilah penamat cerita, bukan penyambungnya.
+    rujukan:
+      - Sahih al-Bukhari 6056
+      - Sahih Muslim 105a
+
+  - id: bukan-pencela
+    tema: lidah
+    tajuk: Orang beriman bukan pencela
+    isi: >-
+      Nabi ﷺ bersabda bahawa orang beriman bukanlah orang yang suka mencela, melaknat, berkata keji atau kesat.
+      Lidah yang biasa berkata baik ialah tanda hati yang terjaga.
+    amalan: Gantikan satu kata-kata kasar dengan kata-kata yang lembut hari ini.
+    rujukan:
+      - Jami' at-Tirmizi 1977 (hasan menurut Darussalam)
+
+  # ------------------------------------------------------------------ sabar dan pemaaf
+  - id: orang-kuat
+    tema: marah
+    tajuk: Orang yang kuat sebenarnya
+    isi: >-
+      Nabi ﷺ bersabda bahawa orang yang kuat bukanlah yang menang bergusti, tetapi orang yang dapat mengawal
+      dirinya ketika marah. Kekuatan sebenar ialah menahan, bukan melepaskan.
+    amalan: Jika marah hari ini, diam dahulu sebelum bercakap.
+    rujukan:
+      - Sahih al-Bukhari 6114
+      - Sahih Muslim 2609a
+      - {u: "https://muftiwp.gov.my/ms/artikel/irsyad-al-hadith/4839-irsyad-al-hadith-siri-ke-522-adakah-terdapat-hadis-tentang-larangan-marah", t: "Irsyad al-Hadith Siri ke-522: Adakah terdapat hadis tentang larangan marah?"}
+
+  - id: jangan-marah
+    tema: marah
+    tajuk: Jangan marah
+    isi: >-
+      Seorang lelaki meminta nasihat daripada Nabi ﷺ. Baginda menjawab: jangan marah. Lelaki itu mengulangi
+      permintaannya beberapa kali, dan setiap kali baginda menjawab: jangan marah. Nasihat yang pendek, tetapi
+      menyelamatkan banyak hubungan.
+    amalan: Kenal pasti satu perkara yang selalu membuat kita marah, dan rancang cara menghadapinya dengan tenang.
+    rujukan:
+      - Sahih al-Bukhari 6116
+      - {u: "https://www.muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/2731-al-kafi-877-nasihat-dan-tips-untuk-mengawal-kemarahan", t: "Al-Kafi #877: Nasihat dan tips untuk mengawal kemarahan"}
+
+  - id: taawuz-ketika-marah
+    tema: marah
+    tajuk: Ketika marah, berlindunglah dengan Allah
+    isi: >-
+      Dua orang bertengkar di hadapan Nabi ﷺ dan seorang daripadanya sangat marah. Baginda menyebut bahawa ada
+      satu kalimah yang, jika diucapkan, akan menghilangkan marahnya: memohon perlindungan dengan Allah daripada
+      syaitan.
+    amalan: Amalkan bacaan memohon perlindungan ini apabila mula terasa marah.
+    doa: marah
+    rujukan:
+      - Sahih al-Bukhari 6115
+
+  - id: duduk-baring
+    tema: marah
+    tajuk: Ubah kedudukan ketika marah
+    isi: >-
+      Nabi ﷺ berpesan: jika seseorang marah ketika berdiri, hendaklah dia duduk. Jika marahnya hilang, itu baik;
+      jika belum, hendaklah dia berbaring. Mengubah kedudukan badan memberi masa untuk hati menjadi tenang.
+    amalan: Jika marah hari ini, duduk dahulu dan tarik nafas perlahan-lahan.
+    rujukan:
+      - Sunan Abi Dawud 4782 (sahih menurut al-Albani)
+
+  - id: menahan-memaafkan
+    tema: marah
+    tajuk: Menahan marah dan memaafkan
+    isi: >-
+      Surah Ali 'Imran ayat 134 menyifatkan orang bertakwa sebagai mereka yang berbelanja ketika senang dan susah,
+      menahan marah, dan memaafkan orang lain. Ulama menerangkan bahawa memaafkan lebih tinggi daripada sekadar
+      menahan marah, kerana orang yang menahan marah mungkin masih menyimpan dendam.
+    amalan: Maafkan satu kesalahan kecil orang lain hari ini tanpa mengungkitnya.
+    rujukan:
+      - ayat 3:134
+      - {u: "https://www.muftiwp.gov.my/ms/artikel/irsyad-hukum/umum/5510-irsyad-al-fatwa-siri-ke-748-hukum-tidak-memberi-kemaafan", t: "Irsyad Hukum Siri ke-748: Hukum tidak memberi kemaafan"}
+
+  - id: abu-bakar-memaafkan
+    tema: marah
+    tajuk: Memaafkan orang yang melukakan hati kita
+    isi: >-
+      Abu Bakar pernah bersumpah untuk berhenti membantu Mistah, saudaranya yang terlibat menyebarkan fitnah
+      terhadap Aisyah. Lalu turun Surah An-Nur ayat 22 yang mengajak supaya memaafkan dan berlapang dada, dan
+      mengaitkannya dengan harapan untuk diampunkan Allah. Abu Bakar pun menyambung semula bantuannya.
+    amalan: Fikirkan seorang yang sukar dimaafkan, dan doakan kebaikan untuknya hari ini.
+    rujukan:
+      - ayat 24:22
+      - Sahih al-Bukhari 4750
+
+  - id: amalan-tertangguh
+    tema: marah
+    tajuk: Keampunan tertangguh kerana bermusuhan
+    isi: >-
+      Nabi ﷺ bersabda bahawa pintu-pintu syurga dibuka pada hari Isnin dan Khamis, lalu diampunkan setiap hamba
+      yang tidak menyekutukan Allah, kecuali dua orang yang sedang bermusuhan. Urusan mereka ditangguhkan sehingga
+      mereka berdamai.
+    amalan: Sebelum hari Isnin atau Khamis yang akan datang, bersihkan hati daripada dendam terhadap sesiapa.
+    rujukan:
+      - Sahih Muslim 2565a
+
+  # ------------------------------------------------------------------ syukur dan reda
+  - id: lihat-ke-bawah
+    tema: syukur
+    tajuk: Lihat orang yang di bawah
+    isi: >-
+      Nabi ﷺ berpesan supaya kita melihat orang yang lebih rendah daripada kita dan tidak melihat orang yang lebih
+      tinggi, supaya kita tidak memandang remeh nikmat Allah. Inilah kunci hati yang cukup dan bersyukur.
+    amalan: Sebut tiga nikmat Allah hari ini sebelum tidur.
+    rujukan:
+      - Sahih Muslim 2963c
+      - Sahih al-Bukhari 6490
+
+  - id: kaya-jiwa
+    tema: syukur
+    tajuk: Kaya yang sebenar
+    isi: >-
+      Nabi ﷺ bersabda bahawa kaya bukanlah dengan banyaknya harta, tetapi kaya yang sebenar ialah kaya jiwa. Ada
+      orang yang hartanya sedikit tetapi hatinya tenang, dan ada yang hartanya banyak tetapi hatinya tidak pernah
+      cukup.
+    amalan: Tangguhkan satu pembelian yang tidak perlu hari ini.
+    rujukan:
+      - Sahih al-Bukhari 6446
+      - Sahih Muslim 1051
+
+  - id: ajaibnya-mukmin
+    tema: syukur
+    tajuk: Ajaibnya urusan orang beriman
+    isi: >-
+      Nabi ﷺ bersabda bahawa urusan orang beriman itu menakjubkan: semuanya baik baginya. Jika dia mendapat
+      kesenangan, dia bersyukur, dan itu baik baginya. Jika dia ditimpa kesusahan, dia bersabar, dan itu juga baik
+      baginya.
+    amalan: Apa sahaja yang berlaku hari ini, sebut Alhamdulillah.
+    rujukan:
+      - Sahih Muslim 2999
+
+  - id: tercucuk-duri
+    tema: syukur
+    tajuk: Walau tercucuk duri
+    isi: >-
+      Nabi ﷺ bersabda bahawa tiada keletihan, sakit, susah hati, kesedihan, gangguan atau dukacita yang menimpa
+      seorang Muslim, walaupun tercucuk duri, melainkan Allah menghapuskan sebahagian kesalahannya dengannya.
+    amalan: Ketika sakit atau penat hari ini, bersabar dan harapkan pahala daripada Allah.
+    rujukan:
+      - Sahih al-Bukhari 5641
+      - Sahih Muslim 2573
+
+  - id: syukur-tambah-nikmat
+    tema: syukur
+    tajuk: Syukur menambah nikmat
+    isi: >-
+      Surah Ibrahim ayat 7 mengingatkan bahawa jika kita bersyukur, Allah akan menambah nikmat-Nya, dan jika kita
+      kufur nikmat, azab-Nya amat keras. Syukur bukan hanya di lidah; ia juga bermaksud menggunakan nikmat untuk
+      taat kepada-Nya.
+    amalan: Gunakan satu nikmat hari ini, sama ada masa, kesihatan atau harta, untuk kebaikan.
+    rujukan:
+      - ayat 14:7
+
+  - id: seolah-memiliki-dunia
+    tema: syukur
+    tajuk: Seolah-olah memiliki dunia
+    isi: >-
+      Nabi ﷺ bersabda bahawa sesiapa yang bangun pagi dalam keadaan aman, sihat tubuh badannya, dan ada makanan
+      untuk hari itu, seolah-olah dunia telah dihimpunkan untuknya.
+    amalan: "Syukuri tiga perkara hari ini: rasa aman, kesihatan, dan rezeki yang cukup."
+    rujukan:
+      - Jami' at-Tirmizi 2346 (hasan menurut Darussalam)
+
+  # ------------------------------------------------------------------ keluarga dan silaturahim
+  - id: silaturahim-rezeki
+    tema: keluarga
+    tajuk: Silaturahim melapangkan rezeki
+    isi: >-
+      Nabi ﷺ bersabda bahawa sesiapa yang ingin dilapangkan rezekinya dan dipanjangkan umurnya, hendaklah dia
+      menyambung silaturahim. Ulama menjelaskan, antaranya ialah keberkatan pada rezeki dan umur, serta taufik
+      untuk mengisi masa dengan perkara yang bermanfaat.
+    amalan: Telefon seorang saudara yang lama tidak dihubungi hari ini.
+    rujukan:
+      - Sahih al-Bukhari 5986
+      - Sahih Muslim 2557a
+      - {u: "https://muftiwp.gov.my/en/artikel/irsyad-fatwa/irsyad-fatwa-umum-cat/6233-irsyad-hukum-siri-ke-898-adakah-menyambung-silaturahim-hanya-untuk-yang-terputus-sahaja", t: "Irsyad Hukum Siri ke-898: Adakah menyambung silaturahim hanya untuk yang terputus sahaja?"}
+
+  - id: penyambung-sebenar
+    tema: keluarga
+    tajuk: Penyambung silaturahim yang sebenar
+    isi: >-
+      Nabi ﷺ bersabda bahawa penyambung silaturahim bukanlah orang yang sekadar membalas kebaikan saudaranya,
+      tetapi orang yang menyambung semula hubungan apabila ia diputuskan. Mudah berbaik dengan yang baik; ujiannya
+      ialah dengan saudara yang menjauh.
+    amalan: Hubungi seorang saudara yang jarang menghubungi kita.
+    rujukan:
+      - Sahih al-Bukhari 5991
+      - {u: "https://muftiwp.gov.my/en/artikel/irsyad-fatwa/irsyad-fatwa-umum-cat/6233-irsyad-hukum-siri-ke-898-adakah-menyambung-silaturahim-hanya-untuk-yang-terputus-sahaja", t: "Irsyad Hukum Siri ke-898: Adakah menyambung silaturahim hanya untuk yang terputus sahaja?"}
+
+  - id: ibumu
+    tema: keluarga
+    tajuk: Ibumu, ibumu, ibumu
+    isi: >-
+      Seorang lelaki bertanya kepada Nabi ﷺ siapakah yang paling berhak dilayan dengan baik. Baginda menjawab:
+      ibumu. Dia bertanya lagi, dan baginda menjawab ibumu, sehingga tiga kali. Kali keempat baginda menjawab:
+      bapamu.
+    amalan: Hubungi atau ziarahi ibu hari ini; jika ibu sudah tiada, doakan dan sedekahkan pahala untuknya.
+    rujukan:
+      - Sahih al-Bukhari 5971
+      - Sahih Muslim 2548a
+      - {u: "https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/3281-al-kafi-1203-mengapakah-didahulukan-berbuat-baik-kepada-ibu-sebanyak-tiga-kali", t: "Al-Kafi #1203: Mengapakah didahulukan berbuat baik kepada ibu sebanyak tiga kali?"}
+
+  - id: ibu-bapa-tua
+    tema: keluarga
+    tajuk: Peluang syurga bersama ibu bapa yang tua
+    isi: >-
+      Nabi ﷺ menyebut kerugian orang yang sempat bersama ibu bapanya ketika mereka tua, salah seorang atau
+      kedua-duanya, tetapi tidak masuk syurga. Berbakti kepada ibu bapa yang tua ialah peluang besar yang tidak
+      kekal lama.
+    amalan: Luangkan masa yang tenang bersama ibu bapa atau warga emas dalam keluarga hari ini.
+    rujukan:
+      - Sahih Muslim 2551a
+      - {u: "https://www.muftiwp.gov.my/ms/artikel/irsyad-al-hadith/3212-irsyad-al-hadith-siri-ke-356-tanggungjawab-anak-terhadap-ibubapa", t: "Irsyad al-Hadith Siri ke-356: Tanggungjawab anak terhadap ibu bapa"}
+
+  - id: terbaik-kepada-keluarga
+    tema: keluarga
+    tajuk: Terbaik kepada keluarga sendiri
+    isi: >-
+      Nabi ﷺ bersabda bahawa sebaik-baik kamu ialah yang paling baik kepada isteri dan keluarganya, dan baginda
+      ialah yang paling baik kepada keluarga baginda. Akhlak sebenar diuji di rumah, bukan di hadapan orang ramai.
+    amalan: Ucapkan terima kasih kepada pasangan atau ahli keluarga atas satu perkara hari ini.
+    rujukan:
+      - Sunan Ibn Majah 1977 (hasan menurut Darussalam)
+
+  - id: kasih-anak
+    tema: keluarga
+    tajuk: Kasih sayang kepada anak-anak
+    isi: >-
+      Nabi ﷺ mencium cucunya, al-Hasan. Seorang lelaki yang melihatnya berkata dia mempunyai sepuluh orang anak
+      tetapi tidak pernah mencium seorang pun. Baginda memandangnya lalu bersabda bahawa sesiapa yang tidak
+      menyayangi tidak akan disayangi.
+    amalan: Peluk anak atau cucu hari ini, dan beritahu mereka bahawa kita sayang.
+    rujukan:
+      - Sahih al-Bukhari 5997
+      - Sahih Muslim 2318a
+
+  - id: tiga-hari
+    tema: keluarga
+    tajuk: Jangan bermasam muka lebih tiga hari
+    isi: >-
+      Nabi ﷺ bersabda bahawa tidak halal bagi seorang Muslim memulaukan saudaranya lebih daripada tiga malam,
+      sehingga apabila bertemu masing-masing berpaling. Yang terbaik antara mereka ialah yang memulakan salam.
+    amalan: Jika ada yang sedang bermasam muka dengan kita, jadilah yang pertama memberi salam.
+    rujukan:
+      - Sahih al-Bukhari 6077
+      - Sahih Muslim 2560a
+
+  - id: saling-hadiah
+    tema: keluarga
+    tajuk: Saling memberi hadiah
+    isi: >-
+      Nabi ﷺ berpesan supaya saling memberi hadiah, nescaya kamu akan saling menyayangi. Hadiah tidak semestinya
+      mahal; kuih buatan sendiri atau buah tangan dari kampung pun cukup untuk mengeratkan hati.
+    amalan: Beri hadiah kecil kepada seorang ahli keluarga atau jiran hari ini.
+    rujukan:
+      - Al-Adab al-Mufrad 594 (hasan menurut al-Albani)
+
+  - id: sayangi-yang-di-bumi
+    tema: keluarga
+    tajuk: Sayangilah yang di bumi
+    isi: >-
+      Nabi ﷺ bersabda bahawa orang yang penyayang akan disayangi oleh Ar-Rahman. Sayangilah yang di bumi, nescaya
+      kamu akan disayangi oleh Yang di langit.
+    amalan: "Tunjukkan belas kasihan kepada seorang yang lemah hari ini: warga emas, kanak-kanak atau haiwan."
+    rujukan:
+      - Jami' at-Tirmizi 1924 (hasan menurut Darussalam)
+
+  - id: jangan-putuskan
+    tema: keluarga
+    tajuk: Jangan putuskan silaturahim
+    isi: >-
+      Nabi ﷺ memberi amaran bahawa pemutus silaturahim tidak akan masuk syurga. Perselisihan dalam keluarga mungkin
+      berlaku, tetapi jangan biarkan ia menjadi tembok yang memisahkan sehingga ke akhir hayat.
+    amalan: Jika ada saudara yang sudah lama terputus hubungan, mulakan dengan mendoakannya hari ini.
+    rujukan:
+      - Sahih al-Bukhari 5984
+      - Sahih Muslim 2556a
+      - {u: "https://www.muftiwp.gov.my/ms/artikel/irsyad-hukum/umum/3535-irsyad-al-fatwa-siri-ke-312-ancaman-kepada-yang-memutuskan-tali-persaudaraan", t: "Irsyad Hukum Siri ke-312: Ancaman kepada yang memutuskan tali persaudaraan"}

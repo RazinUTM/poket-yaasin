@@ -217,6 +217,95 @@ class IndeksQuran:
         return hasil, zikir
 
 # ---------------------------------------------------------------- utama
+# ---------------- Tazkirah hari ini (kandungan/tazkirah.yaml): BM sahaja; rujukan hadis, ayat (sebagai pengajaran) dan laman mufti.
+# Tiada teks ayat dimuatkan (rujukan ayat hanya label), jadi tidak menambah kiraan juzuk Akta 326.
+TZ_KOL = {'Sahih al-Bukhari': 'bukhari', 'Sahih Muslim': 'muslim', "Sunan an-Nasa'i": 'nasai', 'Sunan Abi Dawud': 'abudawud',
+          "Jami' at-Tirmizi": 'tirmidhi', 'Sunan Ibn Majah': 'ibnmajah', "Muwatta' Malik": 'malik', 'Musnad Ahmad': 'ahmad',
+          'Riyad as-Salihin': 'riyadussalihin', 'Al-Adab al-Mufrad': 'adab'}
+RE_TZ_HADIS = re.compile(r'(' + '|'.join(re.escape(k) for k in TZ_KOL) + r') (\d+)([a-z]?)(?: \(((?:sahih|hasan)(?: sahih)?) menurut (Darussalam|al-Albani)\))?')
+RE_TZ_AYAT = re.compile(r'ayat (\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?')
+RE_TZ_ARAB = re.compile('[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdf9\ufdfb-\ufdff\ufe70-\ufeff]')   # ﷺ (U+FDFA) dibenarkan
+TZ_HAD = {'tajuk': 9, 'isi': 70, 'amalan': 30}   # had perkataan (kad Utama mesti ringkas)
+
+def bina_tazkirah(doa_peta, nota_ids, laman):
+    import urllib.parse
+    p = KAND / 'tazkirah.yaml'
+    if not p.exists(): return {'tema': [], 'senarai': []}
+    raw = yaml.safe_load(p.read_text(encoding='utf-8')) or {}
+    tema = raw.get('tema') or []
+    tema_ids = [str(t.get('id')) for t in tema]
+    if not tema or len(set(tema_ids)) != len(tema_ids) or not all(t.get('nama') for t in tema): RALAT('tazkirah.yaml: tema perlu id unik dan nama')
+    penerbit = {str(x['domain']): str(x['nama']) for x in laman}
+    penerbit['sunnah.com'] = 'sunnah.com'
+    def penerbit_bagi(u):
+        hos = (urllib.parse.urlparse(u).hostname or '').lower()
+        return next((n for d, n in penerbit.items() if hos == d or hos.endswith('.' + d)), None)
+    keluar, ids = [], set()
+    for x in raw.get('senarai') or []:
+        tag = f'tazkirah {x.get("id")}'
+        if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', str(x.get('id') or '')): RALAT(f'{tag}: id mesti huruf kecil dan sengkang'); continue
+        if x['id'] in ids: RALAT(f'{tag}: id berulang')
+        ids.add(x['id'])
+        if x.get('tema') not in tema_ids: RALAT(f'{tag}: tema {x.get("tema")!r} tiada dalam senarai tema')
+        teks = {k: re.sub(r'\s+', ' ', str(x.get(k) or '')).strip() for k in TZ_HAD}
+        for k, had in TZ_HAD.items():
+            t = teks[k]
+            if not t: RALAT(f'{tag}: {k} kosong'); continue
+            if len(t.split()) > had: RALAT(f'{tag}: {k} {len(t.split())} perkataan (had {had}); ringkaskan untuk kad Utama')
+            if RE_TZ_ARAB.search(t): RALAT(f'{tag}: {k} ada tulisan Arab; tazkirah ditulis dalam BM sahaja (teks ayat/hadis hanya dari sumber diperakui)')
+            if '{{' in t or '[[' in t: RALAT(f'{tag}: {k}: guna medan doa/nota/rujukan, bukan {{{{s:a}}}} atau [[nota]]')
+            if re.search('["\u201c\u201d\u00ab\u00bb]', t): RALAT(f'{tag}: {k} ada tanda petik; tulis semula dengan kata-kata sendiri (bukan petikan terjemahan)')
+            if re.search(r'(?<!kenal )\bpasti\b', t, re.I): RALAT(f'{tag}: {k}: jangan janjikan "pasti"; guna insya-Allah')   # "kenal pasti" (kenal) dibenarkan
+        ruj, ada_dalil = [], False
+        for r in x.get('rujukan') or []:
+            if isinstance(r, dict):
+                u, t = str(r.get('u') or ''), str(r.get('t') or '').strip()
+                pb = penerbit_bagi(u) if u.startswith('https://') else None
+                if not t or not pb: RALAT(f'{tag}: bacaan lanjut perlu u (https, domain dalam laman.yaml atau sunnah.com) dan t: {r}'); continue
+                ruj.append({'j': 'baca', 't': t, 'u': u, 'p': pb}); continue
+            r = str(r).strip()
+            m = RE_TZ_HADIS.fullmatch(r)
+            if m:
+                kol, no, huruf, darjat = m.group(1), m.group(2), m.group(3), m.group(4)
+                if kol not in ('Sahih al-Bukhari', 'Sahih Muslim') and not darjat:
+                    RALAT(f'{tag}: {r}: hadis selain Sahihain perlu darjat, cth. "(hasan menurut Darussalam)"')
+                ruj.append({'j': 'hadis', 't': r, 'u': f'https://sunnah.com/{TZ_KOL[kol]}:{no}{huruf}'}); ada_dalil = True; continue
+            m = RE_TZ_AYAT.fullmatch(r)
+            if m:
+                s_, a_, b_ = int(m.group(1)), int(m.group(2)), int(m.group(3)) if m.group(3) else None
+                if s_ not in SURAH or not 1 <= a_ <= SURAH[s_][2] or (b_ and not a_ < b_ <= SURAH[s_][2]): RALAT(f'{tag}: rujukan ayat tidak sah: {r}'); continue
+                lab = f'Surah {SURAH[s_][0]}, ayat {a_}' + ('' if not b_ else f' dan {b_}' if b_ == a_ + 1 else f' hingga {b_}')
+                ruj.append({'j': 'ayat', 't': lab, 'u': ''}); ada_dalil = True; continue
+            RALAT(f'{tag}: rujukan tidak dikenali: {r!r} (format: "Sahih Muslim 2588", "Jami\' at-Tirmizi 1956 (hasan menurut Darussalam)", "ayat 49:12")')
+        if not ada_dalil: RALAT(f'{tag}: perlu sekurang-kurangnya satu rujukan hadis atau ayat')
+        if x.get('doa') and x['doa'] not in doa_peta: RALAT(f'{tag}: doa {x["doa"]} tiada')
+        if x.get('nota') and x['nota'] not in nota_ids: RALAT(f'{tag}: nota {x["nota"]} tiada')
+        keluar.append({'id': x['id'], 'tema': x.get('tema'), 'tajuk': teks['tajuk'], 'isi': teks['isi'], 'amalan': teks['amalan'],
+                       'ruj': ruj, 'doa': x.get('doa') or None, 'nota': x.get('nota') or None})
+    # Susunan giliran: item ke-k daripada n dalam satu tema diletak pada (k + 0.5) / n, jadi tema berselang-seli dan
+    # tema yang lebih banyak muncul lebih kerap. Kemudian elakkan dua hari berturut-turut daripada tema yang sama.
+    kedudukan = []
+    for ti, t in enumerate(tema_ids):
+        xs = [y for y in keluar if y['tema'] == t]
+        if 0 < len(xs) < 3: AMARAN(f'tazkirah.yaml: tema {t} hanya {len(xs)} tazkirah')
+        kedudukan += [((k + 0.5) / len(xs), ti, y) for k, y in enumerate(xs)]
+    giliran = [y for *_, y in sorted(kedudukan, key=lambda z: (z[0], z[1]))]
+    for i in range(1, len(giliran)):
+        if giliran[i]['tema'] == giliran[i - 1]['tema']:
+            j = next((j for j in range(i + 1, len(giliran)) if giliran[j]['tema'] != giliran[i - 1]['tema']), None)
+            if j is not None: giliran.insert(i, giliran.pop(j))
+    if len(giliran) > 3 and giliran[-1]['tema'] == giliran[0]['tema']:   # giliran berulang: hari terakhir bersambung dengan hari pertama
+        akhir = giliran.pop()
+        i = next((i for i in range(len(giliran) - 1, 0, -1) if akhir['tema'] not in (giliran[i - 1]['tema'], giliran[i]['tema'])), len(giliran))
+        giliran.insert(i, akhir)
+    for k in ('disemak', 'mula'):
+        try: datetime.date.fromisoformat(str(raw.get(k)))
+        except ValueError: RALAT(f'tazkirah.yaml: {k} mesti tarikh YYYY-MM-DD')
+    guru = raw.get('guru')
+    if guru is not None and not (isinstance(guru, dict) and guru.get('nama') and guru.get('tarikh')): RALAT('tazkirah.yaml: guru mesti null atau {nama, tarikh}')
+    return {'disemak': str(raw.get('disemak')), 'mula': str(raw.get('mula')), 'guru': guru,
+            'tema': [{'id': str(t['id']), 'nama': str(t['nama'])} for t in tema], 'senarai': giliran}
+
 def bina(tulis=True):
     print('• Memuat sumber Quran')
     Q, bism = muat_quran()
@@ -593,6 +682,7 @@ def bina(tulis=True):
         if dw != {str(x['domain']) for x in laman}: RALAT(f'pelayan/ringkasan-ai.js: DOMAIN tidak sama dengan laman.yaml (beza: {sorted(dw ^ {str(x["domain"]) for x in laman})})')
     for n_ in nota:
         if n_.get('kata') is not None and not (isinstance(n_['kata'], list) and all(isinstance(t, str) and t for t in n_['kata'])): RALAT(f'nota {n_["id"]}: kata mesti senarai teks')
+    tazkirah = bina_tazkirah(doa_peta, nota_ids, laman)
     data = {
         'dibina': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M'),
         'surah': surah, 'ayat': ayat, 'doa': doa, 'templat': templat, 'susunan': susunan,
@@ -600,6 +690,7 @@ def bina(tulis=True):
         'saiz': {'ayat': len(perlu | rujuk), 'perkataan': jumlah_q, 'juzuk': round(nisbah, 3), 'sejuzuk': sejuzuk,
                  'audio': {'ayat': len(perlu | rujuk | audio_sahaja), 'perkataan': jumlah_a, 'juzuk': round(nisbah_a, 3)}},
         'dasar': {'modSelamat': mod_selamat, 'ai': ringkasan_ai}, 'sinonim': sinonim, 'laman': laman, 'khat': khat,
+        'tazkirah': tazkirah,
     }
     js = json.dumps(data, ensure_ascii=False, separators=(',', ':'), default=str)  # default=str: tarikh YAML → 'YYYY-MM-DD'
     kod = hashlib.sha256(js.encode()).hexdigest()[:12]
@@ -608,6 +699,7 @@ def bina(tulis=True):
     print(f'• Kandungan ayat: {jumlah_q} perkataan ≈ {nisbah:.3f} juzuk, baki {sejuzuk - jumlah_q} perkataan sebelum 1 juzuk (tools/senarai-ayat-dalam-app.md)')
     print(f'• Mod Selamat {"AKTIF" if mod_selamat else "tidak aktif"}: teks + audio {jumlah_a} perkataan ≈ {nisbah_a:.3f} juzuk; {sum(1 for x in hafalan if not x["audio"])} surah hafalan dijejak sahaja (audio dalam Smart Quran)')
     print(f'• {len(zon)} zon waktu solat; {len(hafalan)} bacaan hafalan (audio sahaja); {len(avatar["watak"])} watak avatar')
+    print(f'• {len(tazkirah["senarai"])} tazkirah (' + ', '.join(f'{t["id"]} {sum(1 for y in tazkirah["senarai"] if y["tema"] == t["id"])}' for t in tazkirah['tema']) + ')')
     for m in amaran: print('  AMARAN:', m)
     # laporan petikan ayat untuk semakan guru/ustaz
     kira = {}

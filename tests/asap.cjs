@@ -56,7 +56,8 @@ const LALUAN = ['#/', '#/yaasin', '#/tahlil', '#/susunan/tahlil-arwah', '#/susun
   '#/diari', '#/diari/2027-03', '#/diari/2026-13', '#/nota/puasa-sunat', '#/keluarga', '#/hafalan/kahfi', '#/tiada-laluan',
   '#/cari', '#/cari?q=anak%20demam', '#/cari?q=waktu%20asar', '#/cari?q=puasa%20sunat', '#/nota/puasa-sunat?b=3', '#/tasbih?doa=selawat-pendek',
   '#/nota/solat-sunat', '#/nota/amalan-harian', '#/nota/selawat', '#/doa/selawat-tafrijiyah', '#/tasbih?doa=selawat-tafrijiyah',
-  '#/nota/puasa-nabi', '#/nota/puasa-adab', '#/nota/waktu-solat?b=9', '#/cari?q=puasa%20hari%20jumaat'];
+  '#/nota/puasa-nabi', '#/nota/puasa-adab', '#/nota/waktu-solat?b=9', '#/cari?q=puasa%20hari%20jumaat',
+  '#/tazkirah', '#/tazkirah/kisah-safiyyah', '#/tazkirah/tiada-id', '#/cari?q=buruk%20sangka'];
 
 let gagal = 0;
 const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++; console.log('  GAGAL', msg); } };
@@ -141,8 +142,8 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
       semak(/lagi /.test(zonW.pil) && !/WLY01/.test(zonW.pil) && zonW.zon === 'Zon WLY01: ' + ZON_WLY01 && zonW.aria.includes(ZON_WLY01),
         `Utama: solat seterusnya dalam pil; kawasan zon ditulis di bawah jalur waktu (${zonW.zon})`);
       semak(zonW.sumber === 'Sumber: e-Solat JAKIM' && zonW.aria.includes('e-Solat JAKIM'), `Utama: sumber waktu solat ditulis di bawah nama kawasan (${zonW.sumber})`);
-      const susun = await pg.evaluate(() => [...$('.rumah').children].map(e => e.className.split(' ')[0]).filter(c => ['cari-rumah', 'widget-khat', 'grid-apl'].includes(c)).join(' > '));
-      semak(susun === 'cari-rumah > widget-khat > grid-apl', `Utama: zikir hari ini di bawah carian, ikon aplikasi selepasnya (${susun})`);
+      const susun = await pg.evaluate(() => [...$('.rumah').children].map(e => e.className.split(' ')[0]).filter(c => ['cari-rumah', 'widget-khat', 'widget-tz', 'grid-apl'].includes(c)).join(' > '));
+      semak(susun === 'cari-rumah > widget-khat > widget-tz > grid-apl', `Utama: zikir hari ini di bawah carian, tazkirah hari ini di bawah zikir, ikon aplikasi selepasnya (${susun})`);
       // zon dengan nama kawasan paling panjang (KTN01, 97 aksara): baris kawasan dibalut, tiada limpahan
       const panjang = await pg.evaluate(async () => { const asal = T.zon; T.zon = 'KTN01'; simpanT(); lukisSemula(); await new Promise(r => setTimeout(r, 120));
         const e = $('.jam-waktu .jw-zon .jz-tx'), r = {tx: e ? e.textContent : '', baris: e ? Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) : 0, penuh: e ? e.scrollHeight <= e.clientHeight + 1 : false, limpah: document.documentElement.scrollWidth > innerWidth};
@@ -570,6 +571,37 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
       semak(await pg.evaluate(() => { const d = cariDoa(khatHari().id); return d.ul ? !document.querySelector('[aria-label="Sasaran"]') : !!document.querySelector('[aria-label="Sasaran"]'); }), 'Tasbih: sasaran ikut hadis jika ada bilangan; jika tiada, pengguna memilih');
       await pg.click('.cincin-t'); await pg.click('.cincin-t');
       semak((await pg.textContent('.cincin-t .bil b')) === '2', 'Tasbih: bacaan khat dikira');
+      // Tazkirah hari ini (kandungan/tazkirah.yaml): di bawah zikir, bertukar ikut tarikh, rujukan disemak
+      await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(250);
+      semak(await pg.evaluate(() => { const t = tazkirahHari(); return !!t && $('.widget-tz .tz-tajuk').textContent === t.tajuk && $('#tz-t').textContent === 'Tazkirah hari ini' && $('.widget-tz .tz-tema').textContent === namaTemaTz(t.tema) && $('.widget-tz .tz-amalan').textContent.includes(t.amalan); }), 'Tazkirah: kad Utama memaparkan tazkirah hari ini, tema dan amalan');
+      const gil = await pg.evaluate(() => { const L = TZ.senarai, n = L.length, ids = [], tema = [];
+        for (let i = 0; i < 2 * n; i++) { const t = tazkirahHari(new Date(2026, 11, 21 + i)); ids.push(t.id); tema.push(t.tema); }
+        const kira = {}; for (const x of tema.slice(0, n)) kira[x] = (kira[x] || 0) + 1;
+        return {n, unik: new Set(ids.slice(0, n)).size, ulang: ids[n] === ids[0], sama: tema.some((x, i) => i && x === tema[i - 1]), kira, mula: ids[0], tengahMalam: tazkirahHari(new Date(2026, 11, 22, 0, 1)).id === ids[1] && tazkirahHari(new Date(2026, 11, 21, 23, 59)).id === ids[0]}; });
+      semak(gil.n >= 60 && gil.unik === gil.n && gil.ulang && !gil.sama && gil.mula === 'sedekah-tidak-kurang' && gil.tengahMalam, `Tazkirah: ${gil.n} hari berlainan sebelum berulang, bertukar tengah malam, tiada dua hari berturut-turut dengan tema sama`);
+      semak(gil.kira.sedekah === Math.max(...Object.values(gil.kira)) && gil.kira.hati >= 10 && gil.kira.sangka >= 8 && Object.keys(gil.kira).length === 7, `Tazkirah: sedekah paling kerap, diikuti hati dan sangka baik (${JSON.stringify(gil.kira)})`);
+      semak(await pg.evaluate(() => TZ.senarai.every(t => !/[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdf9\ufdfb-\ufdff\ufe70-\ufeff]/.test(t.tajuk + t.isi + t.amalan) && t.ruj.some(r => r.j !== 'baca')
+        && t.ruj.every(r => r.j !== 'hadis' || /^https:\/\/sunnah\.com\/[a-z]+:\d+[a-z]?$/.test(r.u)) && t.ruj.every(r => r.j !== 'ayat' || (!r.u && /^Surah .+, ayat \d+/.test(r.t))))), 'Tazkirah: tiada tulisan Arab (kecuali ﷺ), setiap satu ada rujukan hadis/ayat, hadis dipaut ke sunnah.com, ayat tanpa teks');
+      const tzA = await pg.evaluate(() => $('.widget-tz .tz-tajuk').textContent);
+      semak(await pg.evaluate(() => $('.widget-tz .tz-isi').classList.contains('ringkas') && !$('.widget-tz .tz-lanjut')), 'Tazkirah: isi diringkaskan sebelum dibuka');
+      await pg.click('.widget-tz .kh-tindakan .btn >> text=Baca lagi'); await pg.waitForTimeout(100);
+      semak(await pg.evaluate(() => !$('.widget-tz .tz-isi').classList.contains('ringkas') && $$('.widget-tz .tz-rujuk li').length === tazkirahHari().ruj.length && !!$('.widget-tz a[href^="https://sunnah.com/"]') && !!$('.widget-tz a[href="#/tazkirah"]') && $('.widget-tz [aria-expanded]').getAttribute('aria-expanded') === 'true'), 'Tazkirah: Baca lagi memaparkan isi penuh, rujukan sunnah.com dan pautan Semua tazkirah');
+      await pg.evaluate(() => { window.__kongsi = null; navigator.share = async x => { window.__kongsi = x; }; });
+      await pg.click('.widget-tz .tz-kongsi'); await pg.waitForTimeout(100);
+      semak(await pg.evaluate(() => { const x = window.__kongsi, t = tazkirahHari(); return !!x && x.text.startsWith(t.tajuk) && x.text.includes('Amalan: ' + t.amalan) && x.text.includes('Rujukan: ') && x.url.endsWith('#/tazkirah/' + t.id); }), 'Tazkirah: Kongsi menghantar tajuk, isi, amalan, rujukan dan pautan tazkirah');
+      await pg.evaluate(() => { delete navigator.share; });
+      await pg.click('.widget-tz .kh-tindakan .btn >> text=Lain'); await pg.waitForTimeout(100);
+      semak(await pg.evaluate(t => $('.widget-tz .tz-tajuk').textContent !== t && $('#tz-t').textContent === 'Tazkirah' && $('.widget-tz .tz-isi').classList.contains('ringkas'), tzA), 'Tazkirah: Lain memaparkan tazkirah seterusnya (bukan lagi "hari ini")');
+      await pg.evaluate(() => { location.hash = '#/tazkirah'; }); await pg.waitForTimeout(200);
+      semak(await pg.evaluate(() => $$('.tz-k').length === TZ.senarai.length + 1 && $$('.tz-k.hari-ini').length === 2 && $$('h2.sek').length === TZ.tema.length + 1 && /belum disemak oleh guru/.test($('.tz-nota').textContent)), 'Tazkirah: senarai ikut tema, tazkirah hari ini ditanda, nota draf belum disemak guru');
+      await pg.evaluate(() => { location.hash = '#/tazkirah/titik-hitam'; }); await pg.waitForTimeout(200);
+      semak(await pg.evaluate(() => $('.tz-butir h2').textContent === TZ_PETA.get('titik-hitam').tajuk && $$('.tz-butir .tz-rujuk a[href^="https://sunnah.com/"]').length === 2 && /hasan menurut Darussalam/.test($('.tz-butir .tz-rujuk').textContent) && !!$('.tz-butir a[href="#/doa/istighfar-100"]')), 'Tazkirah: skrin butiran dengan darjat hadis sunan dan pautan doa istighfar');
+      await pg.evaluate(() => { location.hash = '#/cari?q=buruk%20sangka'; }); await pg.waitForTimeout(250);
+      semak(await pg.evaluate(() => { const s = $('.kump-hasil'); return !!s && s.getAttribute('aria-label') === 'Tazkirah' && !!s.querySelector('a[href="#/tazkirah/jauhi-sangkaan"]'); }), 'Cari: "buruk sangka" menemui tazkirah Elak buruk sangka dahulu');
+      await pg.evaluate(() => { location.hash = '#/cari?q=hasad'; }); await pg.waitForTimeout(250);
+      semak(await pg.locator('.hasil-cari a[href="#/tazkirah/jangan-dengki"]').count() === 1, 'Cari: sinonim "hasad" menemui tazkirah Jangan saling mendengki');
+      await pg.evaluate(() => { location.hash = '#/cari?q=tazkirah'; }); await pg.waitForTimeout(250);
+      semak(await pg.evaluate(() => { const a = $('.hasil-cari a.kad'); return !!a && a.getAttribute('href') === '#/tazkirah'; }), 'Cari: "tazkirah" membuka senarai tazkirah');
       // kandungan baharu: nota solat sunat dan amalan harian, selawat susunan ulama
       await pg.evaluate(() => { location.hash = '#/cari?q=tahajud'; }); await pg.waitForTimeout(250);
       semak(await pg.locator('.hasil-cari a[href^="#/nota/solat-sunat?b="]').count() === 1, 'Cari: "tahajud" menemui perenggan qiyamullail dalam nota solat sunat');
@@ -763,7 +795,7 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
         for (const fasa of ['malam', 'fajar', 'siang', 'senja']) {
           const kotak = await pg.evaluate(fasa => {
             $('.langit').dataset.fasa = fasa;
-            const PILIH = '.grid-apl .apl-l, .jam-tarikh span, .jam-waktu .jz-tx, .jam-waktu .jz-sumber, .jam .jj, .kh-nama b, .kh-makna';
+            const PILIH = '.grid-apl .apl-l, .jam-tarikh span, .jam-waktu .jz-tx, .jam-waktu .jz-sumber, .jam .jj, .kh-nama b, .kh-makna, .tz-tajuk, .tz-isi, .tz-amalan';
             const el = [...$$(PILIH)].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.top >= 0 && b.bottom <= innerHeight; });
             const r = el.map(e => { const b = e.getBoundingClientRect(); return {x: b.x, y: b.y, w: b.width, h: b.height, had: e.matches('.jj') ? 3 : 4.5, n: e.textContent.trim().slice(0, 14), warna: getComputedStyle(e).color}; });
             // sorok teks melalui helaian gaya, bukan gaya sebaris: jam, tarikh dan jalur waktu dilukis semula setiap minit, dan unsur baharu mesti kekal tersorok

@@ -33,6 +33,7 @@ python3 -I tools/semak_hadis.py   # semak lafaz doa hadis dengan teks hadis asal
 | `sinonim.yaml` | Kamus carian pintar: kumpulan istilah yang dianggap sama maksud (perkataan harian, ejaan Rumi). Istilah pertama = label |
 | `laman.yaml` | Laman rasmi (domain) untuk "Cari dalam laman rasmi"; `negeri` = awalan kod zon JAKIM |
 | `khat.yaml` | Senarai selawat dan zikir untuk kad khat harian di skrin Utama. Bukan petikan ayat al-Quran |
+| `tazkirah.yaml` | Tazkirah hari ini (kad Utama dan `#/tazkirah`): BM sahaja, rujukan hadis/ayat/mufti, giliran ikut tema |
 | `mushaf.yaml` | Sempadan juz dan muka surat Mushaf Madinah (metadata, dijana sekali daripada quran-meta) |
 | `zon-solat.yaml` | 60 zon waktu solat JAKIM dengan titik tengah (untuk kiraan anggaran) |
 
@@ -109,3 +110,31 @@ Syarat: `hari` (0 = Ahad), `dari`/`hingga` (24 jam, boleh melintasi tengah malam
 Nombor hadis mengikut penomboran sunnah.com (artikel mufti kadang-kadang memakai penomboran cetakan lain). Darjat hadis sunan: sebut penilai (cth. "hasan menurut Darussalam", "sahih menurut al-Albani"). Tulis rujukan sebagai "Koleksi nombor" (cth. "Sahih Muslim 1144b", "Jami' at-Tirmizi 746"; dalam `pesan` kalendar boleh "Sahih al-Bukhari no. 935"); hadis Muslim yang bernombor huruf mesti disertakan hurufnya. `python3 tools/semak_hadis.py` menyemak setiap rujukan sebegini dalam `nota.yaml` dan `kalendar.yaml` wujud dalam pangkalan sunnah.com tempatan.
 
 Pautan ke perenggan tertentu (`#/nota/{id}?b={n}`) mengira perenggan dan butir senarai dari 0. Diari memaut `puasa-nabi?b=11` dan `?b=16`, dan skrin Waktu Solat memaut `waktu-solat?b=9`; jika perenggan sebelum itu ditambah atau dibuang, kemas kini nombor dalam `docs/app/poket.js` (ujian akan gagal jika tersasar).
+
+## Tazkirah (`tazkirah.yaml`)
+
+Satu tazkirah sehari di skrin Utama, di bawah Zikir/Selawat hari ini, bertukar ikut tarikh telefon (semua ahli keluarga mendapat tazkirah yang sama pada hari yang sama). `mula` ialah tarikh tazkirah pertama dalam giliran. Senarai penuh di `#/tazkirah`, butiran di `#/tazkirah/{id}`, dan carian merangkumi tazkirah.
+
+```yaml
+- id: tabayyun                 # huruf kecil dan sengkang, unik
+  tema: sangka                 # id dalam senarai tema
+  tajuk: Semak dahulu sebelum percaya        # ≤ 9 perkataan
+  isi: >-                      # ≤ 70 perkataan (kad Utama memaparkan 4 baris, butang Baca lagi)
+    Surah Al-Hujurat ayat 6 mengajar kita menyemak berita ...
+  amalan: Sebelum menekan butang kongsi hari ini, semak sumber berita itu dahulu.   # ≤ 30 perkataan
+  doa: istighfar-100           # pilihan: id doa berkaitan (butang "Baca: ...")
+  nota: puasa-sunat            # pilihan: id nota berkaitan
+  rujukan:
+    - Sahih Muslim 2588                                   # Sahihain: tanpa darjat
+    - Jami' at-Tirmizi 1956 (hasan menurut Darussalam)    # selain Sahihain: darjat WAJIB, ikut pangkalan
+    - ayat 49:6                                           # atau ayat 2:263-264; label sahaja, tiada teks ayat
+    - {u: "https://muftiwp.gov.my/...", t: "Bayan Linnas Siri ke-184: ..."}   # domain laman.yaml atau sunnah.com
+```
+
+Peraturan (bina.py gagal jika dilanggar):
+- Tulis dengan kata-kata sendiri. Tiada tulisan Arab (kecuali ﷺ), tiada `{{s:a}}` atau `[[nota]]`, tiada tanda petik. Ayat al-Quran dirujuk sebagai **pengajaran** ("Surah X ayat N mengingatkan ..."), bukan terjemahan, kerana terjemahan ayat perlu diluluskan JAKIM dan dipaparkan bersama teks Arab. Rujukan ayat tidak memuatkan teks ayat, jadi tidak menambah kiraan juzuk Akta 326.
+- Hadis sahih atau hasan sahaja, nombor ikut sunnah.com (Muslim dengan huruf). `python3 -I tools/semak_hadis.py` GAGAL jika rujukan tidak wujud, nombornya bukan penomboran sunnah.com (pangkalan kadang-kadang menyimpan nombor cetakan lain, cth. hadis Tirmizi tentang orang yang terbaik kepada keluarganya: pangkalan 4269, sunnah.com 3895), atau darjat berbeza dengan pangkalan.
+- Jangan janjikan "pasti"; guna insya-Allah. Jangan guna hadis da'if atau kata-kata ulama sebagai hadis.
+- Giliran dikira oleh bina.py: item ke-k daripada n dalam satu tema diletak pada (k + 0.5) / n, jadi tema berselang-seli, tema yang lebih banyak (sedekah) muncul lebih kerap, dan tiada dua hari berturut-turut dengan tema yang sama. Tambah tazkirah baharu di bawah temanya sahaja; menambah atau membuang tazkirah mengubah giliran hari seterusnya.
+- `disemak` = tarikh rujukan disemak. `guru: null` = draf (app memaparkan "belum disemak oleh guru agama"); selepas semakan, isi `guru: {nama: ..., tarikh: YYYY-MM-DD}`.
+

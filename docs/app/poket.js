@@ -2,7 +2,7 @@
    Data: window.PY_DATA daripada docs/data/kandungan.js (dijana oleh tools/bina.py; JANGAN edit terus).
    Storan telefon: localStorage berawalan "poket-" (tetapan, bintang, doa-saya, majlis-saya, arwah, terakhir). */
 'use strict';
-const APP_VERSION='2026-12-08b';
+const APP_VERSION='2026-12-21a';
 const REPO = 'RazinUTM/poket-yaasin';   // butang "Lapor" membuka GitHub Issues repo ini
 const D = window.PY_DATA || {doa: [], ayat: {}, surah: {}, susunan: [], majlis: [], kalendar: [], nota: [], kat: {}, templat: {}, hijri: {}};
 
@@ -1351,6 +1351,8 @@ function hala(opt) {
     else if (p[0] === 'nota' && p[1]) { skrinNota(skrin, p[1], q); tab = ''; }
     else if (p[0] === 'cari') { skrinCari(skrin, q); tab = ''; }
     else if (p[0] === 'nota') { skrinSenaraiNota(skrin); tab = ''; }
+    else if (p[0] === 'tazkirah' && p[1]) { skrinTazkirah(skrin, p[1]); tab = ''; }
+    else if (p[0] === 'tazkirah') { skrinSenaraiTazkirah(skrin); tab = ''; }
     else if (p[0] === 'tetapan') { skrinTetapan(skrin, q); tab = ''; }
     else if (p[0] === 'solat') { skrinSolat(skrin); tab = ''; }
     else if (p[0] === 'tasbih') { skrinTasbih(skrin, q); tab = ''; }
@@ -1601,6 +1603,7 @@ function skrinUtama(skrin) {
     h('a', {class: 'cari-rumah', href: '#/cari?fokus=1', html: ikon('cari') + '<span>Cari doa, zikir, amalan atau waktu solat</span>'}),
     bannerPasang(),
     widgetKhat(),   // zikir/selawat hari ini terus di bawah carian; ikon aplikasi selepasnya (permintaan pemilik, 8 Dis 2026)
+    widgetTazkirah(),   // tazkirah hari ini di bawah zikir (permintaan pemilik, 21 Dis 2026)
     h('nav', {class: 'grid-apl', 'aria-label': 'Aplikasi'}, GRID_APL.map(aplIkon)),
     fotoKeluarga(),
     widget,
@@ -1638,6 +1641,82 @@ function widgetKhat() {
         urutan.length > 1 ? h('button', {class: 'btn kecil', type: 'button', 'aria-label': `Lain (${sel ? 'selawat' : 'zikir'} seterusnya)`, onclick: () => { i = (i + 1) % urutan.length; lukis(); }}, 'Lain') : null));
   }
   lukis(); return el;
+}
+/* ================================================================ Tazkirah hari ini (kandungan/tazkirah.yaml → D.tazkirah)
+   Satu tazkirah sehari ikut tarikh kalendar telefon (sama untuk semua ahli keluarga pada hari yang sama); susunan giliran
+   (tema berselang-seli) dikira oleh bina.py. Teks BM sahaja: tiada teks ayat atau hadis, hanya rujukan untuk disemak. */
+const TZ = D.tazkirah || {tema: [], senarai: []};
+const TZ_PETA = new Map(TZ.senarai.map(t => [t.id, t]));
+const namaTemaTz = id => (TZ.tema.find(t => t.id === id) || {}).nama || '';
+const hariUTC = (y, m, d) => Math.floor(Date.UTC(y, m, d) / 864e5);
+function tazkirahHari(kini = new Date()) {
+  const L = TZ.senarai; if (!L.length) return null;
+  const [y, m, d] = String(TZ.mula || '').split('-').map(Number), mula = y ? hariUTC(y, m - 1, d) : 0;
+  const n = hariUTC(kini.getFullYear(), kini.getMonth(), kini.getDate()) - mula;
+  return L[((n % L.length) + L.length) % L.length];
+}
+function teksTazkirah(t) {
+  const ruj = t.ruj.filter(r => r.j !== 'baca').map(r => r.t).join('; ');
+  return `${t.tajuk}\n\n${t.isi}\n\nAmalan: ${t.amalan}\n\nRujukan: ${ruj}\n\nTazkirah harian dalam app Usrati:`;
+}
+const kongsiTazkirah = t => kongsi(t.tajuk, teksTazkirah(t), URL_ASAS() + '#/tazkirah/' + t.id);
+function rujukanTazkirah(t) {
+  const d = t.doa && cariDoa(t.doa), n = t.nota && NOTA.get(t.nota);
+  return frag(
+    h('ul', {class: 'rujuk tz-rujuk'}, t.ruj.map(r => h('li', null, r.u ? h('a', {href: r.u, target: '_blank', rel: 'noopener'}, r.t) : r.t, r.p ? `. ${r.p}.` : ''))),
+    d || n ? h('div', {class: 'tz-pautan'},
+      d ? h('a', {class: 'btn kecil', href: '#/doa/' + d.id}, 'Baca: ' + d.tj) : null,
+      n ? h('a', {class: 'btn kecil', href: '#/nota/' + n.id}, 'Nota: ' + n.tajuk) : null) : null);
+}
+function widgetTazkirah() {
+  const k = tazkirahHari(); if (!k) return null;
+  const L = TZ.senarai; let i = L.indexOf(k), buka = false;
+  const el = h('section', {class: 'widget-tz', 'aria-labelledby': 'tz-t'});
+  function lukis() {
+    const t = L[i], hariIni = t === k;
+    el.replaceChildren(); tambah(el,
+      h('div', {class: 'kh-atas'}, h('h2', {id: 'tz-t'}, hariIni ? 'Tazkirah hari ini' : 'Tazkirah'), h('span', {class: 'tz-tema'}, namaTemaTz(t.tema))),
+      h('h3', {class: 'tz-tajuk'}, t.tajuk),
+      h('p', {class: 'tz-isi' + (buka ? '' : ' ringkas'), id: 'tz-isi'}, t.isi),
+      h('p', {class: 'tz-amalan'}, h('b', null, hariIni ? 'Amalan hari ini: ' : 'Amalan: '), t.amalan),
+      buka ? h('div', {class: 'tz-lanjut'}, h('h4', null, 'Rujukan'), rujukanTazkirah(t), h('a', {class: 'tz-semua', href: '#/tazkirah'}, 'Semua tazkirah')) : null,
+      h('div', {class: 'kh-tindakan'},
+        h('button', {class: 'btn kecil', type: 'button', 'aria-expanded': String(buka), 'aria-controls': 'tz-isi', onclick: () => { buka = !buka; lukis(); }}, buka ? 'Tutup' : 'Baca lagi'),
+        h('button', {class: 'btn kecil tz-kongsi', type: 'button', html: ikon('kongsi') + ' Kongsi', onclick: () => kongsiTazkirah(t)}),
+        L.length > 1 ? h('button', {class: 'btn kecil', type: 'button', 'aria-label': 'Lain (tazkirah seterusnya)', onclick: () => { i = (i + 1) % L.length; buka = false; lukis(); }}, 'Lain') : null));
+  }
+  lukis(); return el;
+}
+function notaTazkirah() {
+  const g = TZ.guru;
+  return h('p', {class: 'kecil tz-nota'}, `Ditulis dengan kata-kata sendiri berdasarkan hadis sahih atau hasan dan pengajaran ayat al-Quran; ayat dirujuk sebagai pengajaran, bukan terjemahan. Rujukan hadis disemak pada ${fmtIso(TZ.disemak)}: nombor ikut sunnah.com dan darjat seperti dalam sumber. `,
+    g ? `Disemak oleh ${g.nama} pada ${fmtIso(g.tarikh)}.` : 'Draf: belum disemak oleh guru agama.');
+}
+function skrinSenaraiTazkirah(skrin) {
+  bar({tajuk: 'Tazkirah', kembali: '#/'});
+  const k = tazkirahHari(), pl = pose(ahliAktif(), 'baca', 'pelekat-nota');
+  const kad = t => h('a', {class: 'nota-k tz-k' + (t === k ? ' hari-ini' : ''), href: '#/tazkirah/' + t.id}, h('b', null, t.tajuk), h('span', null, t.amalan));   // amalan: isi selalunya bermula dengan maksud yang sama dengan tajuk
+  tambah(skrin, h('div', {class: 'nota-atas' + (pl ? ' ada-pelekat' : '')}, h('p', {class: 'kecil pengenalan'}, 'Satu tazkirah setiap hari di skrin Utama, bertukar ikut tarikh. Setiap satu ada amalan ringkas dan rujukan untuk disemak.'), pl),
+    k ? frag(h('h2', {class: 'sek'}, 'Hari ini'), kad(k)) : null);
+  for (const tm of TZ.tema) {
+    const xs = TZ.senarai.filter(t => t.tema === tm.id); if (!xs.length) continue;
+    tambah(skrin, h('h2', {class: 'sek'}, `${tm.nama} (${xs.length})`), xs.map(kad));
+  }
+  tambah(skrin, notaTazkirah());
+}
+function skrinTazkirah(skrin, id) {
+  const t = TZ_PETA.get(id); if (!t) return tiada(skrin);
+  bar({tajuk: 'Tazkirah', kembali: '#/tazkirah'});
+  const L = TZ.senarai, hariIni = t === tazkirahHari(), lain = L[(L.indexOf(t) + 1) % L.length];
+  tambah(skrin, h('article', {class: 'prosa tz-butir'},
+    h('p', {class: 'tz-tema-l'}, namaTemaTz(t.tema) + (hariIni ? ': tazkirah hari ini' : '')),
+    h('h2', null, t.tajuk), h('p', null, t.isi),
+    h('div', {class: 'tz-amalan-k'}, h('b', null, hariIni ? 'Amalan hari ini' : 'Amalan'), h('p', null, t.amalan)),
+    h('h3', null, 'Rujukan'), rujukanTazkirah(t),
+    h('div', {class: 'tindakan'},
+      h('button', {class: 'btn utama', type: 'button', html: ikon('kongsi') + ' Kongsi', onclick: () => kongsiTazkirah(t)}),
+      lain !== t ? h('a', {class: 'btn', href: '#/tazkirah/' + lain.id}, 'Tazkirah lain') : null),
+    notaTazkirah()));
 }
 /* Jalur waktu solat hari itu di bawah peringatan: solat seterusnya ditonjolkan; selepas Isyak, waktu esok. Dalam Ramadan, Imsak menggantikan Syuruk.
    Baris bawah (.jw-zon, merentang enam lajur) menyebut kawasan yang dirujuk dan sumber waktu (SUMBER_RINGKAS), supaya mudah disemak. */
@@ -2324,6 +2403,7 @@ function unitNota(teks) {   // perenggan dan butir senarai, susunan sama seperti
 const APL_CARI = [
   ['Waktu Solat', '#/solat', 'Jadual hari ini, zon JAKIM dan peringatan', 'waktu solat jadual azan peringatan zon imsak syuruk subuh zohor asar maghrib isyak kalendar telefon bunyi loceng selawat takbir rakam nada'],
   ['Tasbih', '#/tasbih', 'Pengira zikir dengan sasaran', 'tasbih pengira kira zikir counter selawat'],
+  ['Tazkirah', '#/tazkirah', 'Tazkirah harian: sedekah, sucikan hati, sangka baik, keluarga', 'tazkirah nasihat renungan pesanan harian sedekah hati sangka silaturahim akhlak'],
   ['Diari', '#/diari', 'Kalendar puasa, rekod mengaji dan khatam', 'diari puasa ganti qada mengaji khatam bacaan catatan kalendar puasa sunat'],
   ['Hafalan', '#/hafalan', 'Hafal dan murajaah surah', 'hafalan hafal murajaah surah lazim juz amma ulang'],
   ['Keluarga', '#/keluarga', 'Profil ahli dan kemajuan bersama', 'keluarga profil anak ahli avatar pek watak'],
@@ -2360,6 +2440,8 @@ function binaIndeks() {
     dok.push({jenis: 'nota', id: n.id, n, href: '#/nota/' + n.id, tajuk: n.tajuk, ringkas: n.ringkas, unit,
       medan: [medan(6, n.tajuk), medan(5, (n.kata || []).join(' ')), medan(3, n.ringkas || '')], blok: unit.map(u => medan(1.2, polos(u)))});
   }
+  for (const t of TZ.senarai) dok.push({jenis: 'tazkirah', id: 'tz-' + t.id, t, href: '#/tazkirah/' + t.id, tajuk: t.tajuk, ringkas: t.isi,
+    medan: [medan(6, t.tajuk), medan(4, 'tazkirah ' + namaTemaTz(t.tema)), medan(1.2, [t.isi, t.amalan].join(' ')), medan(1, t.ruj.map(r => r.t).join(' '))]});
   const NAMA_K = {pilihan: 'Surah pilihan', asas: 'Bacaan asas', lazim: 'Surah lazim'};
   for (const x of D.hafalan || []) {
     const s = x.s && (D.meta.surah[x.s - 1] || []);
@@ -2523,10 +2605,11 @@ function petikan(unit, f) {   // ~170 aksara di sekitar padanan pertama
   const mula = Math.max(0, i - 60), akhir = Math.min(t.length, mula + 170);
   return (mula > 0 ? '…' : '') + t.slice(mula, akhir).trim() + (akhir < t.length ? '…' : '');
 }
-const NAMA_JENIS = {doa: 'Doa, zikir dan selawat', nota: 'Nota dan amalan', surah: 'Surah dan bacaan', majlis: 'Majlis', apl: 'Dalam app'};
+const NAMA_JENIS = {doa: 'Doa, zikir dan selawat', nota: 'Nota dan amalan', tazkirah: 'Tazkirah', surah: 'Surah dan bacaan', majlis: 'Majlis', apl: 'Dalam app'};
 function kadHasil(r, f) {
   const x = r.x;
   if (x.jenis === 'doa') return kadDoa(x.d);
+  if (x.jenis === 'tazkirah') return h('a', {class: 'kad hasil-k', href: x.href}, h('b', null, sorot(x.tajuk, f)), h('p', null, sorot(petikan(x.t.isi, f), f)), h('span', {class: 'kecil'}, 'Tazkirah: ' + namaTemaTz(x.t.tema)));
   if (x.jenis === 'nota') {
     const href = x.href + (r.blok >= 0 ? `?b=${r.blok}` : '');
     return h('a', {class: 'kad hasil-k', href}, h('b', null, sorot(x.tajuk, f)), h('p', null, sorot(r.blok >= 0 ? petikan(x.unit[r.blok], f) : x.ringkas || '', f)), h('span', {class: 'kecil'}, 'Nota'));
