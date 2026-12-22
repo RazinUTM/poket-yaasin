@@ -2,7 +2,7 @@
    Data: window.PY_DATA daripada docs/data/kandungan.js (dijana oleh tools/bina.py; JANGAN edit terus).
    Storan telefon: localStorage berawalan "poket-" (tetapan, bintang, doa-saya, majlis-saya, arwah, terakhir). */
 'use strict';
-const APP_VERSION='2026-12-21b';
+const APP_VERSION='2026-12-22a';
 const REPO = 'RazinUTM/poket-yaasin';   // butang "Lapor" membuka GitHub Issues repo ini
 const D = window.PY_DATA || {doa: [], ayat: {}, surah: {}, susunan: [], majlis: [], kalendar: [], nota: [], kat: {}, templat: {}, hijri: {}};
 
@@ -1828,6 +1828,7 @@ function lukisBarisAmalan(el, kini = new Date()) {
     s = n ? `${n.w.nama}: ${senaraiPendek(amalanBagi(n))}` : 'Pilih amalan untuk diingatkan';
   }
   el.classList.toggle('selesai', selesai);
+  el.classList.toggle('belum', r.semua.length > 0 && !selesai);   // disorot dan berkilau sehingga semua ditanda
   el.setAttribute('aria-label', `Amalan harian. ${b}. ${s}`);
   tambah(el, h('span', {class: 'ja-ik', 'aria-hidden': 'true', html: ikon(selesai ? 'semak' : malam ? 'bulan' : 'pagipetang')}),
     h('span', {class: 'ja-tx'}, h('b', null, b), h('span', null, s)), h('span', {class: 'ja-anak', 'aria-hidden': 'true', html: ikon('kanan')}));

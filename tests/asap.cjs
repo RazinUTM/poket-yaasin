@@ -852,6 +852,28 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
     let br = await baris();
     semak(br.startsWith('Sebelum tidur | Al-Mulk, Ayat al-Kursi dan 4 lagi') && await pg.locator('.widget-jam > .jam-waktu + .jam-amalan[href="#/amalan"]').count() === 1, `Utama: baris amalan di bawah jalur waktu (${br})`);
     semak(await pg.evaluate(() => !D.kalendar.some(k => ['pagi', 'petang', 'tidur'].includes(k.id)) && D.amalan.senarai.length >= 15), 'Zikir pagi, petang dan bacaan sebelum tidur dipindah daripada kalendar.yaml ke amalan.yaml');
+    // baris yang belum dibaca: kekal gelap dengan garis luar seperti kad Tazkirah, kilau sangat lembut setiap 5 s; tiada kilau jika kurangkan gerakan
+    const sr = await pg.evaluate(() => { const e = $('.jam-amalan'), sb = getComputedStyle(e, '::before');
+      return {kelas: e.classList.contains('belum'), garis: getComputedStyle(e).boxShadow, tz: getComputedStyle(e).boxShadow.includes('inset'), kilau: sb.animationName, tempoh: sb.animationDuration, bg: sb.backgroundImage}; });
+    semak(sr.kelas && sr.tz && /rgba\(255, 255, 255, 0\.2\)/.test(sr.garis) && sr.kilau === 'silau' && sr.tempoh === '5s' && /rgba\(255, 255, 255, 0\.1\)/.test(sr.bg), `Utama: baris amalan yang belum dibaca bergaris luar (seperti kad Tazkirah) dan berkilau lembut setiap 5 saat (${sr.kilau} ${sr.tempoh})`);
+    await pg.emulateMedia({reducedMotion: 'reduce'});
+    const tenang = await pg.evaluate(() => getComputedStyle($('.jam-amalan'), '::before').display);
+    await pg.emulateMedia({reducedMotion: null});
+    semak(tenang === 'none', 'Kilau: tiada jika telefon memilih kurangkan gerakan');
+    const kontrasBaris = await pg.evaluate(() => {   // teks putih atas baris lut sinar di atas dinding paling terang (--dinding-2), semasa rehat dan di puncak kilau
+      const f = x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4, L = m => .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]);
+      const ws = v => { const c = document.createElement('i'); c.style.color = v; document.body.append(c); const r = getComputedStyle(c).color.match(/[\d.]+/g).map(Number); c.remove(); return r; };
+      const atas = (a, b) => { const t = a[3] == null ? 1 : a[3]; return [0, 1, 2].map(i => a[i] * t + b[i] * (1 - t)); };
+      const k = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); }, lemah = [], asal = [T.gaya, T.tema];
+      for (const t of TEMA.filter(x => !x.pd)) for (const tema of ['cerah', 'malam']) {   // tema pemandangan: ujian piksel atas latar sebenar
+        T.gaya = t.id; T.tema = tema; pasangTema();
+        const e = $('.jam-amalan'), din = ws(getComputedStyle(document.documentElement).getPropertyValue('--dinding-2').trim());
+        const rehat = atas(getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(Number), din), puncak = atas([255, 255, 255, .1], rehat);
+        for (const sel of ['.ja-tx b', '.ja-tx span']) { const tx = atas(getComputedStyle(e.querySelector(sel)).color.match(/[\d.]+/g).map(Number), puncak), kk = Math.min(k(tx, rehat), k(tx, puncak)); if (kk < 4.5) lemah.push(`${t.id}/${tema} ${sel}: ${kk.toFixed(2)}`); }
+      }
+      [T.gaya, T.tema] = asal; pasangTema(); return lemah;
+    });
+    semak(!kontrasBaris.length, 'Baris amalan: teks >= 4.5 atas dinding paling terang, juga di puncak kilau, dalam 6 tema warna x cerah/malam' + (kontrasBaris.length ? ': ' + kontrasBaris.slice(0, 4).join(' | ') : ''));
     const bn = await pg.evaluate(() => { dahAmalan = null; SIMPAN.buang('amalan-dah'); semakAmalan(); const e = $('#banner-amalan'); return e ? [e.getAttribute('role'), e.innerText] : null; });
     semak(bn && bn[0] === 'status' && bn[1].includes('Sebelum tidur') && bn[1].includes('Al-Mulk') && !(await pg.locator('.banner-solat').count()), 'Peringatan lembut: kad kecil (bukan amaran solat) pada waktu tidur 10:00 PM');
     semak(await pg.evaluate(() => { $('#banner-amalan').remove(); for (let i = 0; i < 4; i++) semakAmalan(); return !$('#banner-amalan'); }), 'Peringatan lembut: sekali sahaja bagi setiap tempoh');
@@ -886,7 +908,7 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
     for (const id of ['ayat-kursi', 'akhir-baqarah', 'tiga-qul', 'doa-tidur']) { await pg.click(`#am-${id} .am-sudah`); await pg.waitForTimeout(60); }
     const roti_ = await pg.textContent('#roti');
     await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(150); br = await baris();
-    semak(br === 'Sebelum tidur | Semua sudah dibaca. Alhamdulillah.' && roti_.includes('semua sudah dibaca') && await pg.locator('.jam-amalan.selesai').count() === 1, `Semua ditanda: baris dan mesej Alhamdulillah (${br})`);
+    semak(br === 'Sebelum tidur | Semua sudah dibaca. Alhamdulillah.' && roti_.includes('semua sudah dibaca') && await pg.locator('.jam-amalan.selesai:not(.belum)').count() === 1 && await pg.evaluate(() => getComputedStyle($('.jam-amalan'), '::before').animationName === 'none'), `Semua ditanda: baris tenang (tiada kilau) dan mesej Alhamdulillah (${br})`);
     await pg.evaluate(() => { location.hash = '#/amalan'; }); await pg.waitForTimeout(150); await pg.click('#am-doa-tidur .am-sudah'); await pg.waitForTimeout(80);
     semak(await pg.evaluate(() => $('#am-doa-tidur .am-sudah').getAttribute('aria-pressed') === 'false' && !(diari().hari['2026-12-21'].am || {})['doa-tidur']), 'Tanda sudah boleh dibatalkan');
     const [fail] = await Promise.all([pg.waitForEvent('download'), pg.click('text=Tambah ke kalendar telefon')]);
@@ -915,7 +937,7 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
     await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(150); br = await baris();
     semak(br === 'Pagi Jumaat | Selawat dan Zikir pagi', `Pagi Jumaat (${br})`);
     await pg.clock.setSystemTime(masa('2026-12-22T14:00')); await pg.evaluate(() => { location.hash = '#/doa'; }); await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(150); br = await baris();
-    semak(br === 'Selepas Asar, 4:20 PM | Petang: Zikir petang', `Antara tempoh: amalan seterusnya (${br})`);
+    semak(br === 'Selepas Asar, 4:20 PM | Petang: Zikir petang' && await pg.locator('.jam-amalan.belum').count() === 0, `Antara tempoh: amalan seterusnya, tanpa kilau (${br})`);
     // tanpa zon: anggaran Kuala Lumpur, tiada notifikasi; zon Mesir: waktu ESA
     const tz = await pg.evaluate(() => { T.zon = ''; simpanT(); const n = new Date(); const r = [tempohAktif(n).length, waktuAmalan(isoZon(n)).sumber]; dahAmalan = null; SIMPAN.buang('amalan-dah'); semakAmalan(); return r; });
     await pg.evaluate(() => { location.hash = '#/doa'; }); await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(150); br = await baris();

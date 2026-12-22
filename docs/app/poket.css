@@ -858,17 +858,24 @@ body[data-skrin="utama"] .roti,body[data-skrin="utama"] .kemaskini{bottom:calc(1
 .tz-nota{margin-top:14px;color:var(--kabur)}
 /* ------------------------------------------------ Amalan harian: baris dalam widget jam (Utama), kad peringatan dan skrin #/amalan.
    Tiada emas (bukan penanda suci). Baris Utama memakai putih lut sinar seperti jalur waktu (diuji kontras atas setiap pemandangan). */
-.jam-amalan{display:flex;align-items:center;gap:10px;margin-top:8px;padding:7px 10px 7px 7px;border-radius:18px;background:rgba(255,255,255,.08);color:var(--atas-dinding);text-decoration:none}
+.jam-amalan{display:flex;align-items:center;gap:10px;margin-top:8px;padding:7px 10px 7px 7px;border-radius:18px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);color:var(--atas-dinding);text-decoration:none}
 .jam-amalan[hidden]{display:none}
 .jam-amalan .ja-ik{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.13)}
 .jam-amalan .ja-ik svg{width:19px;height:19px}
 .jam-amalan .ja-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
 .jam-amalan .ja-tx b{font-size:15px}
-.jam-amalan .ja-tx span{font-size:13.5px;color:var(--atas-dinding-2);overflow-wrap:anywhere}
+.jam-amalan .ja-tx span{font-size:13.5px;color:var(--atas-dinding);overflow-wrap:anywhere}
 .jam-amalan .ja-anak{flex:none;display:grid;opacity:.75}
 .jam-amalan .ja-anak svg{width:18px;height:18px}
 .jam-amalan.selesai .ja-ik{background:rgba(255,255,255,.22)}
-:root[data-pd] .jam-amalan{background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:root[data-pd] .jam-amalan{background:rgba(255,255,255,.09);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* Permintaan pemilik (22 Dis 2026): kekal gelap, garis luar seperti kad Tazkirah (putih 20%), dan kilau sangat lembut melintas setiap
+   5 s selagi ada amalan yang belum ditanda dalam tempoh sekarang (.belum). Kilau di belakang teks; puncak 10% putih supaya teks
+   kekal >= 4.5 atas dinding paling terang (diuji). Tiada kilau jika telefon memilih kurangkan gerakan. Bukan emas. */
+.jam-amalan.belum{position:relative;isolation:isolate;overflow:hidden}
+.jam-amalan.belum::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.1) 47%,rgba(255,255,255,.1) 53%,transparent 70%);transform:translateX(-110%);animation:silau 5s ease-in-out 1.2s infinite}
+@keyframes silau{0%{transform:translateX(-110%)}26%,100%{transform:translateX(110%)}}
+@media (prefers-reduced-motion:reduce){.jam-amalan.belum::before{display:none;animation:none}}
 .banner-amalan{border-left-color:var(--b-ulama)}
 #banner-solat ~ #banner-amalan{top:calc(96px + env(safe-area-inset-top))}
 @media print{.banner-amalan{display:none!important}}
