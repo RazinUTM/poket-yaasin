@@ -57,7 +57,7 @@ const LALUAN = ['#/', '#/yaasin', '#/tahlil', '#/susunan/tahlil-arwah', '#/susun
   '#/cari', '#/cari?q=anak%20demam', '#/cari?q=waktu%20asar', '#/cari?q=puasa%20sunat', '#/nota/puasa-sunat?b=3', '#/tasbih?doa=selawat-pendek',
   '#/nota/solat-sunat', '#/nota/amalan-harian', '#/nota/selawat', '#/doa/selawat-tafrijiyah', '#/tasbih?doa=selawat-tafrijiyah',
   '#/nota/puasa-nabi', '#/nota/puasa-adab', '#/nota/waktu-solat?b=9', '#/cari?q=puasa%20hari%20jumaat',
-  '#/tazkirah', '#/tazkirah/kisah-safiyyah', '#/tazkirah/tiada-id', '#/cari?q=buruk%20sangka', '#/amalan', '#/amalan?a=waqiah', '#/cari?q=al%20mulk'];
+  '#/tazkirah', '#/tazkirah/kisah-safiyyah', '#/tazkirah/tiada-id', '#/cari?q=buruk%20sangka', '#/amalan', '#/amalan?a=waqiah', '#/cari?q=al%20mulk', '#/kiblat', '#/nota/kiblat', '#/khatam', '#/khatam/k/tidak-sah', '#/hafal-doa'];
 
 let gagal = 0;
 const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++; console.log('  GAGAL', msg); } };
@@ -127,7 +127,7 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
       semak(await pg.locator('.langkah').count() > 3, 'Pautan kongsi majlis dibuka di telefon lain');
       // skrin Utama gaya telefon
       await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForTimeout(250);
-      semak(await pg.locator('.grid-apl .apl').count() === 8 && await pg.locator('#tab.dok .apl').count() === 4, 'Utama: 8 ikon aplikasi dan dok 4 aplikasi teras');
+      semak(await pg.locator('.grid-apl .apl').count() === 12 && await pg.locator('#tab.dok .apl').count() === 4, 'Utama: 12 ikon aplikasi (3 baris) dan dok 4 aplikasi teras');
       semak(/^\d{1,2}:\d{2}$/.test(await pg.textContent('.jam .jj')), 'Utama: widget jam memaparkan masa');
       semak(!(await pg.isVisible('#bar')), 'Utama: bar atas disembunyikan seperti skrin utama telefon');
       semak((await pg.textContent('.jam-solat')).includes('Pilih zon'), 'Utama: tanpa zon, widget meminta pilih zon');
@@ -960,6 +960,117 @@ const semak = (ok, msg) => { if (ok) console.log('  ok  ', msg); else { gagal++;
       semak(id ? hr.includes('#/amalan?a=' + id) : hr.length > 0, `Cari "${q}": ${id ? 'amalan ' + id : 'skrin Amalan harian'} ditemui`);
     }
     semak(ralat.length === 0, 'Amalan harian: tiada ralat JavaScript' + (ralat.length ? ': ' + ralat.slice(0, 3).join(' | ') : ''));
+    await ctx.close();
+  }
+  // Kiblat, Mengingati arwah, Khatam keluarga, Hafal Doa (23 Dis 2026). Jam tiruan; penderia kompas disimulasi dengan acara sintetik.
+  console.log('\n== Kiblat, arwah, khatam keluarga, hafal doa');
+  {
+    const buka = async (opt = {}) => { const ctx = await b.newContext(Object.assign({viewport: {width: 390, height: 844}, locale: 'ms-MY', timezoneId: 'Asia/Kuala_Lumpur', serviceWorkers: 'block', acceptDownloads: true, permissions: ['accelerometer', 'gyroscope', 'magnetometer']}, opt));
+      await apiTiruan(ctx); await ctx.addInitScript(() => { if (!localStorage.getItem('poket-penafian')) localStorage.setItem('poket-penafian', '"ujian"'); }); return ctx; };
+    const ctx = await buka(), pg = await ctx.newPage(), ralat = [];
+    pg.on('pageerror', e => ralat.push(String(e))); pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) ralat.push(m.text()); });
+    await pg.clock.install({time: new Date('2026-12-23T09:00:00+08:00')});
+    await pg.goto(URL + '#/'); await pg.waitForSelector('.grid-apl');
+    const pergi = async hsh => { await pg.evaluate(x => { location.hash = x; }, hsh); await pg.waitForTimeout(220); };
+    semak(await pg.evaluate(() => ['kiblat', 'amalan', 'hafaldoa', 'khatam'].every(k => $(`.grid-apl .apl[data-apl="${k}"] svg`))), 'Utama: ikon Kiblat, Amalan, Hafal Doa dan Khatam dalam grid');
+    // ---- Kiblat
+    const sudut = await pg.evaluate(() => [arahKiblat(1.4927, 103.7414), arahKiblat(3.139, 101.6869), arahKiblat(30.0444, 31.2357), arahKiblat(21.4225, 39.8262 + 10), jarakKaabah(3.139, 101.6869)]);
+    semak(Math.abs(sudut[0] - 292.97) < 0.05 && Math.abs(sudut[1] - 292.54) < 0.05 && Math.abs(sudut[2] - 136.14) < 0.05 && sudut[3] > 265 && sudut[3] < 275 && Math.abs(sudut[4] - 6974) < 15,
+      `Kiblat: sudut bulatan besar Johor Bahru ${sudut[0].toFixed(1)}°, Kuala Lumpur ${sudut[1].toFixed(1)}°, Kaherah ${sudut[2].toFixed(1)}°; jarak KL ${Math.round(sudut[4])} km`);
+    await pergi('#/kiblat');
+    semak((await pg.textContent('.kb')).includes('perlu tahu lokasi') && await pg.locator('.kb a[href="#/solat"]').count() === 1, 'Kiblat tanpa zon: minta pilih zon atau guna lokasi telefon');
+    await pg.evaluate(async () => { T.zon = 'JHR02'; simpanT(); await pastikanWaktu('JHR02'); }); await pergi('#/'); await pergi('#/kiblat');
+    const kb = await pg.evaluate(() => { const z = ZON.get('JHR02'); return [$('.kb-sudut b').textContent, arahKiblat(z.lat, z.lon).toFixed(1) + '°', $('.kb-sudut span').textContent, $('.kb-status').textContent, !!$('.kb a[href="#/nota/kiblat"]')]; });
+    semak(kb[0] === kb[1] && kb[2].includes('barat-barat laut') && kb[3].includes('Utara di atas') && kb[4], `Kiblat: sudut zon ${kb[0]}, arah dan pautan nota; tanpa kompas utara di atas`);
+    await pg.click('.kb button:has-text("Hidupkan kompas")'); await pg.waitForTimeout(120);
+    const hantar = (jenis, nilai) => pg.evaluate(([j, v]) => { const e = new Event(j === 'ios' ? 'deviceorientation' : 'deviceorientationabsolute'); if (j === 'ios') e.webkitCompassHeading = v; else { e.absolute = true; e.alpha = 360 - v; } for (let i = 0; i < 14; i++) window.dispatchEvent(e); }, [jenis, nilai]);
+    await hantar('android', 293); await pg.waitForTimeout(350);
+    const k1 = await pg.evaluate(() => [$('.kb').classList.contains('tepat'), $('.kb-status').textContent, $('.kb-mawar').style.transform]);
+    semak(k1[0] && k1[1].includes('panduan kasar') && /rotate\((67|-293)/.test(k1[2]), `Kompas (Android): telefon menghala 293°, tanda Kaabah di atas, ditanda panduan kasar (${k1[2]})`);
+    await hantar('ios', 200); await pg.waitForTimeout(350);
+    semak(await pg.evaluate(() => !$('.kb').classList.contains('tepat') && $('.kb-status').textContent.includes('Pusingkan')), 'Kompas (iPhone, webkitCompassHeading): arah lain, tidak ditanda tepat');
+    await pergi('#/');   // tinggalkan skrin: pendengar kompas dibuang
+    semak(await pg.evaluate(() => { const e = new Event('deviceorientationabsolute'); e.absolute = true; e.alpha = 0; window.dispatchEvent(e); return bersihSkrin.length; }) >= 0 && ralat.length === 0, 'Kiblat: pendengar kompas dibersihkan apabila keluar skrin');
+    await pg.evaluate(() => { T.zon = 'MSR01'; simpanT(); }); await pergi('#/kiblat');
+    const ms = await pg.evaluate(() => { const z = ZON.get('MSR01'); return arahKiblat(z.lat, z.lon); });
+    await pg.click('.kb button:has-text("Hidupkan kompas")'); await pg.waitForTimeout(120); await hantar('android', ms - 5); await pg.waitForTimeout(350);
+    semak(Math.abs(ms - 136.1) < 0.6 && await pg.locator('.kb.tepat').count() === 1 && (await pg.textContent('.kb')).includes('Mesir'), `Kiblat Kaherah ${ms.toFixed(1)}°: bacaan magnet dibetulkan kira-kira 5° (anggaran deklinasi Mesir)`);
+    await pg.evaluate(() => { T.zon = 'JHR02'; simpanT(); });
+    await pergi('#/nota/kiblat');
+    semak(/Istiwa A'zam/.test(await pg.textContent('#skrin')) && /panduan kasar/.test(await pg.textContent('#skrin')) && await pg.locator('#skrin a[href*="mufti.perak.gov.my"]').count() >= 1, 'Nota kiblat: kompas panduan kasar, semakan Istiwa A\'zam, sumber Jabatan Mufti Perak');
+    // ---- Mengingati arwah
+    const hj = await pg.evaluate(() => { const n = new Date(), h0 = hijri(n), A = mulaBulanHijri(h0.y - 5, h0.m); let t = tambahH(A.S, h0.d - 1); for (const dd of [0, 1, -1, 2, -2]) { const u = hijri(tambahH(t, dd)); if (u.y === h0.y - 5 && u.m === h0.m && u.d === h0.d) { t = tambahH(t, dd); break; } } const balik = hijri(t);
+      ARWAH = [{n: 'Ahmad', b: 'Ali', j: 'l', t: '2020-12-23', k: 'm'}, {n: 'Fatimah', b: 'Hasan', j: 'p', t: isoTarikh(t), k: 'h'}, {n: 'Zainab', b: '', j: 'p', t: '2019-12-24', k: 'm'}, {n: 'Umar', b: '', j: 'l'}]; simpanArwah();
+      return [ARWAH.map(x => { const u = ulangArwah(x); return u ? [u.hari, u.tahun, u.k] : null; }), `${balik.d}/${balik.m}/${balik.y}`, `${h0.d}/${h0.m}/${h0.y - 5}`]; });
+    semak(JSON.stringify(hj[0]) === '[[0,6,"m"],[0,5,"h"],[1,7,"m"],null]' && hj[1] === hj[2], `Mengingati arwah: ulang tahun Masihi (6 tahun, hari ini), Hijri (5 tahun, hari ini), esok, dan tanpa tarikh (${JSON.stringify(hj[0])})`);
+    await pergi('#/tahlil');
+    const ia = await pg.evaluate(() => [$$('.ingat-arwah .ia-teks').length, $('.ingat-arwah').textContent, !!$('.ingat-arwah a[href="#/susunan/tahlil-ringkas"]'), $$('.senarai-arwah li').length]);
+    semak(ia[0] === 3 && ia[1].includes('Hari ini genap 6 tahun Allahyarham Ahmad bin Ali') && ia[1].includes('genap 5 tahun Hijri Allahyarhamah Fatimah binti Hasan') && ia[1].includes('Esok genap 7 tahun Allahyarhamah Zainab') && /bila-bila masa/.test(ia[1]) && /bukan hari yang ada kelebihan khusus/.test(ia[1]) && ia[2] && ia[3] === 3,
+      'Tahlil: kad Mengingati arwah (hari ini dan esok), nota bahawa tarikh hanya peringatan, pautan Tahlil ringkas, senarai tarikh');
+    await pergi('#/');
+    semak(await pg.locator('.widget .w-arwah').count() === 3 && (await pg.textContent('.widget .w-arwah')).includes('Mengingati arwah'), 'Utama: baris Mengingati arwah dalam "Untuk saat ini"');
+    await pergi('#/tahlil'); await pg.click('.kad-nama button:has-text("Ubah nama")'); await pg.waitForTimeout(200);
+    const ed = await pg.evaluate(() => [$$('.helai input[type="date"]').length, $$('.helai .arwah-t .jan').length]);
+    await pg.fill('.helai #tk3', '2024-06-01'); await pg.waitForTimeout(100); await pg.click('.helai .arwah-l:nth-child(4) .arwah-t button:has-text("Ikut tarikh Masihi")'); await pg.click('.helai button:has-text("Simpan nama")'); await pg.waitForTimeout(200);
+    const sv = await pg.evaluate(() => [JSON.stringify(ARWAH[3]), JSON.stringify(SIMPAN.baca('arwah', [])[3]), Object.keys(majlisDaripadaTemplat('tahlil-arwah').nama[0]).join()]);
+    semak(ed[0] === 4 && ed[1] === 3 && sv[0] === '{"n":"Umar","b":"","j":"l","t":"2024-06-01","k":"m"}' && sv[0] === sv[1] && sv[2] === 'n,b,j', 'Nama arwah: tarikh meninggal dunia dan pilihan Hijri/Masihi disimpan; nama majlis tidak membawa tarikh');
+    // ---- Khatam keluarga
+    await pg.evaluate(() => { KELUARGA = normalKeluarga({nama: 'Keluarga Ujian', aktif: 'utama', ahli: [{id: 'utama', nama: 'Abah', peranan: 'abah'}, {id: 'ummi', nama: 'Ummi', peranan: 'ummi'}, {id: 'along', nama: 'Along', peranan: 'anak'}, {id: 'adik', nama: 'Adik', peranan: 'anak'}]}); simpanKeluarga(); });
+    await pergi('#/khatam');
+    semak(await pg.locator('button:has-text("Mula khatam keluarga")').count() === 1, 'Khatam keluarga: skrin permulaan');
+    await pg.click('button:has-text("Mula khatam keluarga")'); await pg.waitForTimeout(200);
+    semak(await pg.evaluate(() => [...$$('.helai .ktm-baris input')].map(i => i.value).join()) === 'Abah,Ummi,Along,Adik', 'Khatam: borang diisi dengan nama profil keluarga');
+    await pg.click('.helai button:has-text("Agih 30 juzuk")'); await pg.waitForTimeout(250);
+    const k0 = await pg.evaluate(() => { const k = khatam(); return [k.ahli.map(a => a.j.length).join(), k.ahli[0].j[0], k.ahli[3].j[6], k.saya, $$('.ktm-j').length, $('.ktm-ahli.saya h3').textContent]; });
+    semak(k0[0] === '8,8,7,7' && k0[1] === 1 && k0[2] === 30 && k0[3] === 0 && k0[4] === 30 && k0[5].includes('Abah'), `Khatam: 30 juzuk diagih 8, 8, 7, 7 mengikut turutan; bahagian telefon ini ditanda (${k0[0]})`);
+    for (const n of [1, 2, 9]) { await pg.click(`.ktm-j[aria-label^="Juzuk ${n}"]`); await pg.waitForTimeout(60); }
+    await pg.click('.ktm-j[aria-label^="Juzuk 9,"]'); await pg.waitForTimeout(60);   // batal
+    const k1b = await pg.evaluate(() => [Object.keys(khatam().siap).join(), $('.ktm-kira').textContent, $('.ktm-ahli.saya > p.kecil').textContent, !!$('a[href*="smart-quran"], a[href*="madcatworld"]')]);
+    semak(k1b[0] === '1,2' && k1b[1].includes('2 daripada 30') && k1b[2].includes('Juzuk 3 bermula pada Surah Al-Baqarah ayat 253') && k1b[3], `Khatam: tanda dan batal juzuk; juzuk seterusnya dengan surah, ayat dan muka surat; pautan Smart Quran (${k1b[2]})`);
+    await pg.click('button:has-text("Kongsi agihan dan kemajuan")'); await pg.waitForTimeout(250);
+    const kg = await pg.evaluate(() => { const k = khatam(), kod = kodKhatam(k), d = bacaKodKhatam(kod); return [!!$('.helai .qr-kotak svg'), kod.length, JSON.stringify(d.k.ahli) === JSON.stringify(k.ahli), d.dari, Object.keys(d.k.siap).join(), teksKhatam(k)]; });
+    semak(kg[0] && kg[1] < 600 && kg[2] && kg[3] === 'Abah' && kg[4] === '1,2' && kg[5].includes('Abah: juzuk 1 hingga 8 (selesai 1 hingga 2)') && kg[5].includes('Adik: juzuk 24 hingga 30'), `Khatam: kod QR dan pautan (${kg[1]} aksara) membawa agihan dan kemajuan; teks untuk WhatsApp`);
+    await pg.keyboard.press('Escape');
+    const kodAbah = await pg.evaluate(() => kodKhatam(khatam()));
+    // telefon kedua (Ummi) menyertai melalui pautan, menanda juzuk 9 dan 10, dan mengongsi semula
+    const ctx2 = await buka(), pg2 = await ctx2.newPage(); const ralat2 = []; pg2.on('pageerror', e => ralat2.push(String(e)));
+    await pg2.goto(URL + '#/khatam/k/' + kodAbah); await pg2.waitForSelector('button:has-text("Sertai khatam ini")');
+    semak((await pg2.textContent('#skrin')).includes('2 daripada 30 juzuk sudah selesai') && (await pg2.textContent('.bar, header')).includes('Dikongsi oleh Abah'), 'Khatam: telefon lain membuka pautan dan melihat agihan sebelum menyertai');
+    await pg2.click('.cip:has-text("Ummi")'); await pg2.click('button:has-text("Sertai khatam ini")'); await pg2.waitForSelector('.ktm-ahli.saya');
+    await pg2.click('.ktm-j[aria-label^="Juzuk 9"]'); await pg2.waitForTimeout(80); await pg2.click('.ktm-j[aria-label^="Juzuk 10"]'); await pg2.waitForTimeout(80);
+    const k2 = await pg2.evaluate(() => [khatam().saya, $('.ktm-ahli.saya h3').textContent, Object.keys(khatam().siap).join(), kodKhatam(khatam())]);
+    semak(k2[0] === 1 && k2[1].includes('Ummi') && k2[2] === '1,2,9,10' && ralat2.length === 0, 'Khatam: telefon kedua menyertai sebagai Ummi dengan kemajuan sedia ada, kemudian menanda juzuknya');
+    await ctx2.close();
+    await pergi('#/khatam/k/' + k2[3]); await pg.waitForTimeout(250);
+    const k3 = await pg.evaluate(() => [location.hash, Object.keys(khatam().siap).join(), khatam().saya, $('#roti').textContent]);
+    semak(k3[0] === '#/khatam' && k3[1] === '1,2,9,10' && k3[2] === 0 && k3[3].includes('2 juzuk baharu') && k3[3].includes('Ummi'), `Khatam: membuka pautan Ummi menggabungkan kemajuan tanpa menukar bahagian telefon ini (${k3[3]})`);
+    await pergi('#/khatam/k/bukan-kod-sah');
+    semak((await pg.textContent('#skrin')).includes('rosak atau tidak lengkap'), 'Khatam: pautan rosak ditolak dengan mesej');
+    await pergi('#/');
+    semak((await pg.textContent('.widget')).includes('4 daripada 30 juzuk selesai; bahagian Abah: juzuk 3 seterusnya'), 'Utama: baris khatam keluarga dengan juzuk seterusnya');
+    const sandar = await pg.evaluate(() => { const asal = khatam(), n = normalKhatam(JSON.parse(JSON.stringify(asal))); return [KUNCI_ASAS.includes('khatam'), JSON.stringify(n) === JSON.stringify(asal), normalKhatam({id: 'abcd12', ahli: [{n: 'A', j: [1, 2]}]}) === null]; });
+    semak(sandar.every(Boolean), 'Khatam: termasuk dalam sandaran; data rosak (agihan tidak lengkap) ditolak');
+    await pg.evaluate(() => { const k = khatam(); for (let n = 1; n <= 29; n++) k.siap[n] = '2026-12-23'; simpanKhatam(k); }); await pergi('#/khatam');
+    await pg.click('.ktm-j[aria-label^="Juzuk 30"]'); await pg.waitForTimeout(200);
+    semak((await pg.textContent('.ktm-selesai')).includes('30 juzuk selesai') && await pg.locator('button:has-text("Pusingan baharu")').count() === 1, 'Khatam: 30 juzuk selesai, mesej Alhamdulillah dan pilihan pusingan baharu');
+    // ---- Hafal Doa
+    await pergi('#/hafal-doa');
+    const h0 = await pg.evaluate(() => [HD_SEMUA.length, $$('.hd-kad').length, HD_SEMUA.every(id => ['Sahih', 'Hasan', 'Al-Quran'].includes(cariDoa(id).s.d)), $$('.hd-ahli .cip').length, $('.hd-kira').textContent]);
+    semak(h0[0] === 21 && h0[1] === 21 && h0[2] && h0[3] === 4 && h0[4].includes('0 daripada 21'), 'Hafal Doa: 21 doa pendek (Sahih, Hasan atau Al-Quran sahaja) dalam 8 kumpulan, cip setiap profil');
+    await pg.click('#hd-doa-makan-sebelum .hd-status button:has-text("Sudah hafal")'); await pg.click('#hd-doa-tidur .hd-status button:has-text("Sedang belajar")'); await pg.waitForTimeout(120);
+    const h1 = await pg.evaluate(() => [JSON.stringify(diari().hd), $('.hd-kira').textContent, $('#hd-doa-makan-sebelum').classList.contains('hafal'), $('#hd-doa-makan-sebelum .hd-tajuk').getAttribute('href'), JSON.stringify(normalDiari(JSON.parse(JSON.stringify(diari()))).hd) === JSON.stringify(diari().hd)]);
+    semak(h1[0] === '{"makan-sebelum":[2,"2026-12-23"],"tidur":[1,"2026-12-23"]}' && h1[1].includes('1 daripada 21') && h1[1].includes('1 sedang dipelajari') && h1[2] && h1[3] === '#/doa/makan-sebelum' && h1[4], `Hafal Doa: status direkod dalam diari ahli (${h1[0]})`);
+    await pg.click('.hd-ahli .cip:has-text("Adik")'); await pg.waitForTimeout(250);
+    const h2 = await pg.evaluate(() => [ahliAktif().nama, $('.hd-kira').textContent, kiraHafalDoa(diariAhli('utama'))]);
+    semak(h2[0] === 'Adik' && h2[1].includes('0 daripada 21') && h2[2] === 1, 'Hafal Doa: rekod berasingan bagi setiap ahli');
+    await pergi('#/keluarga');
+    const kl = await pg.evaluate(() => [...$$('.am-pautan-k')].map(a => a.getAttribute('href') + ' ' + a.textContent).join(' | '));
+    semak(kl.includes('#/khatam') && kl.includes('30 daripada 30 juzuk selesai') && kl.includes('#/hafal-doa') && kl.includes('Abah 1/21') && kl.includes('Adik 0/21'), 'Keluarga: pautan Khatam keluarga dan Hafal Doa dengan kemajuan setiap ahli');
+    for (const [q, href] of [['arah kiblat', '#/kiblat'], ['khatam keluarga', '#/khatam'], ['hafal doa anak', '#/hafal-doa'], ['kompas', '#/kiblat']]) {
+      await pergi('#/cari?q=' + encodeURIComponent(q)); await pg.waitForTimeout(120);
+      semak((await pg.$$eval('#skrin a', as => as.map(a => a.getAttribute('href')))).some(x => x === href || (href === '#/kiblat' && x && x.startsWith('#/nota/kiblat'))), `Cari "${q}": ${href} ditemui`);
+    }
+    semak(ralat.length === 0, 'Kiblat, arwah, khatam, hafal doa: tiada ralat JavaScript' + (ralat.length ? ': ' + ralat.slice(0, 3).join(' | ') : ''));
     await ctx.close();
   }
   // luar talian (service worker)

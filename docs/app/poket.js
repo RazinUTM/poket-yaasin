@@ -2,7 +2,7 @@
    Data: window.PY_DATA daripada docs/data/kandungan.js (dijana oleh tools/bina.py; JANGAN edit terus).
    Storan telefon: localStorage berawalan "poket-" (tetapan, bintang, doa-saya, majlis-saya, arwah, terakhir). */
 'use strict';
-const APP_VERSION='2026-12-22a';
+const APP_VERSION='2026-12-23a';
 const REPO = 'RazinUTM/poket-yaasin';   // butang "Lapor" membuka GitHub Issues repo ini
 const D = window.PY_DATA || {doa: [], ayat: {}, surah: {}, susunan: [], majlis: [], kalendar: [], nota: [], kat: {}, templat: {}, hijri: {}};
 
@@ -74,6 +74,10 @@ const IK = {
   solat: '<path d="M3.5 20.5h17"/><path d="M6.4 20.5v-5.8a5.6 5.6 0 0 1 11.2 0v5.8"/><path d="M10.3 20.5v-2.6a1.7 1.7 0 0 1 3.4 0v2.6"/><path d="M12 9.1V7.3"/><path d="M12.9 3.2a2.1 2.1 0 1 0 1 3.6 1.7 1.7 0 0 1-1-3.6z"/>',
   tasbih: '<circle cx="12" cy="13.6" r="7.2"/><path d="M12 6.4V3.6M10.2 3.6h3.6"/><rect x="8.4" y="11.6" width="7.2" height="3.8" rx=".9"/><path d="M10.6 11.6v3.8M13.4 11.6v3.8"/>',
   bulan: '<path d="M19.6 14.6A8 8 0 1 1 9.4 4.4a6.4 6.4 0 0 0 10.2 10.2z"/>',
+  kiblat: '<circle cx="12" cy="12" r="8.6"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/><path d="M12 3.4v1.6M12 19v1.6M3.4 12H5M19 12h1.6"/>',
+  amalan: '<path d="M19.6 13.4A7.4 7.4 0 1 1 10.6 4.4a5.9 5.9 0 0 0 9 9z"/><path d="m14.6 6.6 1.5 1.5 2.9-3"/>',
+  khatam: '<path d="M12 6.6C10.2 5.3 7.6 4.8 4.4 5.1v12.6c3.2-.3 5.8.2 7.6 1.5 1.8-1.3 4.4-1.8 7.6-1.5V5.1c-3.2-.3-5.8.2-7.6 1.5z"/><path d="M12 6.6v12.6"/><path d="m14.3 11.3 1.4 1.4 2.5-2.6"/>',
+  hafaldoa: '<path d="M5.2 5.4h13.6a1.6 1.6 0 0 1 1.6 1.6v8.2a1.6 1.6 0 0 1-1.6 1.6h-6.3l-4.1 3.4v-3.4H5.2a1.6 1.6 0 0 1-1.6-1.6V7a1.6 1.6 0 0 1 1.6-1.6z"/><path d="m8.8 11.3 2.2 2.2 4.3-4.4"/>',
   pagipetang: '<path d="M3 18.5h18M7.5 21.5h9"/><path d="M6.6 18.5a5.4 5.4 0 0 1 10.8 0"/><path d="M12 5v2.6M5.4 8.4l1.8 1.8M18.6 8.4l-1.8 1.8M2.9 13.9h2.3M18.8 13.9h2.3"/>',
   rujukan: '<path d="M4.5 4.5h3.8v15H4.5zM8.3 4.5h3.8v15H8.3z"/><path d="m13.5 6.2 3.7-1 3.9 14.5-3.7 1z"/><path d="M4.5 8.2h7.6M4.5 15.8h7.6"/>',
   lokasi: '<path d="M12 21s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/>',
@@ -771,6 +775,7 @@ function skrinSolat(skrin) {
         'Notification' in window && Notification.permission === 'granted' ? h('p', {class: 'kecil'}, 'Notifikasi telefon dibenarkan. Ia dihantar ketika app dibuka atau baru ditutup.') : null,
         h('button', {class: 'btn penuh utama', type: 'button', html: ikon('kalendar') + ' Tambah ke kalendar telefon', onclick: () => muatTurunKalendar(30)}),
         h('p', {class: 'kecil'}, 'Waktu fardu 30 hari dimuat turun sebagai fail kalendar (.ics), supaya kalendar telefon memberi peringatan walaupun app ditutup. Kalendar iPhone mengekalkan penggera dalam fail; sesetengah kalendar Android (contohnya Google Calendar) memakai tetapan peringatan lalai, jadi semak selepas menambah. Ulang setiap bulan.'))),
+    h('a', {class: 'nota-k am-pautan-k', href: '#/kiblat'}, h('b', null, 'Arah kiblat'), h('span', null, T.zon && ZON.has(T.zon) ? `${arahKiblat(ZON.get(T.zon).lat, ZON.get(T.zon).lon).toFixed(1)}° dari utara benar (${namaArah(arahKiblat(ZON.get(T.zon).lat, ZON.get(T.zon).lon))}); kompas sebagai panduan kasar` : 'Sudut kiblat dari lokasi anda dan kompas sebagai panduan kasar')),
     h('a', {class: 'nota-k am-pautan-k', href: '#/amalan'}, h('b', null, 'Amalan harian'), h('span', null, 'Peringatan lembut selepas Subuh, selepas Asar dan sebelum tidur: zikir, Al-Mulk, Al-Kahfi pada hari Jumaat dan lain-lain')),
     h('h2', {class: 'sek'}, z.negara ? 'Bandar' : 'Zon'),
     h('div', {class: 'kad'}, h('p', {class: 'kecil'}, z.negara ? `${z.daerah}, ${z.negara}` : `${z.kod}: ${z.daerah}`), pilihZon(() => { lukis(); segarWaktu(); })),
@@ -1181,7 +1186,7 @@ function senaraiNamaRingkas(nama) {
   return nama.map(x => `${x.j === 'p' ? 'Allahyarhamah' : 'Allahyarham'} ${x.n}${x.b ? (x.j === 'p' ? ' binti ' : ' bin ') + x.b : ''}`).join(', ');
 }
 /* Helaian untuk menyunting senarai nama (dikongsi oleh paparan doa/susunan dan Pembina Majlis). */
-function suntingNama(nama, simpan, tajuk = 'Nama arwah') {
+function suntingNama(nama, simpan, tajuk = 'Nama arwah', opt = {}) {   // opt.tarikh: medan tarikh meninggal dunia (senarai arwah sendiri sahaja)
   const kerja = nama.map(x => Object.assign({}, x));
   const senarai = h('div');
   function baris(x, i) {
@@ -1193,7 +1198,11 @@ function suntingNama(nama, simpan, tajuk = 'Nama arwah') {
       h('div', null, h('label', {class: 'lbl', for: `bp${i}`}, x.j === 'p' ? 'Binti (nama bapa)' : 'Bin (nama bapa)'),
         h('input', {class: 'medan', id: `bp${i}`, value: x.b || '', autocomplete: 'off', placeholder: 'pilihan', oninput: e => { x.b = e.target.value; }})),
       h('button', {class: 'ib', type: 'button', 'aria-label': 'Buang nama ini', html: ikon('buang'), onclick: () => { kerja.splice(i, 1); lukis(); }}),
-      jan);
+      jan,
+      opt.tarikh ? h('div', {class: 'arwah-t'}, h('label', {class: 'lbl', for: `tk${i}`}, 'Tarikh meninggal dunia (pilihan, untuk peringatan tahunan)'),
+        h('input', {class: 'medan', id: `tk${i}`, type: 'date', value: x.t || '', max: hariIniIso(), onchange: e => { x.t = e.target.value; lukis(); }}),
+        x.t ? h('div', {class: 'jan', role: 'group', 'aria-label': 'Ingatkan ikut tarikh'}, [['h', 'Ikut tarikh Hijri'], ['m', 'Ikut tarikh Masihi']].map(([kk, lb]) =>
+          h('button', {class: 'cip', type: 'button', 'aria-pressed': String((x.k || 'h') === kk), onclick: () => { x.k = kk; lukis(); }}, lb))) : null) : null);
   }
   function lukis() { senarai.replaceChildren(...kerja.map(baris)); if (!kerja.length) tambah(senarai, h('p', {class: 'kecil'}, 'Tiada nama. Tanpa nama, doa dibaca untuk semua arwah muslimin dan muslimat.')); }
   lukis();
@@ -1203,7 +1212,8 @@ function suntingNama(nama, simpan, tajuk = 'Nama arwah') {
     h('button', {class: 'tambah-nama', type: 'button', html: ikon('tambah') + ' Tambah nama', onclick: () => { kerja.push({n: '', b: '', j: 'l'}); lukis(); setTimeout(() => { const i = $$('.arwah-l input', senarai); if (i.length > 1) i[i.length - 2].focus(); }, 30); }}),
     h('div', {class: 'tindakan'},
       h('button', {class: 'btn', type: 'button', onclick: () => tutupHelai()}, 'Batal'),
-      h('button', {class: 'btn utama', type: 'button', onclick: () => { simpan(kerja.filter(x => (x.n || '').trim()).map(x => ({n: x.n.trim(), b: (x.b || '').trim(), j: x.j || 'l'}))); tutupHelai(true); }}, 'Simpan nama'))));
+      h('button', {class: 'btn utama', type: 'button', onclick: () => { simpan(kerja.filter(x => (x.n || '').trim()).map(x => Object.assign({n: x.n.trim(), b: (x.b || '').trim(), j: x.j || 'l'},
+        opt.tarikh && /^\d{4}-\d{2}-\d{2}$/.test(x.t || '') && x.t <= hariIniIso() ? {t: x.t, k: x.k === 'm' ? 'm' : 'h'} : {}))); tutupHelai(true); }}, 'Simpan nama'))));
 }
 
 /* ================================================================ paparan doa */
@@ -1356,6 +1366,10 @@ function hala(opt) {
     else if (p[0] === 'tazkirah' && p[1]) { skrinTazkirah(skrin, p[1]); tab = ''; }
     else if (p[0] === 'tazkirah') { skrinSenaraiTazkirah(skrin); tab = ''; }
     else if (p[0] === 'amalan') { skrinAmalan(skrin, q); tab = ''; }
+    else if (p[0] === 'kiblat') { skrinKiblat(skrin); tab = ''; }
+    else if (p[0] === 'khatam' && p[1] === 'k' && p[2]) { skrinKhatamKongsi(skrin, p[2]); tab = ''; }
+    else if (p[0] === 'khatam') { skrinKhatam(skrin); tab = ''; }
+    else if (p[0] === 'hafal-doa') { skrinHafalDoa(skrin); tab = ''; }
     else if (p[0] === 'tetapan') { skrinTetapan(skrin, q); tab = ''; }
     else if (p[0] === 'solat') { skrinSolat(skrin); tab = ''; }
     else if (p[0] === 'tasbih') { skrinTasbih(skrin, q); tab = ''; }
@@ -1417,9 +1431,10 @@ const APL = {
   solat: ['Waktu Solat', '#/solat'], tasbih: ['Tasbih', '#/tasbih'], pagipetang: ['Pagi & Petang', '#/doa?k=pagi-petang'],
   bintang: ['Disimpan', '#/doa?k=bintang'], sunting: ['Doa Saya', '#/doa?k=saya'], nota: ['Nota Hukum', '#/nota'],
   rujukan: ['Rujukan', '#/rujukan'], tetapan: ['Tetapan', '#/tetapan'], hafalan: ['Hafalan', '#/hafalan'], diari: ['Diari', '#/diari'], keluarga: ['Keluarga', '#/keluarga'],
+  kiblat: ['Kiblat', '#/kiblat'], amalan: ['Amalan', '#/amalan'], khatam: ['Khatam', '#/khatam'], hafaldoa: ['Hafal Doa', '#/hafal-doa'],
 };
 const DOK = ['yaasin', 'tahlil', 'doa', 'majlis'];
-const GRID_APL = ['solat', 'hafalan', 'diari', 'keluarga', 'tasbih', 'pagipetang', 'nota', 'tetapan'];   // Rujukan: kaki skrin & Tetapan   // Disimpan & Doa Saya: cip dalam skrin Doa
+const GRID_APL = ['solat', 'kiblat', 'amalan', 'tasbih', 'hafalan', 'hafaldoa', 'khatam', 'diari', 'keluarga', 'pagipetang', 'nota', 'tetapan'];   // 3 baris x 4 (23 Dis 2026: + Kiblat, Amalan, Hafal Doa, Khatam)   // Rujukan: kaki skrin & Tetapan   // Disimpan & Doa Saya: cip dalam skrin Doa
 function aplIkon(k) {
   const [label, href] = APL[k];
   return h('a', {class: 'apl', href, 'data-apl': k},
@@ -1988,6 +2003,347 @@ function skrinAmalan(skrin, q) {
   bersihSkrin.push(() => clearInterval(pemasa));
   if (ZON.has(T.zon) && navigator.onLine) segarWaktu();
 }
+/* ================================================================ Kiblat (#/kiblat), permintaan pemilik 23 Dis 2026
+   Sudut kiblat = arah awal bulatan besar dari lokasi ke Kaabah, dari utara benar (dikira dalam telefon; tepat). Jarum kompas
+   memakai DeviceOrientation (iPhone: webkitCompassHeading selepas kebenaran; Android: deviceorientationabsolute) dan hanya
+   PANDUAN KASAR: penderia magnet mudah terganggu dan menunjuk utara magnet. Pembetulan deklinasi ialah anggaran (Malaysia
+   kira-kira 0°, Mesir kira-kira 5° timur). Lokasi tepat telefon dipakai untuk sesi itu sahaja dan tidak disimpan. Nota: kiblat. */
+const KAABAH = {lat: 21.4225, lon: 39.8262};
+const ARAH16 = ['utara', 'utara-timur laut', 'timur laut', 'timur-timur laut', 'timur', 'timur-tenggara', 'tenggara', 'selatan-tenggara', 'selatan',
+  'selatan-barat daya', 'barat daya', 'barat-barat daya', 'barat', 'barat-barat laut', 'barat laut', 'utara-barat laut'];
+const sudut360 = d => ((d % 360) + 360) % 360;
+const namaArah = d => ARAH16[Math.round(sudut360(d) / 22.5) % 16];
+function arahKiblat(lat, lon) {
+  const r = Math.PI / 180, f1 = lat * r, f2 = KAABAH.lat * r, dl = (KAABAH.lon - lon) * r;
+  return sudut360(Math.atan2(Math.sin(dl) * Math.cos(f2), Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl)) / r);
+}
+function jarakKaabah(lat, lon) {   // km (haversine, jejari purata 6371 km)
+  const r = Math.PI / 180, a = Math.sin((KAABAH.lat - lat) * r / 2) ** 2 + Math.cos(lat * r) * Math.cos(KAABAH.lat * r) * Math.sin((KAABAH.lon - lon) * r / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(a));
+}
+const serongMagnet = (lat, lon) => zonMesirTerdekat(lat, lon) ? 5 : 0;   // anggaran deklinasi magnet (darjat, timur positif)
+function tajukKompas(e) {   // arah telefon dari utara magnet (darjat), atau null jika acara itu tiada bacaan kompas
+  if (typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0) return e.webkitCompassHeading;
+  if (e.absolute && typeof e.alpha === 'number') return sudut360(360 - e.alpha + ((screen.orientation && screen.orientation.angle) || 0));
+  return null;
+}
+let LOK_KIBLAT = null;   // {lat, lon}: lokasi tepat telefon, sesi ini sahaja
+function skrinKiblat(skrin) {
+  bar({tajuk: 'Kiblat', kembali: '#/'});
+  const isi = h('div', {class: 'kb'});
+  let kompas = false, tajuk = null, putar = 0, tepat = false, pemasa = 0;
+  const lok = () => { const z = ZON.get(T.zon); return LOK_KIBLAT ? Object.assign({tepat: true}, LOK_KIBLAT) : z ? {lat: z.lat, lon: z.lon, zon: z} : null; };
+  const status = h('p', {class: 'kb-status', role: 'status', 'aria-live': 'polite'});
+  const NS = 'http://www.w3.org/2000/svg', s = (tag, attr) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attr || {})) e.setAttribute(k, v); return e; };
+  function binaDail(arah) {
+    const svg = s('svg', {viewBox: '-112 -112 224 224', class: 'kb-dail', role: 'img', 'aria-label': `Dail kompas: kiblat pada ${Math.round(arah)} darjat dari utara`});
+    const m = s('g', {class: 'kb-mawar'});
+    m.append(s('circle', {r: 96, class: 'kb-bulat'}));
+    for (let d = 0; d < 360; d += 15) m.append(s('line', {x1: 0, y1: -96, x2: 0, y2: d % 90 === 0 ? -80 : d % 45 === 0 ? -85 : -90, transform: `rotate(${d})`, class: 'kb-tanda' + (d % 90 === 0 ? ' besar' : '')}));
+    for (const [d, t] of [[0, 'U'], [90, 'T'], [180, 'S'], [270, 'B']]) { const tx = s('text', {x: 0, y: -62, transform: `rotate(${d})`, class: 'kb-huruf' + (d === 0 ? ' utara' : ''), 'text-anchor': 'middle'}); tx.textContent = t; m.append(tx); }
+    const q = s('g', {transform: `rotate(${arah})`, class: 'kb-kiblat'});
+    q.append(s('line', {x1: 0, y1: 0, x2: 0, y2: -74}), s('rect', {x: -11, y: -100, width: 22, height: 24, rx: 3, class: 'kb-kaabah'}), s('line', {x1: -11, y1: -92, x2: 11, y2: -92, class: 'kb-kiswah'}));
+    m.append(q, s('circle', {r: 4, class: 'kb-pusat'}));
+    svg.append(m, s('path', {d: 'M0 -110 l7 12 h-14 z', class: 'kb-penunjuk'}));
+    return [svg, m];
+  }
+  let mawarEl = null;
+  function kemas() {   // putar dail dan tulis status; dipanggil setiap bacaan kompas
+    const l = lok(); if (!l || !mawarEl) return;
+    const arah = arahKiblat(l.lat, l.lon);
+    if (!kompas || tajuk == null) { mawarEl.style.transform = 'rotate(0deg)'; return; }
+    const benar = sudut360(tajuk + serongMagnet(l.lat, l.lon)), sasaran = -benar;
+    putar += ((sasaran - putar + 540) % 360) - 180;   // laluan terpendek, tanpa pusingan penuh di 0/360
+    mawarEl.style.transform = `rotate(${putar.toFixed(1)}deg)`;
+    const beza_ = Math.abs(((arah - benar + 540) % 360) - 180), kini_ = beza_ <= 4;
+    if (kini_ !== tepat) { tepat = kini_; isi.classList.toggle('tepat', tepat); if (tepat && navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
+      status.textContent = tepat ? 'Tanda Kaabah di atas: telefon menghala ke arah kiblat (panduan kasar).' : 'Pusingkan badan perlahan-lahan hingga tanda Kaabah berada di atas.'; }
+  }
+  const dengar = e => { const t = tajukKompas(e); if (t == null) return; tajuk = tajuk == null ? t : sudut360(tajuk + (((t - tajuk + 540) % 360) - 180) * 0.35); kemas(); };
+  function hentiKompas() { removeEventListener('deviceorientationabsolute', dengar, true); removeEventListener('deviceorientation', dengar, true); clearTimeout(pemasa); }
+  async function mulaKompas() {
+    const DOE = window.DeviceOrientationEvent;
+    if (!DOE) return roti('Telefon atau pelayar ini tiada penderia kompas. Guna sudut di atas dengan kompas lain.');
+    if (typeof DOE.requestPermission === 'function') {   // iPhone: perlu kebenaran selepas sentuhan
+      try { if (await DOE.requestPermission() !== 'granted') return roti('Kebenaran gerakan dan arah tidak diberi. Benarkan dalam tetapan pelayar, kemudian cuba lagi.'); }
+      catch (e) { return roti('Kompas tidak dapat dihidupkan. Cuba sekali lagi.'); }
+    }
+    kompas = true; tajuk = null; tepat = false; isi.classList.add('hidup');
+    addEventListener('deviceorientationabsolute', dengar, true); addEventListener('deviceorientation', dengar, true);
+    status.textContent = 'Menunggu bacaan kompas… Pegang telefon mendatar.';
+    pemasa = setTimeout(() => { if (tajuk == null) status.textContent = 'Tiada bacaan kompas daripada telefon ini. Guna sudut di atas dengan kompas lain, atau cuba dalam Chrome atau Safari.'; }, 3500);
+    lukis();
+  }
+  function gunaLokasi() {
+    if (!('geolocation' in navigator)) return roti('Peranti ini tidak menyokong lokasi.');
+    roti('Mengesan lokasi…');
+    navigator.geolocation.getCurrentPosition(p => { LOK_KIBLAT = {lat: p.coords.latitude, lon: p.coords.longitude}; roti('Lokasi tepat dipakai untuk sesi ini sahaja.'); lukis(); },
+      () => roti('Lokasi tidak dapat dikesan. Benarkan akses lokasi, atau guna zon waktu solat.'), {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
+  }
+  function lukis() {
+    const l = lok(); isi.replaceChildren();
+    if (!l) {
+      tambah(isi, h('div', {class: 'kosong'}, h('p', null, 'Untuk mengira arah kiblat, app perlu tahu lokasi anda.'),
+        h('div', {class: 'senarai-tindakan'}, h('a', {class: 'btn penuh utama', href: '#/solat'}, 'Pilih zon waktu solat'),
+          h('button', {class: 'btn penuh', type: 'button', html: ikon('lokasi') + ' Guna lokasi telefon', onclick: gunaLokasi}))));
+      return;
+    }
+    const arah = arahKiblat(l.lat, l.lon), km = jarakKaabah(l.lat, l.lon), [svg, m] = binaDail(arah);
+    mawarEl = m;
+    const dari = l.tepat ? 'lokasi tepat telefon ini' : l.zon.negara ? `${l.zon.ringkas || l.zon.daerah}, ${l.zon.negara}` : `titik tengah zon ${l.zon.kod} (${l.zon.daerah})`;
+    if (!kompas) status.textContent = `Utara di atas. Hidupkan kompas, atau guna kompas lain dan cari sudut ${Math.round(arah)}°.`;
+    tambah(isi,
+      h('div', {class: 'kb-atas'}, h('p', {class: 'kb-sudut'}, h('b', null, `${arah.toFixed(1)}°`), h('span', null, ` dari utara benar, arah ${namaArah(arah)}`)),
+        h('p', {class: 'kecil'}, `Dikira dari ${dari}. Jarak ke Kaabah kira-kira ${Math.round(km / 10) * 10} km.`,
+          l.tepat ? '' : ' Dalam satu zon, bezanya kecil (biasanya kurang daripada 1°).')),
+      h('div', {class: 'kb-bingkai'}, svg),
+      status,
+      h('div', {class: 'senarai-tindakan'},
+        kompas ? h('button', {class: 'btn penuh', type: 'button', onclick: () => { hentiKompas(); kompas = false; tajuk = null; tepat = false; isi.classList.remove('hidup', 'tepat'); lukis(); }}, 'Matikan kompas')
+          : h('button', {class: 'btn penuh utama', type: 'button', html: ikon('kiblat') + ' Hidupkan kompas', onclick: mulaKompas}),
+        l.tepat ? null : h('button', {class: 'btn penuh', type: 'button', html: ikon('lokasi') + ' Guna lokasi tepat telefon', onclick: gunaLokasi})),
+      h('div', {class: 'tip kb-tip'}, h('b', null, 'Jarum kompas ialah panduan kasar'),
+        'Sudut di atas dikira dengan tepat, tetapi kompas telefon mudah terganggu oleh besi, tetulang bangunan, kenderaan dan sarung bermagnet. Jauhi benda itu, pegang telefon mendatar dan gerakkan membentuk angka lapan. Untuk menanda kiblat di rumah, semak dengan bayang matahari (Istiwa A\'zam) atau rujuk unit falak jabatan mufti. ',
+        h('a', {href: '#/nota/kiblat'}, 'Baca nota penuh')));
+    kemas();
+  }
+  lukis();
+  tambah(skrin, isi);
+  bersihSkrin.push(hentiKompas);
+}
+
+/* ================================================================ Mengingati arwah (tarikh pemergian dalam senarai nama arwah)
+   Nama arwah (ARWAH) boleh disertakan tarikh meninggal dunia: {n, b, j, t: 'YYYY-MM-DD', k: 'h' (Hijri, lalai) | 'm' (Masihi)}.
+   Pada tarikh yang sama setiap tahun (dan sehari sebelumnya), skrin Utama dan Tahlil mengingatkan untuk mendoakan dan bersedekah.
+   Peringatan sahaja: doa dan sedekah untuk arwah boleh pada bila-bila masa; app tidak mendakwa hari itu ada kelebihan khusus
+   (nota: tahlil). Tarikh Hijri ikut takwim kawasan zon (hijri()). Nama majlis (Pembina Majlis) tidak membawa tarikh. */
+function ulangArwah(x, kini = new Date()) {   // kali seterusnya (hari ini termasuk): {tarikh, hari, tahun, hj: tarikh Hijri asal, k}
+  if (!x || !/^\d{4}-\d{2}-\d{2}$/.test(x.t || '')) return null;
+  const asal = tarikhIso(x.t), hari0 = new Date(kini.getFullYear(), kini.getMonth(), kini.getDate());
+  if (isNaN(asal) || asal > hari0) return null;
+  const hj = hijri(asal);
+  if (x.k === 'm') {
+    for (const y of [hari0.getFullYear(), hari0.getFullYear() + 1]) {
+      const akhir = new Date(y, asal.getMonth() + 1, 0).getDate(), t = new Date(y, asal.getMonth(), Math.min(asal.getDate(), akhir));
+      if (t >= hari0 && y > asal.getFullYear()) return {tarikh: t, hari: beza(t, hari0), tahun: y - asal.getFullYear(), hj, k: 'm'};
+    }
+    return null;
+  }
+  const hk = hijri(hari0);
+  for (const y of [hk.y, hk.y + 1]) {
+    const A = mulaBulanHijri(y, hj.m), B = mulaBulanHijri(...blnSelepas(y, hj.m)); if (!A || !B) continue;
+    const pjg = Math.min(30, Math.max(29, beza(B.S, A.S)));
+    let t = tambahH(A.S, Math.min(hj.d, pjg) - 1);
+    for (const dd of [0, 1, -1, 2, -2]) {   // selaraskan dengan hijri(): hari yang benar-benar memaparkan tarikh Hijri itu (30 hb dalam bulan 29 hari = hari terakhir)
+      const c = tambahH(t, dd), u = hijri(c);
+      if (u.m === hj.m && (u.d === hj.d || (hj.d === 30 && u.d === 29 && hijri(tambahH(c, 1)).m !== hj.m))) { t = c; break; }
+    }
+    if (t >= hari0 && y > hj.y) return {tarikh: t, hari: beza(t, hari0), tahun: y - hj.y, hj, k: 'h'};
+  }
+  return null;
+}
+const gelarArwah = x => `${x.j === 'p' ? 'Allahyarhamah' : 'Allahyarham'} ${x.n}${x.b ? (x.j === 'p' ? ' binti ' : ' bin ') + x.b : ''}`;
+const ingatArwah = (kini = new Date(), had = 1) => ARWAH.map(x => ({x, u: ulangArwah(x, kini)})).filter(z => z.u && z.u.hari <= had).sort((a, b) => a.u.hari - b.u.hari);
+function teksIngat({x, u}) {
+  const bila = u.hari === 0 ? 'Hari ini' : u.hari === 1 ? 'Esok' : `${fmtTarikhPendek(u.tarikh)}`;
+  return `${bila} genap ${u.tahun} tahun${u.k === 'h' ? ' Hijri' : ''} ${gelarArwah(x)} kembali ke rahmatullah.`;
+}
+const fmtTarikhPendek = t => `${t.getDate()} ${BULAN[t.getMonth()]} ${t.getFullYear()}`;
+function kadIngatArwah(kini = new Date()) {   // kad di skrin Tahlil: hari ini dan esok
+  const xs = ingatArwah(kini, 1); if (!xs.length) return null;
+  return h('section', {class: 'kad ingat-arwah', 'aria-label': 'Mengingati arwah'},
+    xs.map(z => h('p', {class: 'ia-teks'}, teksIngat(z))),
+    h('p', {class: 'kecil'}, 'Doakan dan bersedekahlah atas nama arwah. Doa dan sedekah boleh pada bila-bila masa; tarikh ini hanya peringatan supaya tidak lupa, bukan hari yang ada kelebihan khusus.'),
+    h('div', {class: 'am-pautan'}, h('a', {class: 'btn kecil', href: '#/susunan/tahlil-ringkas'}, 'Tahlil ringkas'), h('a', {class: 'btn kecil', href: '#/doa/doa-arwah'}, 'Doa arwah'),
+      h('a', {class: 'btn kecil', href: '#/doa/q-lil-ikhwan'}, 'Doa ringkas daripada al-Quran'), h('a', {class: 'btn kecil', href: '#/nota/tahlil'}, 'Nota: doa dan sedekah untuk arwah')));
+}
+function senaraiTarikhArwah(kini = new Date()) {   // di bawah kad nama (skrin Tahlil): tarikh pemergian dan kali seterusnya
+  const xs = ARWAH.filter(x => x.t).map(x => ({x, u: ulangArwah(x, kini)})).filter(z => z.u); if (!xs.length) return null;
+  return h('ul', {class: 'senarai-arwah'}, xs.map(({x, u}) => h('li', null, h('b', null, gelarArwah(x)),
+    h('span', null, `Meninggal dunia ${fmtIso(x.t)} (${fmtHijri(u.hj)}). Genap ${u.tahun} tahun${u.k === 'h' ? ' Hijri' : ''} pada ${fmtTarikhPendek(u.tarikh)}${u.hari === 0 ? ', hari ini' : u.hari === 1 ? ', esok' : `, ${u.hari} hari lagi`}.`))));
+}
+
+/* ================================================================ Khatam keluarga (#/khatam), permintaan pemilik 23 Dis 2026
+   30 juzuk diagih kepada ahli; setiap telefon menanda juzuk yang selesai. Tiada pelayan: agihan dan kemajuan dikongsi melalui
+   pautan atau kod QR (#/khatam/k/<base64url JSON>, seperti Pembina Majlis). Telefon yang membuka pautan khatam yang sama (id)
+   menggabungkan juzuk yang selesai (kesatuan) dan mengambil agihan yang lebih baharu (r). Storan: poket-khatam (dalam sandaran).
+   {v, id, nama, mula, r, ahli: [{n, j: [juzuk]}], saya: indeks ahli bagi telefon ini, siap: {juzuk: 'YYYY-MM-DD'}, tamat: bilangan}.
+   Teks al-Quran tidak dimuatkan (Akta 326): baca dalam mushaf atau Smart Quran. */
+function normalKhatam(x) {
+  if (!objek_(x) || typeof x.id !== 'string' || !/^[a-z0-9]{4,16}$/.test(x.id)) return null;
+  const dipakai = new Set(), ahli = senarai_(x.ahli).filter(objek_).slice(0, 30).map(a => ({n: String(a.n || '').trim().slice(0, 30),
+    j: [...new Set(senarai_(a.j).filter(n => Number.isInteger(n) && n >= 1 && n <= 30))].filter(n => !dipakai.has(n) && dipakai.add(n)).sort((p, q) => p - q)})).filter(a => a.n);
+  if (!ahli.length || dipakai.size !== 30) return null;
+  const siap = {}; if (objek_(x.siap)) for (const [k, v] of Object.entries(x.siap)) if (/^([1-9]|[12]\d|30)$/.test(k) && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) siap[k] = v;
+  return {v: 1, id: x.id, nama: String(x.nama || 'Khatam keluarga').trim().slice(0, 50) || 'Khatam keluarga', mula: /^\d{4}-\d{2}-\d{2}$/.test(x.mula || '') ? x.mula : hariIniIso(),
+    r: Math.max(1, Math.trunc(+x.r) || 1), ahli, saya: Number.isInteger(x.saya) && x.saya >= 0 && x.saya < ahli.length ? x.saya : -1, siap, tamat: Math.max(0, Math.trunc(+x.tamat) || 0)};
+}
+let KHATAM;
+const khatam = () => KHATAM === undefined ? (KHATAM = normalKhatam(SIMPAN.baca('khatam', null))) : KHATAM;
+function simpanKhatam(k) { KHATAM = k; if (!k) { SIMPAN.buang('khatam'); return true; } if (SIMPAN.tulis('khatam', k)) return true; roti('Storan telefon penuh: khatam belum disimpan.'); return false; }
+function agihJuzuk(nama) {   // agih 30 juzuk sama rata mengikut turutan (baki kepada yang awal)
+  const n = nama.length, asas = Math.floor(30 / n), lebih = 30 % n; let j = 1;
+  return nama.map((nm, i) => { const bil = asas + (i < lebih ? 1 : 0), js = []; for (let q = 0; q < bil; q++) js.push(j++); return {n: nm, j: js}; }).filter(a => a.j.length);
+}
+const b64url = o => { const b = new TextEncoder().encode(JSON.stringify(o)); let s = ''; for (const c of b) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const dariB64url = k => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+const kodKhatam = k => b64url({v: 1, id: k.id, t: k.nama, m: k.mula, r: k.r, a: k.ahli.map(a => [a.n, a.j]), s: Object.keys(k.siap).map(Number).sort((p, q) => p - q), d: k.saya >= 0 ? k.ahli[k.saya].n : ''});
+function bacaKodKhatam(kod) {
+  const o = dariB64url(kod); if (!o || o.v !== 1) throw new Error('format');
+  const k = normalKhatam({id: o.id, nama: o.t, mula: o.m, r: o.r, ahli: senarai_(o.a).map(z => ({n: z && z[0], j: z && z[1]})), siap: Object.fromEntries(senarai_(o.s).map(n => [n, hariIniIso()]))});
+  if (!k) throw new Error('agihan');
+  return {k, dari: String(o.d || '').slice(0, 30)};
+}
+const julatJuzuk = js => { const out = []; for (const n of js) { const a = out[out.length - 1]; if (a && a[1] === n - 1) a[1] = n; else out.push([n, n]); } return out.map(([a, b]) => a === b ? `${a}` : `${a} hingga ${b}`).join(', '); };
+function infoJuzuk(n) { const g = META.juz[n - 1]; if (!g) return ''; const x = dariGlobal(g); return `Juzuk ${n} bermula pada Surah ${namaS(x.s)} ayat ${x.a}, muka surat ${halBagi(g)}`; }
+function teksKhatam(k) {
+  const siap = Object.keys(k.siap).length;
+  return [`${k.nama} (${siap} daripada 30 juzuk selesai)`, ...k.ahli.map(a => { const s = a.j.filter(n => k.siap[n]); return `${a.n}: juzuk ${julatJuzuk(a.j)}${s.length ? ` (selesai ${s.length === a.j.length ? 'semua' : julatJuzuk(s)})` : ''}`; }),
+    'Buka pautan ini dalam Usrati untuk menyertai atau mengemas kini kemajuan:'].join('\n');
+}
+function kongsiKhatam(k) {
+  const url = URL_ASAS() + '#/khatam/k/' + kodKhatam(k), isi = h('div');
+  tambah(isi, h('p', {class: 'kecil'}, 'Pautan ini membawa agihan juzuk dan juzuk yang sudah ditanda selesai di telefon ini. Ahli lain membukanya untuk menyertai; jika mereka sudah menyertai, kemajuan digabungkan. Tiada data dihantar ke pelayan.'));
+  if (window.qrcode) {
+    try { const q = qrcode(0, 'L'); q.addData(url); q.make(); tambah(isi, h('div', {class: 'qr-kotak', html: q.createSvgTag({cellSize: 4, margin: 2, scalable: true}), role: 'img', 'aria-label': 'Kod QR pautan khatam keluarga'})); }
+    catch (e) { tambah(isi, h('p', {class: 'kecil'}, 'Pautan terlalu panjang untuk kod QR. Gunakan butang kongsi.')); }
+  }
+  tambah(isi, h('div', {class: 'tindakan'},
+    h('button', {class: 'btn utama', type: 'button', html: ikon('kongsi') + ' Kongsi ke keluarga', onclick: () => kongsi(k.nama, teksKhatam(k), url)}),
+    h('button', {class: 'btn', type: 'button', html: ikon('salin') + ' Salin pautan', onclick: () => salin(url, 'Pautan disalin')})));
+  bukaHelai('Kongsi khatam keluarga', isi);
+}
+function gabungKhatam(lama, baru) {   // khatam yang sama (id): kesatuan juzuk selesai; agihan ikut semakan (r) yang lebih baharu
+  const k = baru.r > lama.r ? Object.assign({}, baru, {saya: baru.ahli.findIndex(a => lama.saya >= 0 && a.n === lama.ahli[lama.saya].n), tamat: lama.tamat}) : Object.assign({}, lama);
+  k.siap = Object.assign({}, baru.siap, lama.siap);
+  return {k, tambah: Object.keys(k.siap).filter(n => !lama.siap[n]).length, agihanBaru: baru.r > lama.r};
+}
+function skrinKhatamKongsi(skrin, kod) {
+  let d;
+  try { d = bacaKodKhatam(kod); } catch (e) {
+    bar({tajuk: 'Khatam keluarga', kembali: '#/khatam'});
+    tambah(skrin, h('div', {class: 'kosong'}, h('p', null, 'Pautan khatam ini rosak atau tidak lengkap. Minta pengirim kongsi semula.'), h('a', {class: 'btn', href: '#/khatam'}, 'Ke Khatam keluarga'))); return;
+  }
+  const lama = khatam(), {k, dari} = d;
+  if (lama && lama.id === k.id) {   // khatam yang sama: gabung terus
+    const g = gabungKhatam(lama, k); simpanKhatam(g.k);
+    roti(g.tambah || g.agihanBaru ? `${g.agihanBaru ? 'Agihan dikemas kini. ' : ''}${g.tambah ? `${g.tambah} juzuk baharu ditanda selesai${dari ? ` (daripada ${dari})` : ''}.` : ''}` : 'Tiada perubahan: kemajuan di telefon ini sudah terkini.');
+    location.replace('#/khatam'); return;
+  }
+  bar({tajuk: k.nama, sub: dari ? `Dikongsi oleh ${dari}` : 'Dikongsi kepada anda', kembali: '#/khatam'});
+  let saya = k.ahli.findIndex(a => a.n.toLowerCase() === ahliAktif().nama.toLowerCase());
+  const pilih = h('div', {class: 'baris', role: 'group', 'aria-label': 'Anda siapa'});
+  const lukisPilih = () => { pilih.replaceChildren(); tambah(pilih, k.ahli.map((a, i) => h('button', {class: 'cip', type: 'button', 'aria-pressed': String(i === saya), onclick: () => { saya = i; lukisPilih(); }}, a.n)),
+    h('button', {class: 'cip', type: 'button', 'aria-pressed': String(saya < 0), onclick: () => { saya = -1; lukisPilih(); }}, 'Pemerhati sahaja')); };
+  lukisPilih();
+  const sertai = () => { k.saya = saya; if (simpanKhatam(k)) { roti('Anda menyertai khatam keluarga ini.'); location.hash = '#/khatam'; } };
+  tambah(skrin,
+    h('p', {class: 'kecil pengenalan'}, `${Object.keys(k.siap).length} daripada 30 juzuk sudah selesai. Pilih nama anda, kemudian sertai.`),
+    h('ul', {class: 'senarai-arwah'}, k.ahli.map(a => h('li', null, h('b', null, a.n), h('span', null, `Juzuk ${julatJuzuk(a.j)}`)))),
+    h('h2', {class: 'sek'}, 'Telefon ini milik siapa?'), pilih,
+    h('div', {class: 'senarai-tindakan'},
+      h('button', {class: 'btn penuh utama', type: 'button', onclick: () => lama ? sahkan(`Telefon ini sedang mengikuti "${lama.nama}". Gantikan dengan khatam ini?`, sertai, 'Ya, gantikan') : sertai()}, 'Sertai khatam ini')));
+}
+function borangKhatam(asal) {   // mula khatam baharu, atau ubah agihan (asal): nama khatam, senarai ahli, agih sama rata
+  const nama = h('input', {class: 'medan', id: 'ktm-nama-medan', maxlength: 50, value: asal ? asal.nama : 'Khatam keluarga', autocomplete: 'off'});
+  let ahli = asal ? asal.ahli.map(a => a.n) : keluarga().ahli.map(a => a.nama).filter(n => n && n !== 'Saya');
+  if (!ahli.length) ahli = [''];
+  const senarai = h('div'), ralat = h('p', {class: 'kecil ralat', role: 'alert'});
+  const lukis = () => { senarai.replaceChildren(); tambah(senarai, ahli.map((n, i) => h('div', {class: 'ktm-baris'},
+    h('input', {class: 'medan', value: n, maxlength: 30, placeholder: 'Nama ahli', 'aria-label': `Nama ahli ${i + 1}`, autocomplete: 'off', oninput: e => { ahli[i] = e.target.value; }}),
+    ahli.length > 1 ? ib('buang', 'Buang ahli ini', () => { ahli.splice(i, 1); lukis(); }) : null))); };
+  lukis();
+  bukaHelai(asal ? 'Ubah agihan' : 'Mula khatam keluarga', frag(
+    h('label', {class: 'lbl', for: 'ktm-nama-medan'}, 'Nama khatam'), nama,
+    h('p', {class: 'lbl'}, 'Ahli yang membaca (ikut turutan juzuk)'), senarai,
+    ahli.length < 30 ? h('button', {class: 'tambah-nama', type: 'button', html: ikon('tambah') + ' Tambah ahli', onclick: () => { ahli.push(''); lukis(); const i = $$('.ktm-baris input', senarai); if (i.length) i[i.length - 1].focus(); }}) : null,
+    h('p', {class: 'kecil'}, '30 juzuk diagih sama rata mengikut turutan. Contohnya 4 orang: 8, 8, 7 dan 7 juzuk.', asal ? ' Juzuk yang sudah ditanda selesai dikekalkan.' : ''),
+    ralat,
+    h('div', {class: 'tindakan'}, h('button', {class: 'btn', type: 'button', onclick: () => tutupHelai()}, 'Batal'),
+      h('button', {class: 'btn utama', type: 'button', onclick: () => {
+        const ns = ahli.map(n => n.trim().slice(0, 30)).filter(Boolean);
+        if (!ns.length) { ralat.textContent = 'Isi sekurang-kurangnya satu nama.'; return; }
+        if (new Set(ns.map(n => n.toLowerCase())).size !== ns.length) { ralat.textContent = 'Ada nama yang sama. Bezakan nama itu.'; return; }
+        const sayaLama = asal && asal.saya >= 0 ? asal.ahli[asal.saya].n : ahliAktif().nama;
+        const k = normalKhatam({id: asal ? asal.id : Math.random().toString(36).slice(2, 10).padEnd(6, '0'), nama: nama.value, mula: asal ? asal.mula : hariIniIso(), r: asal ? asal.r + 1 : 1,
+          ahli: agihJuzuk(ns), siap: asal ? asal.siap : {}, tamat: asal ? asal.tamat : (khatam() || {}).tamat || 0});
+        k.saya = k.ahli.findIndex(a => a.n.toLowerCase() === String(sayaLama).toLowerCase());
+        if (simpanKhatam(k)) { tutupHelai(true); roti(asal ? 'Agihan dikemas kini. Kongsi semula pautan kepada keluarga.' : '30 juzuk diagih. Kongsi pautan kepada keluarga.'); lukisSemula(); }
+      }}, asal ? 'Simpan agihan' : 'Agih 30 juzuk'))));
+}
+function skrinKhatam(skrin) {
+  bar({tajuk: 'Khatam keluarga', kembali: '#/'});
+  const k = khatam();
+  if (!k) {
+    tambah(skrin, h('div', {class: 'kosong ktm-kosong'}, gambarKonteks('keluarga', 'kumpulan-keluarga'),
+      h('p', null, 'Baca al-Quran bersama sekeluarga: 30 juzuk diagih kepada ahli, dan setiap orang menanda juzuk yang sudah dibaca.'),
+      h('button', {class: 'btn utama', type: 'button', html: ikon('tambah') + ' Mula khatam keluarga', onclick: () => borangKhatam(null)}),
+      h('p', {class: 'kecil'}, 'Sudah ada pautan daripada ahli keluarga? Buka pautan itu dalam telefon ini untuk menyertai.')));
+    return;
+  }
+  const siap = Object.keys(k.siap).length, semua = siap === 30;
+  const tanda = n => { const baru = Object.assign({}, k, {siap: Object.assign({}, k.siap)}); if (baru.siap[n]) delete baru.siap[n]; else baru.siap[n] = hariIniIso();
+    if (!simpanKhatam(baru)) return; if (Object.keys(baru.siap).length === 30) roti('Alhamdulillah, 30 juzuk selesai dibaca bersama.', 'syabas'); lukisSemula(); };
+  tambah(skrin,
+    h('div', {class: 'kad ktm-atas'}, h('h2', {class: 'ktm-nama'}, k.nama),
+      h('p', {class: 'ktm-kira'}, h('b', null, `${siap}`), ` daripada 30 juzuk selesai`, k.tamat ? `. Khatam bersama sebelum ini: ${k.tamat} kali.` : ''),
+      h('span', {class: 'prog-ng', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 30, 'aria-valuenow': siap, 'aria-label': 'Kemajuan khatam keluarga'}, h('i', {style: `width:${(siap / 30 * 100).toFixed(1)}%`})),
+      semua ? h('p', {class: 'ktm-selesai'}, 'Alhamdulillah, 30 juzuk selesai dibaca bersama. Tutup dengan doa, kemudian mulakan pusingan baharu jika mahu.') : null,
+      h('div', {class: 'tindakan'},
+        h('button', {class: 'btn utama', type: 'button', html: ikon('kongsi') + ' Kongsi agihan dan kemajuan', onclick: () => kongsiKhatam(khatam())}),
+        semua ? h('button', {class: 'btn', type: 'button', onclick: () => sahkan('Mulakan pusingan baharu dengan agihan yang sama? Semua tanda selesai dikosongkan.', () => {
+          simpanKhatam(Object.assign({}, k, {id: Math.random().toString(36).slice(2, 10).padEnd(6, '0'), r: 1, siap: {}, mula: hariIniIso(), tamat: k.tamat + 1})); lukisSemula(); }, 'Ya, pusingan baharu')}, 'Pusingan baharu') : null)),
+    k.ahli.map((a, i) => { const s = a.j.filter(n => k.siap[n]).length, seterus = a.j.find(n => !k.siap[n]);
+      return h('section', {class: 'kad ktm-ahli' + (i === k.saya ? ' saya' : ''), 'aria-label': `Bahagian ${a.n}`},
+        h('div', {class: 'ktm-ahli-atas'}, h('h3', null, a.n, i === k.saya ? h('span', {class: 'am-kini'}, 'Telefon ini') : null), h('span', {class: 'kecil'}, `${s} daripada ${a.j.length}`)),
+        h('div', {class: 'ktm-juz'}, a.j.map(n => h('button', {class: 'cip ktm-j', type: 'button', 'aria-pressed': String(!!k.siap[n]), 'aria-label': `Juzuk ${n}${k.siap[n] ? ', selesai' : ''}`, title: infoJuzuk(n), onclick: () => tanda(n)},
+          k.siap[n] ? h('span', {'aria-hidden': 'true', html: ikon('semak')}) : null, `Juzuk ${n}`))),
+        seterus ? h('p', {class: 'kecil'}, infoJuzuk(seterus) + '.') : h('p', {class: 'kecil'}, 'Semua juzuk bahagian ini selesai.')); }),
+    k.saya < 0 ? h('p', {class: 'kecil'}, 'Telefon ini pemerhati sahaja (nama anda tiada dalam agihan). Anda masih boleh menanda bagi pihak ahli lain.') : null,
+    h('div', {class: 'senarai-tindakan'},
+      h('a', {class: 'btn penuh', href: SMART_QURAN, target: '_blank', rel: 'noopener'}, 'Baca dalam Smart Quran'),
+      h('button', {class: 'btn penuh', type: 'button', html: ikon('sunting') + ' Ubah ahli dan agihan', onclick: () => borangKhatam(khatam())}),
+      h('button', {class: 'btn penuh bahaya', type: 'button', onclick: () => sahkan('Tamatkan khatam keluarga ini di telefon ini? Agihan dan tanda selesai dipadam.', () => { simpanKhatam(null); lukisSemula(); }, 'Ya, tamatkan')}, 'Tamatkan khatam ini')),
+    h('p', {class: 'kecil am-nota'}, 'Sentuh juzuk untuk menanda selesai; sentuh sekali lagi untuk membatalkan. Sesiapa boleh menanda bagi pihak ahli lain, contohnya ibu bapa untuk anak. Kemajuan ahli di telefon lain masuk apabila mereka kongsi pautan dan anda membukanya. Teks al-Quran tidak dimuatkan dalam app ini (Akta 326): baca dalam mushaf atau Smart Quran. ',
+      h('a', {href: '#/nota/akta-326'}, 'Sebabnya'), '.'));
+}
+
+/* ================================================================ Hafal Doa (#/hafal-doa), permintaan pemilik 23 Dis 2026
+   Senarai doa pendek harian (kandungan/hafal-doa.yaml → D.hafalDoa: id doa sedia ada, Sahih/Hasan/Al-Quran sahaja) untuk dihafal
+   oleh setiap ahli, terutama anak-anak. Rekod dalam diari ahli: hd = {id: [1 sedang belajar | 2 sudah hafal, 'YYYY-MM-DD']}.
+   Tiada mata, bintang atau kedudukan antara ahli: kemajuan sendiri sahaja. */
+const HD = D.hafalDoa || [];
+const HD_SEMUA = HD.flatMap(g => g.doa);
+const kiraHafalDoa = d => HD_SEMUA.filter(id => ((d.hd || {})[id] || [])[0] === 2).length;
+function setHafalDoa(id, st) {
+  const d = diari(); d.hd = Object.assign({}, d.hd);
+  if (st) d.hd[id] = [st, hariIniIso()]; else delete d.hd[id];
+  return simpanDiari();
+}
+function skrinHafalDoa(skrin) {
+  const a = ahliAktif();
+  bar({tajuk: 'Hafal Doa', sub: ramai() ? a.nama : '', kembali: '#/'});
+  const isi = h('div', {class: 'hd'}), LABEL = ['Belum', 'Sedang belajar', 'Sudah hafal'];
+  function lukis() {
+    const d = diari(), hd = d.hd || {}, hafal = kiraHafalDoa(d), belajar = HD_SEMUA.filter(id => (hd[id] || [])[0] === 1).length, pl = pose(a, hafal === HD_SEMUA.length ? 'syabas' : 'baca', 'pelekat-nota');
+    isi.replaceChildren(); tambah(isi,
+      h('div', {class: 'nota-atas' + (pl ? ' ada-pelekat' : '')}, h('div', null,
+        h('p', {class: 'kecil pengenalan'}, 'Doa pendek untuk kehidupan seharian, daripada hadis sahih atau hasan dan al-Quran. Buka doa untuk membaca dan memahami maknanya, kemudian tanda kemajuan sendiri.'),
+        h('p', {class: 'hd-kira'}, h('b', null, `${hafal}`), ` daripada ${HD_SEMUA.length} doa sudah hafal`, belajar ? `, ${belajar} sedang dipelajari` : '', '.'),
+        h('span', {class: 'prog-ng', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': HD_SEMUA.length, 'aria-valuenow': hafal, 'aria-label': 'Doa yang sudah dihafal'}, h('i', {style: `width:${(hafal / Math.max(1, HD_SEMUA.length) * 100).toFixed(1)}%`}))), pl),
+      ramai() ? h('div', {class: 'baris hd-ahli', role: 'group', 'aria-label': 'Profil'}, keluarga().ahli.map(x => h('button', {class: 'cip cip-kecil', type: 'button', 'aria-pressed': String(x.id === a.id), onclick: () => tukarAhli(x.id)},
+        `${x.nama} ${kiraHafalDoa(diariAhli(x.id))}/${HD_SEMUA.length}`))) : null,
+      HD.map(g => h('section', {'aria-labelledby': 'hd-' + g.id}, h('h2', {class: 'sek', id: 'hd-' + g.id}, g.nama),
+        g.doa.map(id => { const x = cariDoa(id), st = (hd[id] || [])[0] || 0; if (!x) return null;
+          return h('article', {class: 'kad hd-kad' + (st === 2 ? ' hafal' : ''), id: 'hd-doa-' + id},
+            h('a', {class: 'hd-tajuk', href: '#/doa/' + id}, h('b', null, x.tj), h('span', {class: 'kecil'}, st === 2 && hd[id][1] ? `Hafal sejak ${fmtIso(hd[id][1])}. Buka doa` : 'Buka doa, makna dan sumbernya'), h('span', {class: 'hd-anak', 'aria-hidden': 'true', html: ikon('kanan')})),
+            h('div', {class: 'hd-status', role: 'group', 'aria-label': `Kemajuan: ${x.tj}`}, LABEL.map((lb, i) => h('button', {class: 'cip cip-kecil', type: 'button', 'aria-pressed': String(st === i), onclick: () => {
+              if (!setHafalDoa(id, i)) return; if (i === 2) { const n = kiraHafalDoa(diari()); roti(n === HD_SEMUA.length ? 'Alhamdulillah, semua doa dalam senarai sudah dihafal.' : `Alhamdulillah. ${n} doa sudah hafal.`, n === HD_SEMUA.length || n % 5 === 0 ? 'syabas' : undefined); } lukis(); }}, lb)))); }))),
+      h('p', {class: 'kecil am-nota'}, 'Cara mudah untuk anak: baca bersama setiap kali melakukan perkara itu (sebelum makan, masuk tandas, sebelum tidur) sehingga lancar, kemudian minta anak membaca sendiri. Rekod setiap ahli disimpan dalam telefon ini dan termasuk dalam fail sandaran.'));
+  }
+  lukis();
+  tambah(skrin, isi);
+}
 /* Jalur waktu solat hari itu di bawah peringatan: solat seterusnya ditonjolkan; selepas Isyak, waktu esok. Dalam Ramadan, Imsak menggantikan Syuruk.
    Baris bawah (.jw-zon, merentang enam lajur) menyebut kawasan yang dirujuk dan sumber waktu (SUMBER_RINGKAS), supaya mudah disemak. */
 function lukisJalurWaktu(el, s, kini, serlah) {
@@ -2220,6 +2576,7 @@ function pantauBacaan(akar) {
 
 /* ================================================================ Tahlil & susunan */
 function skrinTahlil(skrin) {
+  tambah(skrin, kadIngatArwah());
   bar({tajuk: 'Tahlil & Yaasin'});
   tambah(skrin, h('p', {class: 'kecil pengenalan'}, 'Susunan bacaan mengikut buku Surah Yaasiin, Tahlil & Doa. Isi nama arwah sekali, dan nama itu disebut dalam doa dengan kata ganti yang betul.'));
   for (const s of D.susunan) {
@@ -2229,12 +2586,13 @@ function skrinTahlil(skrin) {
       h('span', {class: 'anak-panah', html: ikon('kanan')})));
   }
   tambah(skrin, h('div', {class: 'tip'}, h('b', null, 'Status hukum'), 'Majlis tahlil ialah perkara khilafiah yang harus menurut Pejabat Mufti WP; pahala bacaan disampaikan melalui doa. ', h('a', {href: '#/nota/tahlil'}, 'Baca nota penuh')));
-  tambah(skrin, h('h2', {class: 'sek'}, 'Nama arwah'), kadNama(ARWAH, n => { ARWAH = n; simpanArwah(); lukisSemula(); }));
+  tambah(skrin, h('h2', {class: 'sek'}, 'Nama arwah'), kadNama(ARWAH, n => { ARWAH = n; simpanArwah(); lukisSemula(); }, {tarikh: true}), senaraiTarikhArwah(),
+    ARWAH.length && !ARWAH.some(x => x.t) ? h('p', {class: 'kecil'}, 'Tambah tarikh meninggal dunia dalam Ubah nama jika mahu diingatkan setiap tahun untuk mendoakan arwah.') : null);
 }
-function kadNama(nama, simpan) {
+function kadNama(nama, simpan, opt) {
   return h('div', {class: 'kad kad-nama'},
     h('p', {class: 'nama-senarai'}, nama.length ? senaraiNamaRingkas(nama) : 'Belum ada nama. Doa akan dibaca untuk semua arwah muslimin dan muslimat.'),
-    h('button', {class: 'btn kecil', type: 'button', html: ikon(nama.length ? 'sunting' : 'tambah') + (nama.length ? ' Ubah nama' : ' Tambah nama arwah'), onclick: () => suntingNama(nama, simpan)}));
+    h('button', {class: 'btn kecil', type: 'button', html: ikon(nama.length ? 'sunting' : 'tambah') + (nama.length ? ' Ubah nama' : ' Tambah nama arwah'), onclick: () => suntingNama(nama, simpan, undefined, opt)}));
 }
 /* Ratakan langkah (susunan dalam majlis dikembangkan) → [{jenis, langkah, kumpulan}] */
 function ratakan(langkah, kumpulan = null, out = []) {
@@ -2431,7 +2789,7 @@ const drafTemplat = new Map();
 function majlisDaripadaTemplat(id) {
   if (drafTemplat.has(id)) return drafTemplat.get(id);
   const t = MJ.get(id); if (!t) return null;
-  const m = {id: null, tajuk: t.tajuk, templat: id, nama: t.nama === 'arwah' ? ARWAH.map(x => Object.assign({}, x)) : [], langkah: JSON.parse(JSON.stringify(t.langkah || []))};
+  const m = {id: null, tajuk: t.tajuk, templat: id, nama: t.nama === 'arwah' ? ARWAH.map(x => ({n: x.n, b: x.b || '', j: x.j || 'l'})) : [], langkah: JSON.parse(JSON.stringify(t.langkah || []))};
   drafTemplat.set(id, m); return m;
 }
 function skrinSenaraiMajlis(skrin) {
@@ -2674,6 +3032,9 @@ const APL_CARI = [
   ['Waktu Solat', '#/solat', 'Jadual hari ini, zon JAKIM dan peringatan', 'waktu solat jadual azan peringatan zon imsak syuruk subuh zohor asar maghrib isyak kalendar telefon bunyi loceng selawat takbir rakam nada'],
   ['Tasbih', '#/tasbih', 'Pengira zikir dengan sasaran', 'tasbih pengira kira zikir counter selawat'],
   ['Tazkirah', '#/tazkirah', 'Tazkirah harian: sedekah, sucikan hati, sangka baik, keluarga', 'tazkirah nasihat renungan pesanan harian sedekah hati sangka silaturahim akhlak'],
+  ['Kiblat', '#/kiblat', 'Sudut kiblat dari lokasi anda dan kompas sebagai panduan kasar', 'kiblat qiblat arah kiblat kompas kaabah mekah makkah hala solat darjat utara istiwa'],
+  ['Khatam keluarga', '#/khatam', 'Agih 30 juzuk kepada ahli keluarga, tanda juzuk selesai, kongsi melalui pautan atau kod QR', 'khatam keluarga tadarus juzuk juz agih bahagi baca quran bersama kumpulan ramadan'],
+  ['Hafal Doa', '#/hafal-doa', 'Senarai doa pendek harian untuk dihafal oleh setiap ahli keluarga, terutama anak-anak', 'hafal doa anak kanak-kanak doa harian doa makan doa tidur doa tandas belajar doa senarai hafalan doa pendek'],
   ['Amalan harian', '#/amalan', 'Peringatan lembut: zikir pagi dan petang, Al-Mulk sebelum tidur, Al-Kahfi hari Jumaat', 'amalan harian peringatan lembut rutin wirid sebelum tidur selepas subuh selepas asar malam jumaat hari jumaat mulk tabarak kahfi waqiah yaasin ayat kursi witir dhuha'],
   ['Diari', '#/diari', 'Kalendar puasa, rekod mengaji dan khatam', 'diari puasa ganti qada mengaji khatam bacaan catatan kalendar puasa sunat'],
   ['Hafalan', '#/hafalan', 'Hafal dan murajaah surah', 'hafalan hafal murajaah surah lazim juz amma ulang'],
@@ -3209,8 +3570,9 @@ function normalDiari(x) {   // pastikan bentuk data betul (data lama, sandaran r
       if (Object.keys(u).length) r.u = u; else delete r.u;
     } else delete r.u;
   }
+  const hd = {}; if (objek_(x.hd)) for (const [k, v] of Object.entries(x.hd)) if (/^[a-z0-9-]{1,40}$/.test(k) && Array.isArray(v) && (v[0] === 1 || v[0] === 2)) hd[k] = [v[0], typeof v[1] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v[1]) ? v[1] : ''];   // Hafal Doa
   const tambahan = senarai_(x.tambahan).filter(z => objek_(z) && typeof z.id === 'string' && z.s >= 1 && z.s <= 114 && z.dari >= 1 && z.hingga >= z.dari && META.surah[z.s - 1] && z.hingga <= META.surah[z.s - 1][2]);
-  return {v: 1, hari, ngaji: {pos: pos >= 1 && pos <= JUM_AYAT ? pos : 1, khatam: Math.max(0, Math.trunc(+ng.khatam) || 0)}, hafal, tambahan,
+  return {v: 1, hari, ngaji: {pos: pos >= 1 && pos <= JUM_AYAT ? pos : 1, khatam: Math.max(0, Math.trunc(+ng.khatam) || 0)}, hafal, hd, tambahan,
     sasaran: [30, 60, 90].includes(+x.sasaran) ? +x.sasaran : 0, sandaran: typeof x.sandaran === 'string' ? x.sandaran : null};
 }
 function diari() { if (!DIARI) DIARI = normalDiari(SIMPAN.baca(kunciDiari(keluarga().aktif), {})); return DIARI; }   // diari ahli keluarga yang aktif
@@ -3762,9 +4124,9 @@ function bukaKedudukan() {
 }
 
 /* ================================================================ sandaran data peribadi (fail JSON) */
-const KUNCI_ASAS = ['bintang', 'doa-saya', 'majlis-saya', 'arwah', 'terakhir', 'tasbih', 'tetapan', 'keluarga', 'pek', 'bunyi'];
+const KUNCI_ASAS = ['bintang', 'doa-saya', 'majlis-saya', 'arwah', 'terakhir', 'tasbih', 'tetapan', 'keluarga', 'pek', 'bunyi', 'khatam'];
 const KUNCI_DIARI = /^diari(-[a-z0-9-]{1,24})?$/;
-const SEMAK_SANDARAN = {bintang: Array.isArray, 'doa-saya': Array.isArray, 'majlis-saya': Array.isArray, arwah: Array.isArray, terakhir: objek_, tasbih: objek_, tetapan: objek_, keluarga: objek_, bunyi: objek_};
+const SEMAK_SANDARAN = {bintang: Array.isArray, 'doa-saya': Array.isArray, 'majlis-saya': Array.isArray, arwah: Array.isArray, terakhir: objek_, tasbih: objek_, tetapan: objek_, keluarga: objek_, bunyi: objek_, khatam: objek_};
 function kunciPeribadi() {   // kunci data peribadi dalam telefon ini: asas + diari setiap ahli
   const out = new Set([...KUNCI_ASAS, 'diari']);
   try { for (const k of Object.keys(localStorage)) if (k.startsWith('poket-') && KUNCI_DIARI.test(k.slice(6))) out.add(k.slice(6)); } catch (e) {}
@@ -3775,6 +4137,7 @@ async function eksportSandaran() {
   const data = {bintang: [...BINTANG], arwah: ARWAH, tetapan: T, 'doa-saya': doaSaya(), 'majlis-saya': majlisSaya(), keluarga: k};
   for (const a of k.ahli) data[kunciDiari(a.id)] = diariAhli(a.id);      // diari aktif diambil daripada memori (terkini)
   for (const x of ['terakhir', 'tasbih']) { const v = SIMPAN.baca(x, null); if (v != null) data[x] = v; }
+  if (khatam()) data.khatam = khatam();   // khatam keluarga (agihan dan tanda selesai)
   if (Object.keys(bunyiTelefon()).length) data.bunyi = bunyiTelefon();   // klip bunyi peringatan (rakaman sendiri)
   const pk = pekPeribadi(); if (pk) data.pek = pk;   // pek watak peribadi (imej keluarga) ikut serta: fail sandaran mesti disimpan secara peribadi
   const teks = JSON.stringify({app: 'poket-yaasin', jenis: 'sandaran', v: 2, dibuat: new Date().toISOString(), versi: APP_VERSION, data});
@@ -3799,6 +4162,7 @@ function importSandaran() {
       for (const k of kunciFail) if (KUNCI_DIARI.test(k)) { if (!objek_(o.data[k])) throw new Error(`bahagian "${k}" dalam fail rosak`); o.data[k] = normalDiari(o.data[k]); }
       if (o.data.keluarga) o.data.keluarga = normalKeluarga(o.data.keluarga);
       if ('pek' in o.data) { const pk = normalPek(o.data.pek); if (pk) o.data.pek = pk; else delete o.data.pek; }
+      if ('khatam' in o.data) { const kh = normalKhatam(o.data.khatam); if (kh) o.data.khatam = kh; else delete o.data.khatam; }
       if ('bunyi' in o.data) { const bn = normalBunyi(o.data.bunyi); if (Object.keys(bn).length) o.data.bunyi = bn; else delete o.data.bunyi; }
       const dt = new Date(o.dibuat), bil = kunciFail.filter(k => KUNCI_DIARI.test(k)).reduce((s, k) => s + Object.keys(o.data[k].hari).length, 0);
       const ahli = o.data.keluarga ? o.data.keluarga.ahli.length : 1;
@@ -3819,6 +4183,9 @@ function importSandaran() {
 /* Baris peribadi untuk widget skrin Utama */
 function barisPeribadi() {
   const d = diari(), out = [], perlu = senaraiHafalan().filter(x => keadaanHafal(x).perlu);
+  for (const z of ingatArwah(new Date(), 1)) out.push(h('a', {class: 'w-sambung w-peribadi w-arwah', href: '#/tahlil'}, h('span', {class: 'tx'}, h('b', null, 'Mengingati arwah'), h('span', null, teksIngat(z) + ' Doakan dan bersedekahlah atas namanya.'))));
+  const kh = khatam(); if (kh) { const sy = kh.saya >= 0 ? kh.ahli[kh.saya] : null, st = sy && sy.j.find(n => !kh.siap[n]), sp = Object.keys(kh.siap).length;
+    out.push(h('a', {class: 'w-sambung w-peribadi', href: '#/khatam'}, h('span', {class: 'tx'}, h('b', null, kh.nama), h('span', null, `${sp} daripada 30 juzuk selesai` + (st ? `; bahagian ${sy.n}: juzuk ${st} seterusnya` : sp === 30 ? '. Alhamdulillah.' : ''))))); }
   if (perlu.length) out.push(h('a', {class: 'w-sambung w-peribadi', href: '#/hafalan'}, h('span', {class: 'tx'}, h('b', null, ramai() ? `Murajaah hari ini (${ahliAktif().nama})` : 'Murajaah hari ini'),
     h('span', null, perlu.slice(0, 3).map(x => x.tajuk).join(', ') + (perlu.length > 3 ? ` dan ${perlu.length - 3} lagi` : '')))));
   if (d.ngaji.pos > 1 || d.ngaji.khatam || Object.values(d.hari).some(x => (x.ng || []).length)) {
@@ -4110,6 +4477,9 @@ function skrinKeluarga(skrin) {
         !x.hariNgaji && !x.puasa && !x.hafal ? h('span', {class: 'kecil'}, 'Belum ada rekod.') : null),
       a.id !== k.aktif ? h('button', {class: 'btn kecil', type: 'button', onclick: () => tukarAhli(a.id)}, `Guna profil ${a.nama}`) : null))),
     h('button', {class: 'btn penuh', type: 'button', html: ikon('tambah') + ' Tambah ahli keluarga', onclick: () => suntingAhli(null)}),
+    h('h2', {class: 'sek'}, 'Bersama keluarga'),
+    h('a', {class: 'nota-k am-pautan-k', href: '#/khatam'}, h('b', null, 'Khatam keluarga'), h('span', null, khatam() ? `${khatam().nama}: ${Object.keys(khatam().siap).length} daripada 30 juzuk selesai` : '30 juzuk diagih kepada ahli; kongsi agihan melalui pautan atau kod QR')),
+    HD_SEMUA.length ? h('a', {class: 'nota-k am-pautan-k', href: '#/hafal-doa'}, h('b', null, 'Hafal Doa'), h('span', null, k.ahli.map(a => `${a.nama} ${kiraHafalDoa(diariAhli(a.id))}/${HD_SEMUA.length}`).join(', ') + ' doa harian sudah hafal')) : null,
     belum.length ? h('section', {class: 'kad watak-baru'}, h('h2', {class: 'sek-dalam'}, 'Watak keluarga'),
       h('p', {class: 'kecil'}, 'Watak ini belum dipautkan kepada mana-mana profil. Selepas dipautkan, avatar dan posenya muncul di skrin Utama, Hafalan dan Diari.'),
       h('div', {class: 'baris'}, belum.map(w => h('button', {class: 'btn', type: 'button', onclick: () => pautWatak(w)}, avatar({nama: w.nama, watak: w.id, warna: 0}, 30), `Pautkan ${w.nama}`)))) : null,

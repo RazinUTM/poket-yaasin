@@ -1,0 +1,13 @@
+# Hafal Doa: senarai doa pendek harian untuk dihafal oleh setiap ahli keluarga (terutama anak-anak), di #/hafal-doa.
+# Hanya id doa yang SEDIA ADA dalam kandungan/doa/*.yaml (teks, makna dan sumber sudah disemak di sana); tiada teks baharu di sini.
+# Peraturan (bina.py gagal jika dilanggar): id doa wujud dan tidak berulang; darjat Sahih, Hasan atau Al-Quran sahaja
+# (cth. "Masuk rumah" berdarjat Dha'if, jadi tidak disenaraikan). Rekod setiap ahli: diari.hd = {id: [1 sedang belajar | 2 hafal, tarikh]}.
+kumpulan:
+  - {id: tidur, nama: Tidur dan bangun, doa: [tidur, bangun-tidur]}
+  - {id: makan, nama: Makan dan minum, doa: [makan-sebelum, makan-selepas]}
+  - {id: bersuci, nama: Tandas dan wuduk, doa: [tandas-masuk, tandas-keluar, selepas-wuduk]}
+  - {id: keluar, nama: Keluar rumah dan perjalanan, doa: [keluar-rumah, q-kenderaan]}
+  - {id: masjid, nama: Masjid dan azan, doa: [masjid-masuk, masjid-keluar, selepas-azan]}
+  - {id: belajar, nama: Belajar, doa: [q-zidni-ilma, q-rabbish-rahli, ilmu-rezeki-amal]}
+  - {id: keluarga, nama: Ibu bapa dan keluarga, doa: [q-ibu-bapa, q-rabbana-atina]}
+  - {id: adab, nama: Adab harian, doa: [bersin, jazakallah, hujan-turun, marah]}

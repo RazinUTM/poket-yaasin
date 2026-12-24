@@ -399,6 +399,30 @@ def bina_amalan(doa_peta, nota_ids, laman, hafalan_ids):
     if guru is not None and not (isinstance(guru, dict) and guru.get('nama') and guru.get('tarikh')): RALAT('amalan.yaml: guru mesti null atau {nama, tarikh}')
     return {'disemak': str(raw.get('disemak')), 'guru': guru, 'waktu': waktu, 'senarai': senarai}
 
+# ---------------- Hafal Doa (kandungan/hafal-doa.yaml): senarai id doa sedia ada untuk dihafal; tiada teks baharu.
+def bina_hafal_doa(doa_peta):
+    p = KAND / 'hafal-doa.yaml'
+    if not p.exists(): return []
+    raw = yaml.safe_load(p.read_text(encoding='utf-8')) or {}
+    out, kids, dids = [], set(), set()
+    for k in raw.get('kumpulan') or []:
+        kid, nama = str(k.get('id') or ''), re.sub(r'\s+', ' ', str(k.get('nama') or '')).strip()
+        tag = f'hafal-doa.yaml kumpulan {kid}'
+        if not re.fullmatch(r'[a-z]+(-[a-z]+)*', kid) or kid in kids or not nama: RALAT(f'{tag}: id unik (huruf kecil) dan nama diperlukan'); continue
+        kids.add(kid)
+        senarai = []
+        for d in k.get('doa') or []:
+            d = str(d); x = doa_peta.get(d)
+            if not x: RALAT(f'{tag}: doa {d!r} tiada dalam kandungan/doa'); continue
+            if d in dids: RALAT(f'{tag}: doa {d!r} berulang'); continue
+            darjat = str((x.get('s') or {}).get('d') or '')
+            if darjat not in ('Sahih', 'Hasan', 'Al-Quran'): RALAT(f'{tag}: doa {d!r} berdarjat {darjat or "tiada"}; hanya Sahih, Hasan atau Al-Quran untuk senarai hafalan'); continue
+            if any(b.get('arwah') or b.get('varian') for b in x.get('b') or []): RALAT(f'{tag}: doa {d!r} bertemplat nama; tidak sesuai untuk senarai hafalan'); continue
+            dids.add(d); senarai.append(d)
+        if not senarai: RALAT(f'{tag}: tiada doa')
+        out.append({'id': kid, 'nama': nama, 'doa': senarai})
+    return out
+
 def bina(tulis=True):
     print('• Memuat sumber Quran')
     Q, bism = muat_quran()
@@ -777,6 +801,7 @@ def bina(tulis=True):
         if n_.get('kata') is not None and not (isinstance(n_['kata'], list) and all(isinstance(t, str) and t for t in n_['kata'])): RALAT(f'nota {n_["id"]}: kata mesti senarai teks')
     tazkirah = bina_tazkirah(doa_peta, nota_ids, laman)
     amalan = bina_amalan(doa_peta, nota_ids, laman, {str(x['id']) for x in hafalan})
+    hafal_doa = bina_hafal_doa(doa_peta)
     data = {
         'dibina': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M'),
         'surah': surah, 'ayat': ayat, 'doa': doa, 'templat': templat, 'susunan': susunan,
@@ -786,6 +811,7 @@ def bina(tulis=True):
         'dasar': {'modSelamat': mod_selamat, 'ai': ringkasan_ai}, 'sinonim': sinonim, 'laman': laman, 'khat': khat,
         'tazkirah': tazkirah,
         'amalan': amalan,
+        'hafalDoa': hafal_doa,
     }
     js = json.dumps(data, ensure_ascii=False, separators=(',', ':'), default=str)  # default=str: tarikh YAML → 'YYYY-MM-DD'
     kod = hashlib.sha256(js.encode()).hexdigest()[:12]
@@ -796,6 +822,7 @@ def bina(tulis=True):
     print(f'• {len(zon)} zon waktu solat; {len(hafalan)} bacaan hafalan (audio sahaja); {len(avatar["watak"])} watak avatar')
     print(f'• {len(tazkirah["senarai"])} tazkirah (' + ', '.join(f'{t["id"]} {sum(1 for y in tazkirah["senarai"] if y["tema"] == t["id"])}' for t in tazkirah['tema']) + ')')
     print(f'• {len(amalan["senarai"])} amalan harian dalam {len(amalan["waktu"])} waktu (' + ', '.join(f'{w["id"]} {sum(1 for a in amalan["senarai"] if a["waktu"] == w["id"])}' for w in amalan['waktu']) + ')')
+    print(f'• {sum(len(k["doa"]) for k in hafal_doa)} doa dalam senarai Hafal Doa ({len(hafal_doa)} kumpulan)')
     for m in amaran: print('  AMARAN:', m)
     # laporan petikan ayat untuk semakan guru/ustaz
     kira = {}

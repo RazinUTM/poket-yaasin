@@ -910,6 +910,73 @@ body[data-skrin="utama"] .roti,body[data-skrin="utama"] .kemaskini{bottom:calc(1
 .am-ingat input{width:22px;height:22px;margin:0;accent-color:var(--hijau);flex:none}
 .am-nota{margin-top:12px;color:var(--kabur)}
 .nota-k.am-pautan-k{border-left-color:var(--hijau)}
+/* ------------------------------------------------ Kiblat, Mengingati arwah, Khatam keluarga, Hafal Doa (23 Dis 2026). Tiada emas. */
+.kb-atas{text-align:center;margin-top:4px}
+.kb-sudut{margin:0 0 4px;line-height:1.25}
+.kb-sudut b{display:block;font-size:44px;font-weight:700;color:var(--hijau);font-variant-numeric:tabular-nums}
+.kb-sudut span{font-size:16px}
+.kb-bingkai{display:grid;place-items:center;margin:10px auto 6px;width:min(300px,78vw)}
+.kb-dail{width:100%;height:auto;display:block;overflow:visible}
+.kb-mawar{transform-origin:0 0;transition:transform .25s linear}
+.kb-bulat{fill:var(--muka);stroke:var(--garis);stroke-width:2}
+.kb-tanda{stroke:var(--kabur);stroke-width:1.4;stroke-linecap:round}
+.kb-tanda.besar{stroke:var(--dakwat);stroke-width:2.2}
+.kb-huruf{font:700 17px var(--ui,inherit);fill:var(--dakwat)}
+.kb-huruf.utara{fill:var(--b-dhaif)}
+.kb-kiblat line{stroke:var(--hijau);stroke-width:3;stroke-linecap:round}
+.kb-kaabah{fill:var(--dakwat);stroke:var(--muka);stroke-width:1.5}
+.kb-kiblat .kb-kiswah{stroke:var(--muka);stroke-width:2}
+.kb-pusat{fill:var(--hijau)}
+.kb-penunjuk{fill:var(--kabur)}
+.kb.tepat .kb-penunjuk{fill:var(--hijau)}
+.kb.tepat .kb-bulat{stroke:var(--hijau);stroke-width:4}
+.kb-status{text-align:center;font-size:16px;font-weight:600;min-height:2.9em;margin:6px 4px 10px}
+.kb.tepat .kb-status{color:var(--hijau)}
+.kb-tip{margin-top:14px}
+.kb-tip b{display:block;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){.kb-mawar{transition:none}}
+.arwah-l .arwah-t{grid-column:1/-1;display:grid;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--garis);margin-bottom:4px}
+.arwah-l .arwah-t .jan{grid-column:auto}
+.ingat-arwah{border-left:4px solid var(--b-ulama);padding:13px 14px;margin:4px 0 14px}
+.ingat-arwah .ia-teks{margin:0 0 6px;font-size:16.5px;font-weight:600;line-height:1.45}
+.senarai-arwah{list-style:none;margin:6px 0 10px;padding:0}
+.senarai-arwah li{padding:9px 2px;border-bottom:1px solid var(--garis)}
+.senarai-arwah li b{display:block;font-size:15.5px}
+.senarai-arwah li span{display:block;font-size:14.5px;color:var(--kabur);line-height:1.45}
+.w-sambung.w-arwah .tx b{display:block}
+.w-sambung.w-arwah .tx span{margin-left:0;display:block;line-height:1.45}
+.ktm-kosong{display:grid;gap:12px;justify-items:center}
+.ktm-atas{padding:14px}
+.ktm-nama{margin:0;font-size:19px;color:var(--dakwat)}
+.tambah-nama{white-space:nowrap}
+.tambah-nama svg{width:18px;height:18px;flex:none}
+.ktm-kira{margin:4px 0 0;font-size:15.5px}
+.ktm-kira b{font-size:24px;color:var(--hijau)}
+.ktm-selesai{margin:8px 0 0;font-weight:600;color:var(--hijau)}
+.ktm-ahli{padding:12px 14px;margin-top:10px}
+.ktm-ahli.saya{border-left:4px solid var(--hijau)}
+.ktm-ahli-atas{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ktm-ahli-atas h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ktm-juz{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 8px}
+.ktm-j{min-height:44px;cursor:pointer}
+.ktm-j svg{width:17px;height:17px}
+.ktm-j span{display:grid}
+.ktm-baris{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.ktm-baris .medan{flex:1;min-width:0}
+.ralat{color:var(--b-dhaif);min-height:1.2em;margin:4px 0 0}
+.hd .nota-atas > div{flex:1;min-width:0}
+.hd-kira{margin:8px 0 0;font-size:15.5px}
+.hd-kira b{font-size:24px;color:var(--hijau)}
+.hd-ahli{margin:12px 0 0;flex-wrap:wrap}
+.hd-kad{padding:10px 12px 12px;margin-bottom:8px}
+.hd-kad.hafal{border-left:4px solid var(--hijau)}
+.hd-tajuk{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:center;text-decoration:none;color:var(--dakwat);min-height:44px}
+.hd-tajuk b{font-size:16.5px;line-height:1.3}
+.hd-tajuk .kecil{grid-column:1;color:var(--kabur)}
+.hd-tajuk .hd-anak{grid-column:2;grid-row:1/3;display:grid;color:var(--kabur)}
+.hd-tajuk .hd-anak svg{width:18px;height:18px}
+.hd-status{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hd-status .cip{flex:1;justify-content:center;min-height:40px;cursor:pointer}
 /* bunyi peringatan: slot selawat (sebelum waktu) dan takbir (masuk waktu) */
 .bunyi-panel{padding:4px 0 10px;border-bottom:1px solid var(--garis)}
 .bunyi-panel[hidden]{display:none}

@@ -35,6 +35,7 @@ python3 -I tools/semak_hadis.py   # semak lafaz doa hadis dengan teks hadis asal
 | `khat.yaml` | Senarai selawat dan zikir untuk kad khat harian di skrin Utama. Bukan petikan ayat al-Quran |
 | `tazkirah.yaml` | Tazkirah hari ini (kad Utama dan `#/tazkirah`): BM sahaja, rujukan hadis/ayat/mufti, giliran ikut tema |
 | `amalan.yaml` | Amalan harian (baris dalam widget jam Utama dan `#/amalan`): peringatan lembut ikut waktu solat, dalil dan darjat, rekod dalam Diari |
+| `hafal-doa.yaml` | Hafal Doa (`#/hafal-doa`): kumpulan id doa sedia ada untuk dihafal; hanya Sahih, Hasan atau Al-Quran; tiada teks baharu |
 | `mushaf.yaml` | Sempadan juz dan muka surat Mushaf Madinah (metadata, dijana sekali daripada quran-meta) |
 | `zon-solat.yaml` | 60 zon waktu solat JAKIM dengan titik tengah (untuk kiraan anggaran) |
 

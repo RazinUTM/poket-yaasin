@@ -645,6 +645,27 @@
 
     Penafian ini menerangkan sumber kandungan; ia tidak mengecualikan app daripada undang-undang. Jumpa kesilapan? Gunakan butang "Lapor".
 
+- id: kiblat
+  kumpulan: kaedah
+  tajuk: Arah kiblat dalam app ini
+  ringkas: Sudut dikira dengan tepat; jarum kompas telefon hanya panduan kasar. Sahkan dengan bayang matahari (Istiwa A'zam) atau pegawai falak.
+  disemak: 2026-12-23
+  isi: |
+    Skrin Kiblat memberi dua perkara yang berbeza ketepatannya.
+
+    - **Sudut kiblat** dikira dalam telefon dengan formula bulatan besar dari lokasi anda (atau titik tengah zon waktu solat) ke Kaabah. Sudut ini diukur dari **utara benar** mengikut arah jam, dan boleh dipercayai.
+    - **Jarum kompas** bergantung pada penderia magnet telefon. Penderia ini mudah terganggu oleh besi, tetulang bangunan, kenderaan, pembesar suara, sarung telefon bermagnet dan arus elektrik, dan menunjuk ke utara magnet, bukan utara benar. Anggaplah ia **panduan kasar** sahaja, sesuai ketika bermusafir atau di tempat yang tiada tanda kiblat.
+    - Untuk bacaan yang lebih baik: jauhi besi dan peralatan elektrik, pegang telefon mendatar, gerakkan telefon membentuk angka lapan beberapa kali, dan bandingkan di dua atau tiga tempat.
+    - **Untuk menanda kiblat di rumah**, gunakan kaedah yang lebih tepat. Dua kali setahun matahari berada tepat di atas Kaabah (Istiwa A'zam): pada 28 Mei kira-kira 5:16 petang dan 16 Julai kira-kira 5:28 petang waktu Malaysia (sehari lebih awal pada tahun lompat). Pada saat itu bayang objek yang tegak menunjukkan garis arah kiblat; kiblat ialah arah ke matahari, iaitu berlawanan dengan arah bayang.
+    - Bagi masjid, surau atau jika ragu-ragu, rujuk unit falak jabatan mufti negeri anda.
+
+    Jika masjid atau surau sudah mempunyai arah kiblat yang ditetapkan, ikutlah arah itu.
+  sumber:
+    - {t: "Mari Semak Arah Kiblat (Istiwa A'zam)", p: "Jabatan Mufti Negeri Perak", u: "https://mufti.perak.gov.my/en/check-qiblah"}
+    - {t: "Pemakluman Peluang Menyemak Arah Kiblat Berpandukan Fenomena Istiwa A'dzam 2025", p: "Jabatan Mufti Negeri Perak, 2025", u: "https://mufti.perak.gov.my/images/hebahan/2025/ISTIWA2025.pdf"}
+    - {t: "Muslims Take Advantage Of Istiwa' A'dzam Phenomenon To Determine Qibla Direction (Unit Falak Pejabat Mufti WP)", p: "Bernama, 28 Mei 2023", u: "https://www.bernama.com/en/news.php?id=2193234"}
+    - {t: "Wajib cari arah kiblat tepat, bukan bergantung aplikasi telefon pintar", p: "Utusan Malaysia, April 2023", u: "https://www.utusan.com.my/nasional/2023/04/wajib-cari-arah-kiblat-tepat-bukan-bergantung-aplikasi-telefon-pintar/"}
+
 - id: waktu-solat
   kumpulan: kaedah
   tajuk: Waktu solat dan peringatan
